@@ -1502,8 +1502,8 @@ Panel {
       }
     }
 
-    // The meter shows what is left, not what is used: a prepaid account
-    // drains toward empty rather than filling toward a cap.
+    // Match the rate-limit meters: the filled portion is consumption against
+    // the account's monthly credit maximum.
     Column {
       visible: !!section.balance
       width: parent.width
@@ -1529,7 +1529,7 @@ Panel {
           anchors.right: balanceValue.left
           anchors.rightMargin: Style.spacing.md
           anchors.verticalCenter: parent.verticalCenter
-          value: section.balance && section.balance.funded > 0 ? section.balance.remaining / section.balance.funded : -1
+          value: section.balance && section.balance.funded > 0 ? section.balance.spent / section.balance.funded : -1
           alarming: root.balanceAlarming(section.balance)
         }
 
