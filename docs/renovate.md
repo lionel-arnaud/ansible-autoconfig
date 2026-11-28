@@ -52,3 +52,24 @@ versions must also remain coordinated. Do not merge a version-only update for
 these components. Add and test coordinated version-and-digest support before
 enabling Renovate for them. Other package-manager and host update mechanisms
 are outside this configuration.
+
+## Release pin verification
+
+The `Verify release pins` GitHub Actions workflow checks the pinned TUIOS and
+ScreenGuard releases on pull requests and pushes. It requires the server and
+agent ScreenGuard versions to match, checks the exact asset names and GitHub's
+release metadata, and downloads and hashes each asset independently. Missing
+assets, missing metadata, network failures, and mismatches fail the check.
+Run it locally with `python3 scripts/verify_release_pins.py`; optionally set
+`GITHUB_TOKEN` to avoid anonymous API rate limits.
+
+This is a diagnostic check, not merge enforcement: configure a GitHub branch
+protection rule requiring the workflow if it must block merges. It also does
+not replace release review or fix incorrect Renovate-generated digests.
+
+In an isolated Renovate 45.4.0 PR-generation test,
+`github-release-attachments` updated the ScreenGuard server and agent pins to
+hashes of their `.sha256` sidecar files rather than the binaries. Grouping the
+updates did not correct them. Renovate also retained an invalid old digest
+when it could not identify an asset. Do not enable these managers without
+testing generated PRs against the validator.
