@@ -23,16 +23,35 @@
     owner: root
     group: root
     mode: '0755'
-    checksum: sha256:122eb6467d86fae84f6c00b59701c520ed67c2f73b8edcd2dc99f1094b6cfd8a
+    checksum: sha256:cb776147d49c0c681bd7a5cd6a94f97e7b91aaaed6b3eecdfd9265306580cce9
   notify: Restart ScreenGuard server
+
+- name: Download pinned ScreenGuard web UI archive
+  ansible.builtin.get_url:
+    url: "{{ screenguard_release_base_url }}/screenguard-webui.tar.gz"
+    dest: "{{ screenguard_root_dir }}/screenguard-webui-{{ screenguard_version }}.tar.gz"
+    checksum: sha256:b5d6bd2fff0bbabcd9b48332ad9521a4b69516cf42548ae164c29833f2c6aa5a
+    owner: root
+    group: root
+    mode: '0644'
 
 - name: Install ScreenGuard web UI archive
   ansible.builtin.unarchive:
-    src: "{{ screenguard_release_base_url }}/screenguard-webui.tar.gz"
+    src: "{{ screenguard_root_dir }}/screenguard-webui-{{ screenguard_version }}.tar.gz"
     dest: "{{ screenguard_root_dir }}/webui"
     remote_src: true
-    creates: "{{ screenguard_root_dir }}/webui/app.py"
+    creates: "{{ screenguard_root_dir }}/webui/.installed-{{ screenguard_version }}"
+  register: screenguard_webui_install
   notify: Restart ScreenGuard web UI
+
+- name: Mark ScreenGuard web UI version installed
+  ansible.builtin.file:
+    path: "{{ screenguard_root_dir }}/webui/.installed-{{ screenguard_version }}"
+    state: touch
+    owner: root
+    group: root
+    mode: '0644'
+  when: screenguard_webui_install.changed
 
 - name: Set ScreenGuard dashboard time-adjustment step
   ansible.builtin.replace:
