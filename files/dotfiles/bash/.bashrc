@@ -306,7 +306,12 @@ if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
         ((success_count++))
       else
         exit_code=$?
-        if grep -qE 'No route to host|Connection timed out|Connection refused|Could not resolve hostname' "${logs[$host]}"; then
+        if ((exit_code == 75)); then
+          result=$(tail -n 1 "${logs[$host]}")
+          printf '  %s?%s %-12s %soutcome unknown%s\n' "$yellow" "$reset" "$host" "$bold" "$reset"
+          [[ -n $result ]] && printf '     %s%s%s\n' "$dim" "$result" "$reset"
+          ((failed_count++))
+        elif grep -qE 'No route to host|Connection timed out|Connection refused|Could not resolve hostname' "${logs[$host]}"; then
           result=$(grep -m1 -E 'No route to host|Connection timed out|Connection refused|Could not resolve hostname' "${logs[$host]}")
           printf '  %s✗%s %-12s %sunreachable%s\n' "$yellow" "$reset" "$host" "$dim" "$reset"
           printf '     %s%s%s\n' "$dim" "$result" "$reset"

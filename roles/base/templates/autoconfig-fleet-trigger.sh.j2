@@ -5,7 +5,61 @@ set -euo pipefail
 
 case "${SSH_ORIGINAL_COMMAND:-}" in
   start)
-    exec /usr/bin/sudo -n /usr/bin/systemctl start {{ autoconfig_timer_name }}.service
+    unit={{ autoconfig_timer_name }}.service
+    # An upgrade can reexec systemd and disconnect systemctl's D-Bus wait while
+    # the oneshot continues. Snapshot the previous invocation before starting;
+    # never mistake an old successful run for the one we requested.
+    before=$(/usr/bin/systemctl show "$unit" -p InvocationID --value) || {
+      echo "Cannot determine previous pull invocation; outcome unknown." >&2
+      exit 75
+    }
+    before_state=$(/usr/bin/systemctl show "$unit" -p ActiveState --value) || {
+      echo "Cannot determine previous pull state; outcome unknown." >&2
+      exit 75
+    }
+    if output=$(/usr/bin/sudo -n /usr/bin/systemctl start "$unit" 2>&1); then
+      exit 0
+    fi
+    printf '%s\n' "$output" >&2
+    # Only recover from the known interrupted-wait errors; preserve ordinary
+    # systemctl failures and do not trigger another pull.
+    if [[ $output != *"D-Bus connection terminated while waiting for jobs"* &&
+          $output != *"Failed to wait for response: Connection reset by peer"* ]]; then
+      exit 1
+    fi
+    for ((attempt = 0; attempt < 720; attempt++)); do
+      snapshot=$(/usr/bin/systemctl show "$unit" -p InvocationID -p ActiveState -p Result 2>/dev/null) || {
+        sleep 5
+        continue
+      }
+      invocation=$(sed -n 's/^InvocationID=//p' <<<"$snapshot")
+      state=$(sed -n 's/^ActiveState=//p' <<<"$snapshot")
+      result=$(sed -n 's/^Result=//p' <<<"$snapshot")
+      if [[ -n $invocation && ( $invocation != "$before" || $before_state == activating || $before_state == active ) ]]; then
+        if [[ -n ${observed_invocation:-} && $invocation != "$observed_invocation" ]]; then
+          echo "Pull invocation changed while waiting; outcome unknown." >&2
+          exit 75
+        fi
+        observed_invocation=$invocation
+        case "$state" in
+          inactive)
+            if [[ $result == success ]]; then
+              echo "Pull succeeded after D-Bus reconnect."
+              exit 0
+            fi
+            echo "Pull completed with result: $result" >&2
+            exit 1
+            ;;
+          failed)
+            echo "Pull failed with result: $result" >&2
+            exit 1
+            ;;
+        esac
+      fi
+      sleep 5
+    done
+    echo "Unable to verify the pull invocation; outcome unknown." >&2
+    exit 75
     ;;
   *)
     logger -t autoconfig-fleet-trigger -- "rejected SSH command: ${SSH_ORIGINAL_COMMAND:-<empty>}"
