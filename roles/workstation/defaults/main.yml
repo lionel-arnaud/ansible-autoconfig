@@ -60,7 +60,11 @@ workstation_cli_packages_by_family:
     - github-cli
     - jq
     - lazygit
+    # Neovim renders Mermaid with mmdc, ImageMagick, and ueberzug++ overlays
+    # because Alacritty has no native terminal image protocol.
+    - mermaid-cli
     - neovim
+    - ueberzugpp
     - unzip
     - wl-clipboard
     - yq
