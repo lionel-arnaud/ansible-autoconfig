@@ -164,6 +164,7 @@ backup_database_dumps:
     password_file: /etc/ansible/secrets/axelor-db-password
 server_homepage_enabled: true
 server_umami_enabled: true
+server_renovate_enabled: true
 umami_websites:
   - name: Dinnizer Website
     domain: www.dinnizer.com

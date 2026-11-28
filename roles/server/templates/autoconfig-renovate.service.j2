@@ -1,0 +1,11 @@
+[Unit]
+Description=Propose dependency updates with Renovate
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists={{ server_renovate_env_file }}
+
+[Service]
+Type=oneshot
+TimeoutStartSec=2h
+ExecStart=/usr/bin/docker run --rm --pull always --env-file {{ server_renovate_env_file }} -e RENOVATE_PLATFORM=github -e RENOVATE_REPOSITORIES={{ server_renovate_repository }} -e RENOVATE_AUTODISCOVER=false {{ server_renovate_image }}

@@ -1,10 +1,35 @@
 # Fleet dependency updates
 
-Install the [Mend Renovate GitHub App](https://github.com/apps/renovate) for
-this repository to activate `renovate.json`. The configuration alone does not
-run Renovate. Its dependency dashboard and pull requests propose changes;
-they are not merged automatically. A merged change is deployed by each host's
-normal Ansible pull schedule, subject to that run succeeding.
+Serverannah runs the official Renovate container daily via
+`autoconfig-renovate.timer`. The service skips until
+`/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
+requests propose changes; they are not merged automatically. A merged change
+is deployed by each host's normal Ansible pull schedule, subject to that run
+succeeding.
+
+## Create and install a token
+
+Create a fine-grained personal access token at
+<https://github.com/settings/personal-access-tokens/new>. Select the
+`lionel-arnaud` resource owner, choose **Only select repositories**, and select
+`ansible-autoconfig`. Grant repository permissions **Contents: Read and write**,
+**Issues: Read and write**, and **Pull requests: Read and write**; Metadata read
+is automatic. Set an expiration and record it in a password manager. A dedicated
+bot account is preferable to a personal account, if available.
+
+On Serverannah, enter the token at the silent prompt (not on the command line):
+
+```sh
+ssh -t serverannah 'sudo sh -c '"'"'umask 077; printf "GitHub token: " >&2; stty -echo; IFS= read -r token; stty echo; printf "\n" >&2; test -n "$token" || exit 1; printf "RENOVATE_TOKEN=%s\n" "$token" > /etc/ansible/secrets/renovate.env'"'"''
+```
+
+Do not share the token or put it in Git. Then run
+`ssh serverannah 'sudo systemctl start autoconfig-renovate.service'` and inspect
+`ssh serverannah 'sudo journalctl -u autoconfig-renovate.service -n 100 --no-pager'`.
+If permissions are insufficient, inspect the log and adjust the token; fine-grained
+token permission requirements can vary with enabled managers. Replace the file
+when the token expires. To stop scheduled checks, disable the timer and set
+`server_renovate_enabled: false` in the playbook.
 
 The custom managers cover numeric Docker image tags in role defaults and the
 lazydocker release pin. Renovate's other built-in managers may cover additional
