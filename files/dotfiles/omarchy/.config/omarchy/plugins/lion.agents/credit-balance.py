@@ -15,6 +15,9 @@ import time
 from pathlib import Path
 
 
+MONTHLY_CREDIT_MAX = 2625.0
+
+
 def rpc(proc: subprocess.Popen[bytes], request_id: int, method: str, params: dict | None = None) -> dict:
     payload = json.dumps({"id": request_id, "method": method, "params": params or {}}).encode() + b"\n"
     assert proc.stdin is not None
@@ -90,8 +93,11 @@ def main() -> int:
         balance = read_balance()
         record["balance"] = {
             "remaining": balance,
-            "funded": 0,
-            "spent": 0,
+            # The widget uses funded as the denominator for its remaining
+            # meter. This is the account's monthly auto-reload maximum, not
+            # an API spend estimate.
+            "funded": MONTHLY_CREDIT_MAX,
+            "spent": max(0.0, MONTHLY_CREDIT_MAX - balance),
             "currency": "CREDITS",
             "estimated": False,
         }
