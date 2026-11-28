@@ -126,6 +126,8 @@ kids_apt_learning:
   - tuxpaint
   - tuxtype
   - stellarium
+kids_apt_media:
+  - vlc
 kids_apt_games:
   - supertux
   - supertuxkart

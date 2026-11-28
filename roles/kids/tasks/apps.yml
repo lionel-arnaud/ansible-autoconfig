@@ -7,6 +7,11 @@
     name: "{{ kids_apt_learning }}"
     state: present
 
+- name: Install media applications (apt)
+  ansible.builtin.apt:
+    name: "{{ kids_apt_media }}"
+    state: present
+
 - name: Install native games (apt)
   ansible.builtin.apt:
     name: "{{ kids_apt_games }}"
