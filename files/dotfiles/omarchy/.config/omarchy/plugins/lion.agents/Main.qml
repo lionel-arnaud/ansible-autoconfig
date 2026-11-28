@@ -15,6 +15,7 @@ Item {
 
   readonly property string home: Quickshell.env("HOME") || ""
   readonly property string usageDir: (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/omarchy/agents/usage"
+  readonly property string creditBalanceScript: home + "/.config/omarchy/plugins/lion.agents/credit-balance.py"
 
   // ------------------------------------------------------------- discovery
 
@@ -262,6 +263,20 @@ Item {
     id: updateProcess
     running: false
     onExited: {
+      creditBalanceProcess.running = true
+    }
+
+    stderr: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: if (text.trim() !== "") console.warn("agents", text.trim())
+    }
+  }
+
+  Process {
+    id: creditBalanceProcess
+    running: false
+    command: ["python3", root.creditBalanceScript]
+    onExited: {
       root.rescanAgents()
       root.reloadRecords()
       if (root.pendingUpdateKind !== "") {
@@ -269,11 +284,6 @@ Item {
         root.pendingUpdateKind = ""
         root.runUpdate(kind)
       }
-    }
-
-    stderr: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: if (text.trim() !== "") console.warn("agents", text.trim())
     }
   }
 
@@ -292,7 +302,7 @@ Item {
   }
 
   function runUpdate(kind, agentIds) {
-    if (updateProcess.running) {
+    if (updateProcess.running || creditBalanceProcess.running) {
       // Collapse queued requests to one full rerun; a forced refresh outranks
       // the cheaper kinds it might have been queued behind.
       if (kind === "force" || root.pendingUpdateKind === "") root.pendingUpdateKind = kind

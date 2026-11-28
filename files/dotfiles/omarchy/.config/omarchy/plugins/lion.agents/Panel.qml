@@ -710,6 +710,8 @@ Panel {
   function formatMoney(value, currency) {
     var amount = Number(value)
     if (!isFinite(amount)) amount = 0
+    if (String(currency || "").toUpperCase() === "CREDITS")
+      return Commons.I18n.formatNumber(amount, 2) + " credits"
     return currencyPrefix(currency) + Commons.I18n.formatNumber(amount, 2)
   }
 
