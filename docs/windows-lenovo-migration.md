@@ -123,6 +123,39 @@ both computers or backup corruption. No data is copied by this checklist.
 
 ## Before applying a future Ansible setup
 
+### Agreed migration policy
+
+- The new Windows account is `isabel`. Use the existing Linux workstation as
+  Ansible controller, with a separately identified Lenovo reachable over
+  Tailscale and Windows OpenSSH. Do not install Ansible on Windows.
+- One restartable command should orchestrate explicitly reported phases and
+  show failures, pending interactions and remaining manual verification.
+  Installation should use reviewed official sources and available supported
+  packages from the application inventory. Report unavailable, obsolete,
+  uncertain or licensed applications instead of claiming they were installed.
+- Preserve existing destination files that differ from the backup and report
+  conflicts. Do not overwrite or delete them automatically.
+- Use manual account sign-in and supported browser sync for credentials; do
+  not copy protected passwords or cookies. Restore staged Chrome bookmarks
+  only into an empty profile, without replacing existing bookmarks.
+- Capture and apply the wallpaper and practical supported per-user appearance
+  settings when possible; report Windows 11 differences and unsupported settings.
+- Install Office Home and Student 2019 from the owning Microsoft account's
+  official entitlement, with Isabel signing in and activating it. It is out of
+  support; availability and license transfer must be confirmed. Never use KMS.
+- Administrator authorization and coordinated reboots are acceptable, with
+  reruns resuming safely. SSH elevation, interactive authorization, and
+  application install behavior must be tested rather than assumed.
+
+`windows_lenovo_preflight.yml` is a **read-only draft preflight**, not the
+one-command migration. It expects a private inventory containing exactly one
+`lenovo_migration` host, configured for the `isabel` SSH account. It checks
+the remote user, Lenovo manufacturer, Windows client build and winget presence.
+Manufacturer and build checks are safeguards, not cryptographic device identity:
+verify the SSH host key and target separately. It does not install software,
+restore files, capture wallpaper, or configure Office. No Lenovo target has
+been tested yet.
+
 1. Set up the Lenovo's Windows account, updates and Tailscale; establish and
    verify SSH access restricted to the intended Tailscale path.
 2. Add a distinct inventory host and a separate Windows-only play. Confirm

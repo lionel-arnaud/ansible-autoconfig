@@ -1,0 +1,57 @@
+---
+# Read-only preflight. This is not yet a migration or restore playbook.
+# Supply a private inventory with exactly one host in lenovo_migration.
+- name: Check the intended Lenovo migration target
+  hosts: lenovo_migration
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require an explicitly selected single target
+      ansible.builtin.assert:
+        that:
+          - groups['lenovo_migration'] | length == 1
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname != 'isabe-pc'
+          - ansible_user | lower == 'isabel'
+        fail_msg: "Use a private inventory with exactly one Lenovo target and the isabel account."
+
+    - name: Inspect Windows, device and user without changing them
+      ansible.windows.win_shell:
+        cmd: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          $computer = Get-CimInstance Win32_ComputerSystem
+          $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+          [pscustomobject]@{
+            User = $env:USERNAME
+            ComputerName = $env:COMPUTERNAME
+            Manufacturer = $computer.Manufacturer
+            Model = $computer.Model
+            Caption = $os.Caption
+            BuildNumber = $os.BuildNumber
+            ProductType = $os.ProductType
+            WingetAvailable = [bool]$winget
+          } | ConvertTo-Json -Compress
+      register: lenovo_preflight_raw
+      changed_when: false
+      check_mode: false
+
+    - name: Parse target facts
+      ansible.builtin.set_fact:
+        lenovo_preflight: "{{ lenovo_preflight_raw.stdout | from_json }}"
+
+    - name: Reject unexpected operating system, manufacturer or account
+      ansible.builtin.assert:
+        that:
+          - lenovo_preflight.User | lower == 'isabel'
+          - "'lenovo' in (lenovo_preflight.Manufacturer | lower)"
+          - lenovo_preflight.ProductType | int == 1
+          - lenovo_preflight.BuildNumber | int >= 22000
+        fail_msg: "Target is not the expected Lenovo Windows 11 client running as isabel; no migration is performed."
+
+    - name: Report preflight and outstanding work
+      ansible.builtin.debug:
+        msg:
+          target: "{{ lenovo_preflight }}"
+          notice: "Read-only preflight only: no apps, settings or data have been migrated."
+          winget: "Winget availability over SSH does not guarantee interactive or elevated installs will work."
