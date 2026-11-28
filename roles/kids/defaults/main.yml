@@ -171,6 +171,15 @@ kids_guacamelee2_compat_config: wined3d
 # which Proton cannot use to create the game drive.
 kids_guacamelee2_launch_options: PROTON_USE_WINED3D=1 %command%
 
+# Platypus Reclayed is an installed non-Steam Windows game. Its shortcut
+# compatibility ID is derived by Steam from its shortcut entry, not the
+# 64-bit GameID used by the desktop launcher. Like Guacamelee 2, it needs
+# WineD3D on the KidsBook's Ivy Bridge GPU.
+kids_platypus_reclayed_wined3d_enabled: true
+kids_platypus_reclayed_steam_appid: '3332188988'
+kids_platypus_reclayed_compat_tool: proton_experimental
+kids_platypus_reclayed_compat_config: wined3d
+
 # Flatpak apps (from Flathub). The role ensures the flathub remote then installs.
 kids_flatpak_enabled: true
 kids_flatpak_remote_name: flathub

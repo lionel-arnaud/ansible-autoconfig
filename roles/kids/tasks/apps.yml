@@ -93,6 +93,24 @@
     - kids_steam_enabled | default(true)
     - kids_guacamelee2_wined3d_enabled | default(false)
 
+- name: Configure Platypus Reclayed's per-user WineD3D Proton fallback
+  ansible.builtin.script:
+    cmd: >-
+      guacamelee2-compat.py
+      /home/{{ item.name }}/.steam/debian-installation/config/config.vdf
+      {{ kids_platypus_reclayed_steam_appid }}
+      {{ kids_platypus_reclayed_compat_tool }}
+      {{ kids_platypus_reclayed_compat_config }}
+    executable: python3
+  register: kids_platypus_reclayed_compat_result
+  changed_when: "kids_platypus_reclayed_compat_result.stdout | trim == 'changed'"
+  loop: "{{ kids_managed_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - kids_steam_enabled | default(true)
+    - kids_platypus_reclayed_wined3d_enabled | default(false)
+
 - name: Configure Guacamelee 2's Steam launch options for initialized accounts
   ansible.builtin.script:
     cmd: >-
