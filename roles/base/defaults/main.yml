@@ -237,7 +237,7 @@ dotfiles_copied_files:
 base_starship_prompt_enabled: true
 
 base_lazydocker_enabled: true
-lazydocker_version: 0.25.0
+lazydocker_version: 0.25.2
 lazydocker_install_dir: /usr/local/bin
 lazydocker_install_path: "{{ lazydocker_install_dir }}/lazydocker"
 lazydocker_arch_map:
