@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Versioned container images in Ansible role defaults",
+      "managerFilePatterns": ["/^roles/[^/]+/defaults/.*\\.ya?ml$/"],
+      "matchStrings": [
+        "(?m)^[a-zA-Z0-9_]+_image:[ \\t]*(?<depName>[a-zA-Z0-9._/-]+):(?<currentValue>[0-9][a-zA-Z0-9._-]*)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "lazydocker GitHub release",
+      "managerFilePatterns": ["/^roles/base/defaults/main\\.yml$/"],
+      "matchStrings": ["(?:^|\\n)lazydocker_version:\\s*(?<currentValue>[0-9.]+)"],
+      "depNameTemplate": "jesseduffield/lazydocker",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver-coerced"
+    }
+  ]
+}
