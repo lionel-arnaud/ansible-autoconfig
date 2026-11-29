@@ -40,14 +40,13 @@
       ansible.builtin.set_fact:
         lenovo_preflight: "{{ lenovo_preflight_raw.stdout | from_json }}"
 
-    - name: Reject unexpected operating system, manufacturer or account
+    - name: Reject unexpected operating system or account
       ansible.builtin.assert:
         that:
           - lenovo_preflight.User | lower == 'isabel'
-          - "'lenovo' in (lenovo_preflight.Manufacturer | lower)"
           - lenovo_preflight.ProductType | int == 1
           - lenovo_preflight.BuildNumber | int >= 22000
-        fail_msg: "Target is not the expected Lenovo Windows 11 client running as isabel; no migration is performed."
+        fail_msg: "Target is not a Windows 11 client running as isabel; no migration is performed."
 
     - name: Report preflight and outstanding work
       ansible.builtin.debug:

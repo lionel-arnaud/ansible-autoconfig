@@ -150,11 +150,11 @@ both computers or backup corruption. No data is copied by this checklist.
 `windows_lenovo_preflight.yml` is a **read-only draft preflight**, not the
 one-command migration. It expects a private inventory containing exactly one
 `lenovo_migration` host, configured for the `isabel` SSH account. It checks
-the remote user, Lenovo manufacturer, Windows client build and winget presence.
-Manufacturer and build checks are safeguards, not cryptographic device identity:
-verify the SSH host key and target separately. It does not install software,
-restore files, capture wallpaper, or configure Office. No Lenovo target has
-been tested yet.
+the remote user, Windows client build and winget presence, and reports the
+manufacturer and model without requiring Lenovo hardware, so a disposable VM
+can be used for testing. Verify the SSH host key and target separately. It
+does not install software, restore files, capture wallpaper, or configure
+Office. No Lenovo target has been tested yet.
 
 1. Set up the Lenovo's Windows account, updates and Tailscale; establish and
    verify SSH access restricted to the intended Tailscale path.
