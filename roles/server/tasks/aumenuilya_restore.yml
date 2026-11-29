@@ -117,6 +117,9 @@
       MARIADB_USER: "{{ aumenuilya_db_user }}"
       MARIADB_PASSWORD: "{{ aumenuilya_db_password }}"
       MARIADB_ROOT_PASSWORD: "{{ aumenuilya_db_root_password }}"
+      # The official image runs mariadb-upgrade when the data directory
+      # belongs to an older server series.
+      MARIADB_AUTO_UPGRADE: "1"
   no_log: true
 
 - name: Wait for AuMenuIlYA database to become ready
