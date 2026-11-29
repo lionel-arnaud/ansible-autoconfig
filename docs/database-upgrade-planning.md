@@ -65,3 +65,20 @@ sessions and cache after cutover. Do not assume that deleting Redis state or
 reverting its image is safe.
 
 No production migration has been performed or validated by this document.
+
+## Dinnizer rehearsal, 2026-11-29
+
+An isolated, network-disabled PostgreSQL 16 container was initialized with a
+fresh temporary password and empty data directory. A logical dump streamed from
+the running PostgreSQL 11.22 Dinnizer database restored successfully, with
+errors configured to stop the restore. Row counts matched for all nine public
+tables. The temporary container was removed. This was a live, non-quiesced
+source: writes between the dump and the count comparison could have caused a
+false mismatch. No production data or configuration was changed.
+
+This is only a database-level feasibility test. It did not restore from Borg,
+test the application against the new server, compare every row or extension,
+verify cluster-wide roles, or rehearse a final quiesced cutover and rollback.
+The Dinnizer Ansible tasks run Rails migrations and can initialize a schema,
+so preventing scheduled runs from racing a migration is particularly important.
+PostgreSQL 16 here was a rehearsal target, not a selected production target.
