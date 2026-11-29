@@ -99,7 +99,7 @@ server_homepage_enabled: false
 # Everything defaults to denied; only the endpoints Homepage reads are enabled,
 # and POST stays 0 so nothing behind the proxy can create or exec a container.
 server_docker_socket_proxy_enabled: false
-server_docker_socket_proxy_image: ghcr.io/tecnativa/docker-socket-proxy:0.3.0
+server_docker_socket_proxy_image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0
 server_docker_socket_proxy_container_name: docker-socket-proxy
 server_docker_socket_proxy_network_name: autoconfig-services
 server_docker_socket_proxy_port: 2375
