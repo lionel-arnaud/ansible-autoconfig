@@ -1,0 +1,122 @@
+# Database upgrade planning for Serverannah
+
+Renovate image-tag PRs are proposals, not migration procedures. Merging to
+`main` can trigger Ansible deployment, so do not merge a database version
+change until its migration has been rehearsed and its cutover is ready.
+
+## Inventory and prerequisites
+
+As of 2026-11-29, the deployed PostgreSQL containers are Umami 15, DocuSeal 18,
+Axelor 16 and Dinnizer 11; MariaDB is Nextcloud 11 and Aumenuilya 11.4.
+Nextcloud also uses Redis 7. Inspect the actual server versions and deployed
+image digests again before planning: tags such as `mariadb:11` can move.
+PostgreSQL 11 is unsupported upstream, making Dinnizer a priority for a
+separately tested migration, not a reason to jump blindly to 19.
+
+The Borg job produces logical dumps for these databases and includes service
+data and secrets. Its last successful run alone does not prove recoverability:
+restore the relevant dump and application files into an isolated environment,
+check completeness, permissions, roles and extensions, and run application
+smoke tests. The PostgreSQL job uses per-database `pg_dump`, not `pg_dumpall`,
+so do not assume it captures cluster-wide roles and configuration. Establish
+how to restore them without disclosing credentials. Verify available space,
+application compatibility, current vendor-supported versions, a maintenance
+window, and how to prevent scheduled Ansible runs from racing the cutover.
+
+## PostgreSQL
+
+For each service separately, select a target supported by the application and
+review migration notes for every intervening major release. Rehearse using a
+logical dump and restore into a **new** cluster and data directory; use a
+compatible newer `pg_dump` and preserve necessary roles, extensions and
+configuration. Compare schema and data and test the application against the
+isolated restored database. PostgreSQL also supports `pg_upgrade`, but it has
+different requirements and must be rehearsed before use.
+
+At cutover, stop application writes, take and verify a fresh final backup,
+restore it into the new cluster, validate it, then switch the application and
+Ansible configuration together. Keep the old cluster untouched until recovery
+is proven. If validation fails, return to the old version and data before
+resuming writes; after writes on the new cluster, rolling back requires a plan
+for those new writes. Never start a new major image on the old data directory
+and assume the tag change performs migration.
+
+See [PostgreSQL's upgrade guide](https://www.postgresql.org/docs/current/upgrading.html).
+
+## MariaDB
+
+Treat 11.4 to 11.8 as a version-series upgrade requiring compatibility review,
+not as an ordinary patch. Check the application's supported versions and the
+[MariaDB upgrade paths](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/upgrading/mariadb-community-server-upgrade-paths).
+Rehearse the documented upgrade and `mariadb-upgrade` where required on a
+restored copy. Take a verified fresh logical backup and a recoverable copy of
+the original data before cutover; stop writes and preserve the old instance.
+Do not assume a downgrade can use upgraded data files. The dashboard's
+MariaDB 13 proposal must not be merged without a separately validated
+supported path and application compatibility.
+
+## Redis
+
+Before Redis 7 to 8, identify whether Nextcloud's Redis contains persistent or
+reconstructible state, inspect its actual configuration and persistence, and
+check Nextcloud and Redis compatibility and release notes. Rehearse against a
+copy; preserve a recoverable snapshot if state matters. Test Nextcloud locking,
+sessions and cache after cutover. Do not assume that deleting Redis state or
+reverting its image is safe.
+
+No production migration has been performed or validated by this document.
+
+## Dinnizer rehearsal, 2026-11-29
+
+An isolated, network-disabled PostgreSQL 16 container was initialized with a
+fresh temporary password and empty data directory. A logical dump streamed from
+the running PostgreSQL 11.22 Dinnizer database restored successfully, with
+errors configured to stop the restore. Row counts matched for all nine public
+tables. The temporary container was removed. This was a live, non-quiesced
+source: writes between the dump and the count comparison could have caused a
+false mismatch. No production data or configuration was changed.
+
+This is only a database-level feasibility test. It did not restore from Borg,
+test the application against the new server, compare every row or extension,
+verify cluster-wide roles, or rehearse a final quiesced cutover and rollback.
+The Dinnizer Ansible tasks run Rails migrations and can initialize a schema,
+so preventing scheduled runs from racing a migration is particularly important.
+PostgreSQL 16 here was a rehearsal target, not a selected production target.
+
+A second isolated rehearsal restored another live logical dump into PostgreSQL
+16 on an internal-only Docker network and ran the existing Dinnizer Rails image
+against it. The Rails database connection succeeded, `User.count` returned
+three, and `rails db:abort_if_pending_migrations` succeeded. The containers and
+network were removed. It did not exercise the web UI, authentication, writes,
+external services, production secrets, Borg recovery, or a cutover.
+
+## Umami 3.5 rehearsal, 2026-11-29
+
+On an internal-only Docker network, a logical dump of the running Umami
+PostgreSQL 15 database was restored to a separate PostgreSQL 15 container.
+Umami 3.5.0 started against that copy using temporary secrets and disabled
+telemetry. Its heartbeat returned HTTP 200 and Prisma reported the
+`27_add_error_tracking` migration finished. Temporary containers and network
+were removed. This did not test login, tracking, real secrets or two-factor
+authentication or rollback. The production service and
+database were not switched over.
+
+Separately, the Umami SQL dump from Borg archive
+`serverannah-2026-11-29T00-00-17` was streamed directly into an isolated
+PostgreSQL 15 container. Restore completed with `ON_ERROR_STOP` enabled; the
+restored database had 27 public tables and 26 completed Prisma migrations.
+The container was removed. This verifies that this archived dump can be loaded,
+not that all data, credentials, other application files, or off-site copies
+are recoverable.
+
+## DocuSeal 3.4 rehearsal, 2026-11-29
+
+A logical dump of DocuSeal's PostgreSQL 18 database and a separate copy of its
+persisted application-data directory were used on an internal-only Docker
+network. DocuSeal 3.4.0 returned HTTP 200 and
+`rails db:abort_if_pending_migrations` succeeded. The temporary containers,
+network and copied data volume were removed. An earlier rehearsal with an
+empty application-data directory returned HTTP 500; copying persisted state
+made the basic readiness test pass. Neither test exercised login, signing,
+email, document recovery, Borg restore or rollback. Production was not
+switched over.
