@@ -1,0 +1,98 @@
+---
+# Configure a private inventory and explicitly select reviewed sources and apps.
+- name: Run the Windows target preflight
+  import_playbook: windows_lenovo_preflight.yml
+
+- name: Migrate selected Windows data and applications
+  hosts: lenovo_migration
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    windows_migration_restore: []
+    windows_migration_packages: []
+  tasks:
+    - name: Require a normal run
+      ansible.builtin.assert:
+        that:
+          - not ansible_check_mode
+        fail_msg: "Check mode is not supported for this migration; test with synthetic data instead."
+
+    - name: Explain the selected migration phases
+      ansible.builtin.debug:
+        msg:
+          restore_mappings: "{{ windows_migration_restore | length }}"
+          packages: "{{ windows_migration_packages }}"
+          notice: "Only explicitly selected data and packages are processed. Existing files are never intentionally replaced."
+
+    - name: Validate restore mapping shape and source directories
+      ansible.builtin.assert:
+        that:
+          - item.src is defined
+          - item.dest is defined
+          - item.src is match('^/')
+          - item.dest is match('^[A-Za-z]:\\\\')
+        fail_msg: "Each mapping requires an absolute controller src and Windows dest."
+      loop: "{{ windows_migration_restore }}"
+      loop_control:
+        label: "Selected restore mapping"
+      no_log: true
+
+    - name: Initialize migration totals
+      ansible.builtin.set_fact:
+        migration_copied: 0
+        migration_unchanged: 0
+        migration_conflicts: 0
+        migration_skipped: 0
+        migration_conflict_paths: []
+        migration_excluded_paths: []
+
+    - name: Restore each explicitly selected directory
+      ansible.builtin.include_tasks: tasks/windows_migration_restore.yml
+      loop: "{{ windows_migration_restore }}"
+      loop_control:
+        loop_var: migration_mapping
+        label: "Selected restore mapping"
+
+    - name: Validate selected package identifiers
+      ansible.builtin.assert:
+        that:
+          - item is match('^[A-Za-z0-9][A-Za-z0-9._+-]*$')
+        fail_msg: "Use exact winget package identifiers."
+      loop: "{{ windows_migration_packages }}"
+
+    - name: Install explicitly selected winget packages
+      ansible.windows.win_shell: |
+        $ErrorActionPreference = 'Stop'
+        $id = '{{ item }}'
+        $installed = & winget list --id $id --exact --source winget --accept-source-agreements --disable-interactivity 2>&1 | Out-String
+        if ($installed -match [regex]::Escape($id)) {
+          Write-Output 'MIGRATION_ALREADY_INSTALLED'
+          exit 0
+        }
+        & winget install --id $id --exact --source winget --accept-source-agreements --accept-package-agreements --disable-interactivity --silent
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Write-Output 'MIGRATION_INSTALLED'
+      loop: "{{ windows_migration_packages }}"
+      register: migration_package_result
+      changed_when: "'MIGRATION_INSTALLED' in migration_package_result.stdout"
+      when: not ansible_check_mode
+
+    - name: Report migration results and manual actions
+      ansible.builtin.debug:
+        msg:
+          copied: "{{ migration_copied }}"
+          already_matching: "{{ migration_unchanged }}"
+          conflicts_preserved: "{{ migration_conflicts }}"
+          excluded_files: "{{ migration_skipped }}"
+          manual:
+            - "Review conflicts and excluded files; no destination files were deleted."
+            - "Restore Thunderbird profiles using Mozilla's supported procedure with Thunderbird closed; generic file restore is not a profile migration."
+            - "Sign in to browsers, OneDrive and Office; passwords and cookies are not migrated."
+            - "Confirm printers, licenses, appearance, unselected applications and restored data with Isabel."
+
+    - name: Report private conflict and excluded-file details
+      ansible.builtin.debug:
+        msg:
+          conflicts: "{{ migration_conflict_paths }}"
+          excluded: "{{ migration_excluded_paths }}"
+      when: windows_migration_show_paths | default(false) | bool

@@ -147,8 +147,10 @@ both computers or backup corruption. No data is copied by this checklist.
   reruns resuming safely. SSH elevation, interactive authorization, and
   application install behavior must be tested rather than assumed.
 
-`windows_lenovo_preflight.yml` is a **read-only draft preflight**, not the
-one-command migration. It expects a private inventory containing exactly one
+`windows_lenovo_preflight.yml` is a **read-only preflight**. The separate
+`windows_lenovo_migration.yml` provides opt-in file and package phases; see
+the [runbook](windows-lenovo-runbook.md) for operation and limitations. The
+preflight expects a private inventory containing exactly one
 `lenovo_migration` host, configured for the `isabel` SSH account. It checks
 the remote user, Windows client build and winget presence, and reports the
 manufacturer and model without requiring Lenovo hardware, so a disposable VM

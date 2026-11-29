@@ -1,0 +1,59 @@
+---
+- name: Check the selected controller directory
+  ansible.builtin.stat:
+    path: "{{ migration_mapping.src }}"
+  delegate_to: localhost
+  become: false
+  register: migration_source
+
+- name: Require an existing source directory
+  ansible.builtin.assert:
+    that:
+      - migration_source.stat.isdir | default(false)
+      - not (migration_source.stat.islnk | default(false))
+    fail_msg: "A selected source is not a directory or is a symbolic link."
+
+- name: Discover selected files and calculate SHA-256
+  ansible.builtin.find:
+    paths: "{{ migration_mapping.src }}"
+    recurse: true
+    file_type: file
+    follow: false
+    get_checksum: true
+    checksum_algorithm: sha256
+    hidden: true
+  delegate_to: localhost
+  become: false
+  register: migration_discovered
+  no_log: true
+
+- name: Reject incomplete source discovery
+  ansible.builtin.assert:
+    that:
+      - migration_discovered.skipped_paths | default({}) | length == 0
+    fail_msg: "Source discovery skipped inaccessible paths; inspect the source before retrying."
+
+- name: Discover source symbolic links without following them
+  ansible.builtin.find:
+    paths: "{{ migration_mapping.src }}"
+    recurse: true
+    file_type: link
+    follow: false
+    hidden: true
+  delegate_to: localhost
+  become: false
+  register: migration_links
+  no_log: true
+
+- name: Count excluded symbolic links
+  ansible.builtin.set_fact:
+    migration_skipped: "{{ migration_skipped | int + (migration_links.files | length) }}"
+    migration_excluded_paths: "{{ migration_excluded_paths + (migration_links.files | map(attribute='path') | list) }}"
+  no_log: true
+
+- name: Process selected files
+  ansible.builtin.include_tasks: windows_migration_file.yml
+  loop: "{{ migration_discovered.files }}"
+  loop_control:
+    loop_var: migration_file
+    label: "Selected file"
