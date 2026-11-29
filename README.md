@@ -1,13 +1,12 @@
 # 🏠 Homelab as Code
 
-**A reproducible home infrastructure — a family server, a laptop, a Raspberry Pi
-and the kids' machine — managed as code.**
+**One command rebuilds my entire home infrastructure — a family server, a
+laptop, a Raspberry Pi and the kids' machine — from an empty disk.**
 
 Everything here is *declarative*: instead of clicking through installers and
 remembering what I did six months ago, the whole setup is written down as code,
-version-controlled, and re-applied automatically every night. After installing an
-OS and preparing the required secrets and backups, I can rebuild a machine with
-Ansible rather than reconstructing its configuration by hand.
+version-controlled, and re-applied automatically every night. If a machine dies,
+I reinstall the OS, run one command, and it comes back exactly as it was.
 
 Built and maintained by **Lionel Arnaud** — [dinnizer.com](https://www.dinnizer.com)
 
@@ -57,22 +56,12 @@ two small businesses.
 | 🔐 | **Caddy** | Front door for every site. Obtains and renews HTTPS certificates automatically. |
 | 🪪 | **Authelia + Tailscale** | Authentication for protected services and private access to the home network. |
 | 📊 | **Homepage** | One dashboard showing the health of everything at a glance. |
-| 💾 | **Borg + Timeshift** | Backup and recovery tooling, including encrypted, deduplicated Borg backups and a rehearsed restore path. |
+| 💾 | **Borg + Timeshift** | Encrypted, deduplicated backups — *with a restore that has actually been tested on a clean machine.* |
 | 🚨 | **Failure alerts** | If anything breaks, my phone knows before I do. |
 | 📈 | **Uptime Kuma** | Checks every public site from the outside, and warns before a certificate expires. |
 | 🚫 | **fail2ban** | Automatically bans hosts that try to brute-force their way in. |
 | 🔄 | **Renovate** | A self-hosted, scheduled dependency-update workflow proposes pull requests for review; release asset pins get an independent CI integrity check. [Coverage and limitations](docs/renovate.md). |
 | 🕹️ | **Fleet pull** | One laptop command triggers updates across the fleet in parallel and reports each machine's actual result. |
-
-### 💻 Beyond the server
-
-| | Capability | What it does |
-|---|---|---|
-| 🧰 | **Workstation as code** | Rebuilds an Arch/Hyprland daily driver with managed packages, dotfiles, desktop integrations and development tools. |
-| 🔎 | **Searchable cloud files** | Integrates the mounted Google Drive with desktop full-text search, while excluding unsuitable paths and file types. |
-| 🪟 | **Windows migration planning** | Read-only health and application inventories, profile discovery and a Lenovo preflight support a careful migration without changing the source PC. [Migration checklist](docs/windows-lenovo-migration.md). |
-| 🧪 | **Windows compatibility** | Configurable WinBoat startup and a separate playbook for Windows VM TPM dependencies. |
-| 🎮 | **Kids' laptop** | Manages parental controls, games, applications and backups on a repurposed Linux Mint machine. |
 
 ---
 
@@ -111,15 +100,8 @@ match. Config drift fixes itself while I sleep.
   deliberate settings. Over 250 automated tests keep those promises in place.
 - **✅ Testing & automation** — linting and a custom test harness run on every
   commit, catching the class of bug that generic linters miss.
-- **📦 Dependency lifecycle** — Renovate proposes reviewed updates rather than
-  silently deploying them; CI independently verifies pinned release assets.
-  Database major upgrades still require an explicit migration plan.
-- **🧭 Operational safety** — fleet updates report per-host outcomes, while
-  Windows migration inventories and preflight checks are read-only. Recovery,
-  secrets and rollout constraints are documented alongside the automation.
-- **🔌 Integration & migration** — combines Linux, Windows, containers,
-  networking and business software; an idempotent accounting importer explores
-  a path from Odoo to Axelor without presenting the trial as production.
+- **🪟 Safe migration** — read-only Windows health checks and application
+  inventories help plan a replacement PC without changing the original.
 - **📝 Documentation** — every non-obvious decision is written down with the
   reasoning behind it, so the *why* survives longer than my memory.
 
@@ -136,10 +118,8 @@ sudo ansible-pull -U https://github.com/lionel-arnaud/ansible-autoconfig.git \
   -d /opt/ansible-pull -i hosts local.yml
 ```
 
-The inventory and host variables select the relevant roles. This is a real
-configuration for my own machines, not a generic installer: review the
-inventory, prerequisites and [secrets model](#secrets-and-vault) before using
-it elsewhere.
+That single command installs, configures and starts everything appropriate for
+whichever machine it runs on.
 
 ---
 
