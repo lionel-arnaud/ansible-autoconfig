@@ -19,22 +19,24 @@ return {
     "3rd/diagram.nvim",
     ft = { "markdown", "markdown.mdx" },
     dependencies = { "3rd/image.nvim" },
-    opts = {
-      events = {
-        render_buffer = { "BufWinEnter", "InsertLeave" },
-        clear_buffer = { "BufLeave" },
-      },
-      integrations = {
-        require("diagram.integrations.markdown"),
-      },
-      renderer_options = {
-        mermaid = {
-          theme = "dark",
-          background = "transparent",
-          scale = 2,
+    opts = function()
+      return {
+        events = {
+          render_buffer = { "BufWinEnter", "InsertLeave" },
+          clear_buffer = { "BufLeave" },
         },
-      },
-    },
+        integrations = {
+          require("diagram.integrations.markdown"),
+        },
+        renderer_options = {
+          mermaid = {
+            theme = "dark",
+            background = "transparent",
+            scale = 2,
+          },
+        },
+      }
+    end,
     keys = {
       {
         "<leader>md",
