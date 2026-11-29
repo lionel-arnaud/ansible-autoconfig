@@ -55,6 +55,30 @@ Do not assume a downgrade can use upgraded data files. The dashboard's
 MariaDB 13 proposal must not be merged without a separately validated
 supported path and application compatibility.
 
+### AuMenuIlYA 11.4 to 11.8, 2026-11-29
+
+The production upgrade was performed during an agreed maintenance window.
+The database contains both InnoDB and MyISAM tables, so the final logical dump
+and physical database copy were taken with WordPress stopped; the physical copy
+was taken after MariaDB stopped. Before cutover, a copy of the earlier physical
+snapshot booted successfully using the exact old image, and the latest Borg SQL
+dump restored in isolation. An isolated 11.4-to-11.8 rehearsal completed
+`mariadb-upgrade` and served the WordPress homepage.
+
+The final pre-cutover recovery files are on Serverannah under
+`/var/lib/autoconfig-migration/aumenuilya-cutover-20261129`, restricted to root.
+They include a SQL dump and checksum, a stopped 11.4 data directory, the
+WordPress tree, and the old image ID. They are not a verified off-site backup.
+Keep them until a suitable retention decision is made. Restoring the old data
+would discard any writes made after cutover; preserve or reconcile those writes
+before rollback. Never start MariaDB 11.4 on the upgraded 11.8 directory.
+
+The official image's `MARIADB_AUTO_UPGRADE` option is enabled by Ansible.
+Production reported MariaDB 11.8.10, a matching upgrade marker and 19 site
+tables; the public homepage returned HTTP 200. The Ansible pull succeeded and
+the temporarily stopped pull and Borg timers were restarted. This is a basic
+smoke test, not a test of every WordPress plugin or editing flow.
+
 ## Redis
 
 Before Redis 7 to 8, identify whether Nextcloud's Redis contains persistent or
