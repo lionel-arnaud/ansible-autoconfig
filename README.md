@@ -36,8 +36,10 @@ two small businesses.
 |---|---|---|
 | 🍽️ | **Au Menu Il Y A** | A live customer-facing site at [aumenuilya.fr](https://www.aumenuilya.fr). |
 | 🥗 | **Dinnizer** | A meal-planning web app — my own product, running in production. |
+| ✍️ | **DocuSeal** | Self-hosted document signing with HTTPS and a backed-up database. |
 | 🎨 | **Excalidraw** | Self-hosted collaborative whiteboard for sketching ideas. |
 | 📄 | **BentoPDF** | Private PDF toolkit — merge, split and convert without uploading confidential files to a random website. |
+| 🧾 | **Axelor trial** | An experimental, protected ERP setup and an idempotent Odoo-to-Axelor accounting importer — a migration tool, not a claim of a completed accounting migration. |
 
 ### 🧪 A research lab on a Raspberry Pi
 
@@ -52,11 +54,14 @@ two small businesses.
 | | Service | What it does |
 |---|---|---|
 | 🔐 | **Caddy** | Front door for every site. Obtains and renews HTTPS certificates automatically. |
+| 🪪 | **Authelia + Tailscale** | Authentication for protected services and private access to the home network. |
 | 📊 | **Homepage** | One dashboard showing the health of everything at a glance. |
 | 💾 | **Borg + Timeshift** | Encrypted, deduplicated backups — *with a restore that has actually been tested on a clean machine.* |
 | 🚨 | **Failure alerts** | If anything breaks, my phone knows before I do. |
 | 📈 | **Uptime Kuma** | Checks every public site from the outside, and warns before a certificate expires. |
 | 🚫 | **fail2ban** | Automatically bans hosts that try to brute-force their way in. |
+| 🔄 | **Renovate** | A self-hosted, scheduled dependency-update workflow proposes pull requests for review; release asset pins get an independent CI integrity check. [Coverage and limitations](docs/renovate.md). |
+| 🕹️ | **Fleet pull** | One laptop command triggers updates across the fleet in parallel and reports each machine's actual result. |
 
 ---
 
@@ -95,6 +100,8 @@ match. Config drift fixes itself while I sleep.
   deliberate settings. Over 250 automated tests keep those promises in place.
 - **✅ Testing & automation** — linting and a custom test harness run on every
   commit, catching the class of bug that generic linters miss.
+- **🪟 Safe migration** — read-only Windows health checks and application
+  inventories help plan a replacement PC without changing the original.
 - **📝 Documentation** — every non-obvious decision is written down with the
   reasoning behind it, so the *why* survives longer than my memory.
 
