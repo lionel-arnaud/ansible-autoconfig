@@ -100,3 +100,15 @@ telemetry. Its heartbeat returned HTTP 200 and Prisma reported the
 were removed. This did not test login, tracking, real secrets or two-factor
 authentication, Borg recovery, or rollback. The production service and
 database were not switched over.
+
+## DocuSeal 3.4 rehearsal, 2026-11-29
+
+A logical dump of DocuSeal's PostgreSQL 18 database and a separate copy of its
+persisted application-data directory were used on an internal-only Docker
+network. DocuSeal 3.4.0 returned HTTP 200 and
+`rails db:abort_if_pending_migrations` succeeded. The temporary containers,
+network and copied data volume were removed. An earlier rehearsal with an
+empty application-data directory returned HTTP 500; copying persisted state
+made the basic readiness test pass. Neither test exercised login, signing,
+email, document recovery, Borg restore or rollback. Production was not
+switched over.
