@@ -1,0 +1,49 @@
+---
+# Explicit opt-in maintenance play. Does not start or remove the VM.
+- name: Disable automatic WinBoat container restarts
+  hosts: savannarchome
+  gather_facts: false
+  vars:
+    winboat_compose_file: /home/lion/.winboat/docker-compose.yml
+    winboat_container: WinBoat
+  tasks:
+    - name: Inspect WinBoat compose file
+      ansible.builtin.stat:
+        path: "{{ winboat_compose_file }}"
+      register: winboat_compose
+
+    - name: Require existing WinBoat configuration
+      ansible.builtin.assert:
+        that:
+          - winboat_compose.stat.exists
+          - winboat_compose.stat.isreg
+
+    # The compose file contains user-managed credentials: never display diffs.
+    - name: Disable restart in WinBoat compose configuration
+      ansible.builtin.lineinfile:
+        path: "{{ winboat_compose_file }}"
+        regexp: '^    restart:'
+        line: '    restart: "no"'
+      no_log: true
+
+    - name: Read current container restart policy
+      ansible.builtin.command:
+        argv:
+          - docker
+          - inspect
+          - --format
+          - '{{ "{{.HostConfig.RestartPolicy.Name}}" }}'
+          - "{{ winboat_container }}"
+      register: winboat_restart_policy
+      changed_when: false
+      check_mode: false
+
+    - name: Disable automatic restart of the existing container
+      ansible.builtin.command:
+        argv:
+          - docker
+          - update
+          - --restart=no
+          - "{{ winboat_container }}"
+      when: winboat_restart_policy.stdout | trim != 'no'
+      changed_when: true
