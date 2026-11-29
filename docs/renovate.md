@@ -31,6 +31,14 @@ token permission requirements can vary with enabled managers. Replace the file
 when the token expires. To stop scheduled checks, disable the timer and set
 `server_renovate_enabled: false` in the playbook.
 
+Workflow-file updates additionally require repository **Workflows: write**
+on the Renovate token. GitHub rejected Renovate's checkout update, consistent
+with the token lacking that permission; updates can instead be proposed manually using a separately
+authorized credential. Granting this permission lets the token propose changes
+to workflow files, increasing its security impact; do not replace or broaden a
+token without considering that trade-off. See the
+[Renovate GitHub permission documentation](https://docs.renovatebot.com/modules/platform/github/#permissions).
+
 The custom managers cover numeric Docker image tags in role defaults and the
 lazydocker release pin. Renovate's other built-in managers may cover additional
 repository dependencies. Moving tags such as `latest`, `stable`, and `alpine`

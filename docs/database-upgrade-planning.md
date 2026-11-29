@@ -82,3 +82,21 @@ verify cluster-wide roles, or rehearse a final quiesced cutover and rollback.
 The Dinnizer Ansible tasks run Rails migrations and can initialize a schema,
 so preventing scheduled runs from racing a migration is particularly important.
 PostgreSQL 16 here was a rehearsal target, not a selected production target.
+
+A second isolated rehearsal restored another live logical dump into PostgreSQL
+16 on an internal-only Docker network and ran the existing Dinnizer Rails image
+against it. The Rails database connection succeeded, `User.count` returned
+three, and `rails db:abort_if_pending_migrations` succeeded. The containers and
+network were removed. It did not exercise the web UI, authentication, writes,
+external services, production secrets, Borg recovery, or a cutover.
+
+## Umami 3.5 rehearsal, 2026-11-29
+
+On an internal-only Docker network, a logical dump of the running Umami
+PostgreSQL 15 database was restored to a separate PostgreSQL 15 container.
+Umami 3.5.0 started against that copy using temporary secrets and disabled
+telemetry. Its heartbeat returned HTTP 200 and Prisma reported the
+`27_add_error_tracking` migration finished. Temporary containers and network
+were removed. This did not test login, tracking, real secrets or two-factor
+authentication, Borg recovery, or rollback. The production service and
+database were not switched over.
