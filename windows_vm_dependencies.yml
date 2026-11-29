@@ -1,0 +1,10 @@
+---
+# Explicit opt-in dependency for Windows 11 test VMs on the workstation.
+- name: Install the Windows test VM TPM emulator
+  hosts: savannarchome
+  become: true
+  tasks:
+    - name: Install swtpm
+      community.general.pacman:
+        name: swtpm
+        state: present
