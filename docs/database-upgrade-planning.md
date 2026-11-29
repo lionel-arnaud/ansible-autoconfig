@@ -98,8 +98,16 @@ Umami 3.5.0 started against that copy using temporary secrets and disabled
 telemetry. Its heartbeat returned HTTP 200 and Prisma reported the
 `27_add_error_tracking` migration finished. Temporary containers and network
 were removed. This did not test login, tracking, real secrets or two-factor
-authentication, Borg recovery, or rollback. The production service and
+authentication or rollback. The production service and
 database were not switched over.
+
+Separately, the Umami SQL dump from Borg archive
+`serverannah-2026-11-29T00-00-17` was streamed directly into an isolated
+PostgreSQL 15 container. Restore completed with `ON_ERROR_STOP` enabled; the
+restored database had 27 public tables and 26 completed Prisma migrations.
+The container was removed. This verifies that this archived dump can be loaded,
+not that all data, credentials, other application files, or off-site copies
+are recoverable.
 
 ## DocuSeal 3.4 rehearsal, 2026-11-29
 
