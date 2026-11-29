@@ -169,7 +169,7 @@ bentopdf_port: 8080
 # the version is a deliberate code change rather than an unattended major upgrade.
 server_docuseal_enabled: false
 docuseal_container_name: docuseal
-docuseal_image: docuseal/docuseal:3.3.7
+docuseal_image: docuseal/docuseal:3.4.0
 docuseal_db_container_name: docuseal-db
 docuseal_db_image: postgres:18-alpine
 docuseal_db_name: docuseal
