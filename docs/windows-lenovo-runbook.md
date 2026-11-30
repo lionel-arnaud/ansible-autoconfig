@@ -59,7 +59,38 @@ migration: script exclusions and externally located profiles can make a
 profile incomplete, and passwords/cookies can be device-protected. Close
 Thunderbird and follow Mozilla's supported profile procedure separately;
 verify mail, contacts and calendars. Use supported browser sync/import for
-bookmarks and credentials. Office entitlement and activation, OneDrive sign-in,
+bookmarks and credentials. Office entitlement and activation,
 printers, wallpaper and unsupported or unselected applications still require
 manual work. Keep the old PC and an independent backup until Isabel has
 verified the result.
+
+## Optional profile, appearance and printer phases
+
+Add the following only after reviewing each source; paths are controller paths:
+
+```yaml
+windows_migration_thunderbird_src: /absolute/path/to/Thunderbird
+windows_migration_chrome_bookmarks_src: /absolute/path/to/Bookmarks
+windows_migration_wallpaper_src: /absolute/path/to/wallpaper.jpg
+windows_migration_inspect_office_printers: true
+windows_migration_printers:
+  - name: Example printer
+    driver: Installed driver name
+    port: Existing port name
+```
+
+With Thunderbird closed, its phase stages and SHA-256 verifies the complete
+backup under `%APPDATA%\Thunderbird.migration-staging`. It does not activate
+or replace a profile: follow Mozilla's supported profile procedure separately.
+External profiles require separate handling. The backup may contain private
+credentials and executable extensions. Chrome must also be closed; its phase
+copies bookmarks only if no bookmarks file exists in the default profile.
+It does not migrate passwords, cookies, other browser state or Firefox.
+
+The wallpaper phase saves an image and registry path; sign out and back in or
+select the copied image in Settings to refresh the interactive desktop. Office
+inventory does not prove license status; activation requires the entitlement
+owner to sign in interactively. Printer queues require an already installed
+driver and port; conflicting existing queues are not changed. Verify the
+driver, printer, scanner and a test page manually. OneDrive is not configured
+or migrated.

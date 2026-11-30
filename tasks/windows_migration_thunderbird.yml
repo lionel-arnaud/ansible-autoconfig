@@ -1,0 +1,80 @@
+---
+- name: Validate and hash the Thunderbird backup on the controller
+  ansible.builtin.command:
+    argv:
+      - python3
+      - "{{ playbook_dir }}/scripts/windows_thunderbird_manifest.py"
+      - "{{ windows_migration_thunderbird_src }}"
+  delegate_to: localhost
+  become: false
+  register: migration_thunderbird_manifest
+  changed_when: false
+  no_log: true
+
+- name: Check Thunderbird is closed and discover staging path
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      if (Get-Process thunderbird -ErrorAction SilentlyContinue) {
+        throw 'Close Thunderbird before staging its profile.'
+      }
+      Join-Path $env:APPDATA 'Thunderbird.migration-staging'
+  register: migration_thunderbird_stage
+
+- name: Inspect the staging directory
+  ansible.windows.win_stat:
+    path: "{{ migration_thunderbird_stage.output[0] }}"
+  register: migration_thunderbird_stage_stat
+
+- name: Inspect the staging marker
+  ansible.windows.win_stat:
+    path: "{{ migration_thunderbird_stage.output[0] }}\\.ansible-thunderbird-stage"
+  register: migration_thunderbird_marker
+
+- name: Refuse to reuse an unrelated staging directory
+  ansible.builtin.assert:
+    that:
+      - not migration_thunderbird_stage_stat.stat.exists or migration_thunderbird_marker.stat.exists
+    fail_msg: "Thunderbird staging directory exists without the migration marker; inspect it manually."
+
+- name: Create the Thunderbird staging directory
+  ansible.windows.win_file:
+    path: "{{ migration_thunderbird_stage.output[0] }}"
+    state: directory
+
+- name: Mark the Thunderbird staging directory
+  ansible.windows.win_copy:
+    content: "Ansible Thunderbird migration staging directory\n"
+    dest: "{{ migration_thunderbird_stage.output[0] }}\\.ansible-thunderbird-stage"
+    force: false
+
+- name: Copy Thunderbird backup without replacing files
+  ansible.windows.win_copy:
+    src: "{{ windows_migration_thunderbird_src | regex_replace('/+$', '') }}/"
+    dest: "{{ migration_thunderbird_stage.output[0] }}\\"
+    force: false
+    local_follow: false
+  no_log: true
+
+- name: Verify every staged Thunderbird file
+  ansible.windows.win_powershell:
+    parameters:
+      Root: "{{ migration_thunderbird_stage.output[0] }}"
+      Manifest: "{{ migration_thunderbird_manifest.stdout }}"
+    script: |
+      param([string]$Root, [string]$Manifest)
+      $Ansible.Changed = $false
+      foreach ($entry in (ConvertFrom-Json -InputObject $Manifest)) {
+        $path = Join-Path $Root $entry.path
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+          throw 'Thunderbird staging is incomplete; rerun or inspect it.'
+        }
+        if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $entry.sha256) {
+          throw 'A staged Thunderbird file differs; it was not overwritten.'
+        }
+      }
+  no_log: true
+
+- name: Report Thunderbird staging
+  ansible.builtin.debug:
+    msg: "Backup staged and verified. Import using Thunderbird's supported procedure; existing profiles were not replaced."

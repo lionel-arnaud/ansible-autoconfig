@@ -1,0 +1,46 @@
+---
+- name: Inspect the selected wallpaper
+  ansible.builtin.stat:
+    path: "{{ windows_migration_wallpaper_src }}"
+    checksum_algorithm: sha256
+  delegate_to: localhost
+  become: false
+  register: migration_wallpaper_source
+  no_log: true
+
+- name: Require a regular JPEG or PNG wallpaper
+  ansible.builtin.assert:
+    that:
+      - migration_wallpaper_source.stat.isreg | default(false)
+      - windows_migration_wallpaper_src | lower is regex('\.(jpg|jpeg|png)$')
+    fail_msg: "Select an existing JPEG or PNG wallpaper."
+
+- name: Discover the per-user migration image directory
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      Join-Path $env:LOCALAPPDATA 'LenovoMigration\Wallpaper'
+  register: migration_wallpaper_dir
+
+- name: Create the per-user image directory
+  ansible.windows.win_file:
+    path: "{{ migration_wallpaper_dir.output[0] }}"
+    state: directory
+
+- name: Copy the wallpaper under its content hash
+  ansible.windows.win_copy:
+    src: "{{ windows_migration_wallpaper_src }}"
+    dest: "{{ migration_wallpaper_dir.output[0] }}\\{{ migration_wallpaper_source.stat.checksum }}.{{ windows_migration_wallpaper_src.split('.')[-1] | lower }}"
+    force: false
+  no_log: true
+
+- name: Save wallpaper path for the current user
+  ansible.windows.win_regedit:
+    path: HKCU:\Control Panel\Desktop
+    name: Wallpaper
+    data: "{{ migration_wallpaper_dir.output[0] }}\\{{ migration_wallpaper_source.stat.checksum }}.{{ windows_migration_wallpaper_src.split('.')[-1] | lower }}"
+    type: string
+
+- name: Explain the interactive wallpaper refresh
+  ansible.builtin.debug:
+    msg: "Wallpaper path saved. Sign out and back in, or select the copied image in Windows Settings, to refresh the desktop."

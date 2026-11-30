@@ -10,6 +10,7 @@
   vars:
     windows_migration_restore: []
     windows_migration_packages: []
+    windows_migration_printers: []
   tasks:
     - name: Require a normal run
       ansible.builtin.assert:
@@ -77,6 +78,65 @@
       changed_when: "'MIGRATION_INSTALLED' in migration_package_result.stdout"
       when: not ansible_check_mode
 
+    - name: Stage the selected Thunderbird backup
+      ansible.builtin.include_tasks: tasks/windows_migration_thunderbird.yml
+      when: windows_migration_thunderbird_src | default('') | length > 0
+
+    - name: Restore selected Chrome bookmarks
+      ansible.builtin.include_tasks: tasks/windows_migration_chrome.yml
+      when: windows_migration_chrome_bookmarks_src | default('') | length > 0
+
+    - name: Prepare selected wallpaper
+      ansible.builtin.include_tasks: tasks/windows_migration_wallpaper.yml
+      when: windows_migration_wallpaper_src | default('') | length > 0
+
+    - name: Configure selected printer queues
+      ansible.windows.win_powershell:
+        parameters:
+          QueueName: "{{ item.name }}"
+          Driver: "{{ item.driver }}"
+          Port: "{{ item.port }}"
+        script: |
+          param([string]$QueueName, [string]$Driver, [string]$Port)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $existing = Get-Printer -Name $QueueName -ErrorAction SilentlyContinue
+          if ($existing) {
+            if ($existing.DriverName -ne $Driver -or $existing.PortName -ne $Port) {
+              throw 'Existing printer has a different driver or port.'
+            }
+            $Ansible.Changed = $false
+          } else {
+            if (-not (Get-PrinterDriver -Name $Driver -ErrorAction SilentlyContinue)) {
+              throw 'Selected printer driver is not installed.'
+            }
+            if (-not (Get-PrinterPort -Name $Port -ErrorAction SilentlyContinue)) {
+              throw 'Selected printer port is not installed.'
+            }
+            Add-Printer -Name $QueueName -DriverName $Driver -PortName $Port
+            $Ansible.Changed = $true
+          }
+      loop: "{{ windows_migration_printers }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Inspect Office and printer inventory
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $office = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+          [pscustomobject]@{
+            OfficeProducts = $office.ProductReleaseIds
+            Printers = @(Get-Printer -ErrorAction Stop | Select-Object Name, DriverName, PortName)
+          }
+      register: migration_workstation_status
+      when: windows_migration_inspect_office_printers | default(false) | bool
+
+    - name: Report Office and printer inventory
+      ansible.builtin.debug:
+        var: migration_workstation_status.output
+      when: windows_migration_inspect_office_printers | default(false) | bool
+
     - name: Report migration results and manual actions
       ansible.builtin.debug:
         msg:
@@ -87,7 +147,7 @@
           manual:
             - "Review conflicts and excluded files; no destination files were deleted."
             - "Restore Thunderbird profiles using Mozilla's supported procedure with Thunderbird closed; generic file restore is not a profile migration."
-            - "Sign in to browsers, OneDrive and Office; passwords and cookies are not migrated."
+            - "Sign in to browsers and Office; passwords and cookies are not migrated."
             - "Confirm printers, licenses, appearance, unselected applications and restored data with Isabel."
 
     - name: Report private conflict and excluded-file details
