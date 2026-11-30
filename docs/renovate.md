@@ -3,8 +3,10 @@
 Serverannah runs the official Renovate container daily via
 `autoconfig-renovate.timer`. The service skips until
 `/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
-requests propose changes. Non-major `actions/checkout` updates can be merged
-by Renovate after seven days and passing checks; other updates remain manual.
+requests propose changes. Renovate can merge dependency updates, including major
+updates and trading libraries, after seven days and passing checks. Database
+images, Nextcloud major updates, and the currently incompatible pytest and
+pytest-asyncio upgrades remain manual.
 Renovate performs the merge on a subsequent scheduled run, not immediately.
 A merged change is deployed by each host's normal Ansible pull schedule,
 subject to that run succeeding.
@@ -12,10 +14,12 @@ subject to that run succeeding.
 You can work directly on `main`: pull before working and before pushing, since
 Renovate may have merged in the meantime. Renovate manages its own branches and
 pull requests; you need only inspect proposals that are not eligible for
-automerge or that fail checks. This automation covers the checkout action only,
-not production images, databases, trading dependencies, or major action
-updates. The release-pin check does not test the fleet or application behavior.
-Set the package rule's `automerge` to `false` to disable this automatic merging.
+automerge or that fail checks. Automatic merges can deploy incompatible
+updates, cause outages or affect trading behavior. The release-pin check does
+not test dependency installation, the fleet or application behavior. The
+seven-day delay also applies to security updates; manually review and merge
+urgent fixes sooner. Set the broad package rule's `automerge` to `false` to
+disable automatic merging.
 
 ## Create and install a token
 
@@ -55,11 +59,11 @@ repository dependencies. Moving tags such as `latest`, `stable`, and `alpine`
 are not version proposals: whether they update depends on the relevant pull
 and container recreation tasks.
 
-Before merging, check release notes, compatibility, tests, backup and recovery,
-and whether the relevant Ansible tasks actually pull the new image. In
-particular, database major upgrades require an explicit migration plan; changing
-the image tag is not a migration. Nextcloud major releases can require
-sequential upgrades. Desktop package holds in host vars are excluded because
+For manual updates, check release notes, compatibility, tests, backup and
+recovery, and whether the relevant Ansible tasks actually pull the new image.
+Database major upgrades require an explicit migration plan; changing the image
+tag is not a migration. Nextcloud major releases can require sequential
+upgrades. Desktop package holds in host vars are excluded because
 they address a specific regression and must not be lifted merely because a
 newer version exists.
 
