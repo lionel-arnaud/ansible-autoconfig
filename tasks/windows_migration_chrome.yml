@@ -1,0 +1,43 @@
+---
+- name: Read the selected Chrome bookmarks file
+  ansible.builtin.set_fact:
+    migration_chrome_bookmarks: "{{ lookup('ansible.builtin.file', windows_migration_chrome_bookmarks_src) | from_json }}"
+  no_log: true
+
+- name: Require Chrome bookmark roots
+  ansible.builtin.assert:
+    that:
+      - migration_chrome_bookmarks is mapping
+      - migration_chrome_bookmarks.roots is mapping
+      - migration_chrome_bookmarks.roots.bookmark_bar is mapping
+    fail_msg: "The selected file is not a valid Chrome bookmarks document."
+  no_log: true
+
+- name: Check Chrome is closed and discover its default profile
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      if (Get-Process chrome -ErrorAction SilentlyContinue) {
+        throw 'Close Chrome completely before restoring bookmarks.'
+      }
+      Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default'
+  register: migration_chrome_profile
+
+- name: Create the Chrome default profile directory
+  ansible.windows.win_file:
+    path: "{{ migration_chrome_profile.output[0] }}"
+    state: directory
+
+- name: Restore bookmarks only if none exist
+  ansible.windows.win_copy:
+    src: "{{ windows_migration_chrome_bookmarks_src }}"
+    dest: "{{ migration_chrome_profile.output[0] }}\\Bookmarks"
+    force: false
+  register: migration_chrome_copy
+  no_log: true
+
+- name: Report bookmark restore
+  ansible.builtin.debug:
+    msg: >-
+      {{ 'Bookmarks copied to the empty profile.' if migration_chrome_copy.changed else
+      'Existing Chrome bookmarks were preserved; compare or import manually.' }}

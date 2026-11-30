@@ -1,0 +1,81 @@
+---
+- name: Identify files excluded from automatic restore
+  ansible.builtin.set_fact:
+    migration_excluded: "{{ (migration_file.path | lower) is regex('\\.(exe|msi|msp|bat|cmd|ps1|vbs|js|jse|wsf|scr|com|lnk)$') }}"
+    migration_relative: "{{ migration_file.path | relpath(migration_mapping.src) }}"
+  no_log: true
+
+- name: Count excluded files
+  ansible.builtin.set_fact:
+    migration_skipped: "{{ migration_skipped | int + 1 }}"
+    migration_excluded_paths: "{{ migration_excluded_paths + [migration_file.path] }}"
+  when: migration_excluded | bool
+  no_log: true
+
+- name: Restore an eligible file without replacing a destination
+  when: not (migration_excluded | bool)
+  block:
+    - name: Check destination and its SHA-256
+      ansible.windows.win_stat:
+        path: "{{ migration_mapping.dest }}/{{ migration_relative }}"
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: migration_destination
+      no_log: true
+
+    - name: Count an existing matching file
+      ansible.builtin.set_fact:
+        migration_unchanged: "{{ migration_unchanged | int + 1 }}"
+      when:
+        - migration_destination.stat.exists
+        - migration_destination.stat.checksum | default('') == migration_file.checksum
+
+    - name: Count and privately report a conflicting destination
+      ansible.builtin.set_fact:
+        migration_conflicts: "{{ migration_conflicts | int + 1 }}"
+        migration_conflict_paths: "{{ migration_conflict_paths + [migration_mapping.dest ~ '/' ~ migration_relative] }}"
+      when:
+        - migration_destination.stat.exists
+        - migration_destination.stat.checksum | default('') != migration_file.checksum
+      no_log: true
+
+    - name: Create the destination directory
+      ansible.windows.win_file:
+        path: "{{ migration_mapping.dest }}/{{ migration_relative | dirname }}"
+        state: directory
+      when: not migration_destination.stat.exists
+      no_log: true
+
+    - name: Copy a missing file
+      ansible.windows.win_copy:
+        src: "{{ migration_file.path }}"
+        dest: "{{ migration_mapping.dest }}/{{ migration_relative }}"
+        force: false
+      when: not migration_destination.stat.exists
+      no_log: true
+
+    - name: Verify the copied file
+      ansible.windows.win_stat:
+        path: "{{ migration_mapping.dest }}/{{ migration_relative }}"
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: migration_verified
+      when:
+        - not migration_destination.stat.exists
+        - not ansible_check_mode
+      no_log: true
+
+    - name: Require an identical copied file
+      ansible.builtin.assert:
+        that:
+          - migration_verified.stat.checksum | default('') == migration_file.checksum
+        fail_msg: "A copied file did not verify; no existing files were deliberately replaced."
+      when:
+        - not migration_destination.stat.exists
+        - not ansible_check_mode
+      no_log: true
+
+    - name: Count a newly copied file
+      ansible.builtin.set_fact:
+        migration_copied: "{{ migration_copied | int + 1 }}"
+      when: not migration_destination.stat.exists
