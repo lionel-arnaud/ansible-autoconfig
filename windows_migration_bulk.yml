@@ -1,0 +1,50 @@
+---
+# Windows-local, opt-in bulk restore. Existing files are never intentionally
+# replaced; execution and other sensitive formats remain excluded.
+- name: Restore reviewed directories from a local migration disk
+  hosts: lenovo_migration
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require one target and explicitly selected mappings
+      ansible.builtin.assert:
+        that:
+          - groups['lenovo_migration'] | length == 1
+          - ansible_play_hosts_all | length == 1
+          - ansible_user | lower == 'isabel'
+          - windows_migration_bulk | default([]) | length > 0
+          - not ansible_check_mode
+
+    - name: Copy missing data without replacing existing files
+      ansible.windows.win_powershell:
+        parameters:
+          Source: "{{ item.src }}"
+          Destination: "{{ item.dest }}"
+        script: |
+          param([string]$Source, [string]$Destination)
+          $ErrorActionPreference = 'Stop'
+          if ($Source -notmatch '^[A-Za-z]:\\' -or $Destination -notmatch '^[A-Za-z]:\\') {
+            throw 'Absolute drive paths are required.'
+          }
+          if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
+            throw 'Source directory is missing.'
+          }
+          $src = [IO.Path]::GetFullPath($Source).TrimEnd('\')
+          $dst = [IO.Path]::GetFullPath($Destination).TrimEnd('\')
+          if ($src -ieq $dst -or $dst.StartsWith("$src\", [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'Source and destination must be separate.'
+          }
+          $output = @(robocopy $src $dst /E /Z /R:1 /W:1 /XJ /XC /XN /XO /XX /NP /NFL /NDL /XD OneDrive `
+            /XF '*.exe' '*.msi' '*.msp' '*.bat' '*.cmd' '*.ps1' '*.vbs' '*.js' '*.jse' '*.wsf' '*.scr' '*.com' '*.lnk')
+          $code = $LASTEXITCODE
+          $Ansible.Result = @{ robocopy_exit_code = $code; summary = @($output | Select-Object -Last 12) }
+          if ($code -ge 8) { throw "Robocopy failed with exit code $code." }
+          $Ansible.Changed = ($code -band 1) -ne 0
+      loop: "{{ windows_migration_bulk }}"
+      loop_control:
+        label: "{{ item.label }}"
+      register: windows_migration_bulk_results
+
+    - name: Report the bulk copy results
+      ansible.builtin.debug:
+        var: windows_migration_bulk_results.results
