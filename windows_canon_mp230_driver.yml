@@ -1,0 +1,32 @@
+---
+# Stage Canon's official interactive driver installer; do not run it unattended.
+- name: Prepare Canon MP230 driver installer
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Find the connected user's Downloads folder
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = (New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path
+      register: canon_downloads
+
+    - name: Download Canon's MP230 Windows driver
+      ansible.windows.win_get_url:
+        url: https://gdlp01.c-wss.com/gds/0/0100004270/04/mp68-win-mp230-1_04-ea32_2.exe
+        dest: '{{ canon_downloads.result }}\mp68-win-mp230-1_04-ea32_2.exe'
+        force: false
+
+    - name: Verify Canon's installer signature
+      ansible.windows.win_powershell:
+        parameters:
+          Path: '{{ canon_downloads.result }}\mp68-win-mp230-1_04-ea32_2.exe'
+        script: |
+          param([string]$Path)
+          $Ansible.Changed = $false
+          $signature = Get-AuthenticodeSignature -LiteralPath $Path
+          if ($signature.Status -ne 'Valid' -or
+              $signature.SignerCertificate.Subject -notmatch 'O=Canon Inc\.') {
+            throw "Installer signature could not be verified as Canon: $($signature.Status)"
+          }
+          $Ansible.Result = $signature.SignerCertificate.Subject
