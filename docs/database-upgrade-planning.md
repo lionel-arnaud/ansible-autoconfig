@@ -138,8 +138,13 @@ logical dump, checksum, original image ID, and source/target row counts are in
 recovery files are not a verified off-site backup. Rolling back requires stopping
 application writes, changing the managed image and data path back together, and
 reconciling any writes made since cutover; never point PostgreSQL 11 at the
-PostgreSQL 17 data directory. The next scheduled Borg backup must be checked
-separately for successful post-cutover recovery.
+PostgreSQL 17 data directory.
+
+The post-cutover Borg job succeeded and archive
+`serverannah-2026-11-30T08-26-16` was restored into a network-disabled
+PostgreSQL 17 container. The restored database contained three users and nine
+public tables. This confirms that the archived dump loads, not that every row
+or the off-site copy has been verified.
 
 ## Umami 3.5 rehearsal, 2026-11-29
 
