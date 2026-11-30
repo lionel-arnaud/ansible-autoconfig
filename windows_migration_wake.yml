@@ -1,0 +1,43 @@
+---
+# Temporarily adjust idle sleep, then restore recorded values after migration.
+- name: Configure migration idle sleep timeouts
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Require one explicitly selected Windows target and timeout values
+      ansible.builtin.assert:
+        that:
+          - groups['lenovo_migration'] | length == 1
+          - ansible_play_hosts_all | length == 1
+          - ansible_user | lower == 'isabel'
+          - windows_migration_sleep_ac_seconds is defined
+          - windows_migration_sleep_dc_seconds is defined
+          - windows_migration_sleep_ac_seconds | int >= 0
+          - windows_migration_sleep_dc_seconds | int >= 0
+
+    - name: Set the active power plan idle sleep timeouts
+      ansible.windows.win_powershell:
+        parameters:
+          AcSeconds: "{{ windows_migration_sleep_ac_seconds | int }}"
+          DcSeconds: "{{ windows_migration_sleep_dc_seconds | int }}"
+        script: |
+          param([int]$AcSeconds, [int]$DcSeconds)
+          $ErrorActionPreference = 'Stop'
+          $lines = @(powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE)
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read sleep timeouts' }
+          $values = @($lines | ForEach-Object {
+            if ($_ -match '0x[0-9a-fA-F]{8}') { $Matches[0] }
+          })
+          if ($values.Count -lt 2) { throw 'Unexpected powercfg output' }
+          $oldAc = [Convert]::ToInt64($values[-2], 16)
+          $oldDc = [Convert]::ToInt64($values[-1], 16)
+          $Ansible.Result = @{ previous_ac_seconds = $oldAc; previous_dc_seconds = $oldDc }
+          $Ansible.Changed = $oldAc -ne $AcSeconds -or $oldDc -ne $DcSeconds
+          if ($Ansible.Changed) {
+            powercfg /setacvalueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE $AcSeconds
+            if ($LASTEXITCODE -ne 0) { throw 'Could not set AC timeout' }
+            powercfg /setdcvalueindex SCHEME_CURRENT SUB_SLEEP STANDBYIDLE $DcSeconds
+            if ($LASTEXITCODE -ne 0) { throw 'Could not set battery timeout' }
+            powercfg /setactive SCHEME_CURRENT
+            if ($LASTEXITCODE -ne 0) { throw 'Could not activate power plan' }
+          }
