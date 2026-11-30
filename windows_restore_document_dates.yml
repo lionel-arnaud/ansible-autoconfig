@@ -1,0 +1,90 @@
+---
+# One-time migration repair: use a reviewed HP/backup manifest; never copy data.
+- name: Restore verified document modification dates
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Find the current user's migration journal directory
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = Join-Path $env:LOCALAPPDATA 'isabel-document-date-repair-20261130-retry2'
+      register: date_repair_dir
+
+    - name: Refuse to overwrite an existing repair journal
+      ansible.windows.win_stat:
+        path: '{{ date_repair_dir.result }}'
+      register: date_repair_existing
+
+    - name: Require a fresh repair directory
+      ansible.builtin.assert:
+        that:
+          - not date_repair_existing.stat.exists
+
+    - name: Create the repair directory
+      ansible.windows.win_file:
+        path: '{{ date_repair_dir.result }}'
+        state: directory
+
+    - name: Copy the HP and backup timestamp manifest
+      ansible.windows.win_copy:
+        src: '{{ windows_document_date_manifest }}'
+        dest: '{{ date_repair_dir.result }}\manifest.json'
+
+    - name: Journal and restore timestamps for matching unchanged files
+      ansible.windows.win_powershell:
+        parameters:
+          RepairDirectory: '{{ date_repair_dir.result }}'
+        script: |
+          param([string]$RepairDirectory)
+          $ErrorActionPreference = 'Stop'
+          $root = [IO.Path]::GetFullPath([Environment]::GetFolderPath('MyDocuments')).TrimEnd('\') + '\'
+          $rows = Get-Content -LiteralPath (Join-Path $RepairDirectory 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          $journal = [Collections.Generic.List[object]]::new()
+          $skipped = 0
+          foreach ($row in $rows) {
+            $relative = [string]$row.p
+            if ([IO.Path]::IsPathRooted($relative) -or $relative -match '(^|\\)\.\.(\\|$)') { $skipped++; continue }
+            try { $path = [IO.Path]::GetFullPath((Join-Path $root $relative)) }
+            catch [System.IO.PathTooLongException] { $skipped++; continue }
+            catch { $skipped++; continue }
+            if (-not $path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { $skipped++; continue }
+            $file = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+            if (-not $file -or $file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                $file.Length -ne [long]$row.s -or
+                [Math]::Abs($file.LastWriteTimeUtc.Ticks - [long]$row.b) -gt 20000000) {
+              $skipped++; continue
+            }
+            $parent = $file.Directory
+            $unsafe = $false
+            while ($parent -and $parent.FullName.Length -ge $root.TrimEnd('\').Length) {
+              if ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) { $unsafe = $true; break }
+              $parent = $parent.Parent
+            }
+            if ($unsafe) { $skipped++; continue }
+            if ([Math]::Abs($file.LastWriteTimeUtc.Ticks - [long]$row.t) -le 20000000) { continue }
+            $journal.Add([pscustomobject]@{p=$relative; s=$file.Length; old=$file.LastWriteTimeUtc.Ticks; new=[long]$row.t})
+          }
+          $journalPath = Join-Path $RepairDirectory 'before.json'
+          ConvertTo-Json -InputObject @($journal.ToArray()) -Compress | Set-Content -LiteralPath $journalPath -Encoding UTF8
+          $changed = 0
+          $failures = [Collections.Generic.List[string]]::new()
+          foreach ($entry in $journal) {
+            $path = Join-Path $root $entry.p
+            try {
+              $file = Get-Item -LiteralPath $path -Force
+              if ($file.Length -ne $entry.s -or $file.LastWriteTimeUtc.Ticks -ne $entry.old) {
+                $skipped++; continue
+              }
+              $file.LastWriteTimeUtc = [datetime]::new($entry.new, [DateTimeKind]::Utc)
+              if ([Math]::Abs($file.LastWriteTimeUtc.Ticks - $entry.new) -gt 20000000) {
+                throw 'Timestamp verification failed.'
+              }
+              $changed++
+            } catch { $failures.Add("$($entry.p): $($_.Exception.Message)") }
+          }
+          $result = [pscustomobject]@{changed=$changed; skipped=$skipped; failed=$failures.Count; failures=$failures.ToArray()}
+          $result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $RepairDirectory 'result.json') -Encoding UTF8
+          $Ansible.Result = $result
+          $Ansible.Changed = $changed -gt 0
+          if ($failures.Count) { $Ansible.Failed = $true }
