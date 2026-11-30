@@ -907,7 +907,7 @@ aumenuilya_import_dir: "{{ aumenuilya_root_dir }}/import"
 aumenuilya_secret_dir: /etc/ansible/secrets
 aumenuilya_db_container_name: aumenuilya-db
 aumenuilya_app_container_name: aumenuilya
-aumenuilya_db_image: mariadb:11.8
+aumenuilya_db_image: mariadb:13.0
 # The live Pi site has been updated beyond the old 2022 backup. Track the modern
 # PHP line explicitly instead of pinning the restored container to old WP/PHP.
 aumenuilya_wordpress_image: wordpress:php8.2-apache
