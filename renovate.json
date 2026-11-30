@@ -2,6 +2,17 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "automerge": false,
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Automerge non-major checkout action updates after CI",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["actions/checkout"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "minimumReleaseAge": "7 days",
+      "automerge": true
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
