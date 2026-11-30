@@ -1,0 +1,31 @@
+---
+# Create a desktop shortcut to an installed packaged app for the connected user.
+- name: Create a Windows packaged app shortcut
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Validate shortcut parameters
+      ansible.builtin.assert:
+        that:
+          - windows_app_shortcut_name | default('') is match('^[^\\/:*?"<>|]+$')
+          - windows_app_shortcut_id | default('') is match('^[A-Za-z0-9._!-]+$')
+
+    - name: Find the connected user's desktop
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = [Environment]::GetFolderPath('Desktop')
+      register: windows_app_desktop
+
+    - name: Check whether the shortcut already exists
+      ansible.windows.win_stat:
+        path: '{{ windows_app_desktop.result }}\{{ windows_app_shortcut_name }}.lnk'
+      register: windows_app_shortcut_existing
+
+    - name: Create the shortcut without replacing an existing file
+      community.windows.win_shortcut:
+        src: C:\Windows\explorer.exe
+        dest: '{{ windows_app_desktop.result }}\{{ windows_app_shortcut_name }}.lnk'
+        arguments: 'shell:AppsFolder\{{ windows_app_shortcut_id }}'
+        description: '{{ windows_app_shortcut_name }}'
+      when: not windows_app_shortcut_existing.stat.exists

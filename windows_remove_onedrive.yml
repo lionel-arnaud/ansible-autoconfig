@@ -1,0 +1,25 @@
+---
+# Removes the application only; does not delete or modify OneDrive files.
+- name: Remove OneDrive from Windows
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Uninstall OneDrive if installed
+      ansible.windows.win_shell: |
+        $ErrorActionPreference = 'Stop'
+        $roots = @(
+          'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+          'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+          'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+        )
+        $installed = @(Get-ItemProperty $roots -ErrorAction SilentlyContinue |
+          Where-Object { $_.DisplayName -eq 'Microsoft OneDrive' })
+        if ($installed.Count -eq 0) {
+          Write-Output 'ONEDRIVE_NOT_INSTALLED'
+          exit 0
+        }
+        & winget uninstall --id Microsoft.OneDrive --exact --source winget --silent --disable-interactivity
+        if ($LASTEXITCODE -ne 0) { throw "OneDrive uninstall failed: $LASTEXITCODE" }
+        Write-Output 'ONEDRIVE_UNINSTALLED'
+      register: onedrive_uninstall
+      changed_when: "'ONEDRIVE_UNINSTALLED' in onedrive_uninstall.stdout"

@@ -1,0 +1,27 @@
+---
+# Restore Explorer localization metadata without renaming or moving folders.
+- name: Restore Windows known-folder display names
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Restore the known-folder display attribute
+      ansible.windows.win_powershell:
+        script: |
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $downloads = (New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path
+          $paths = @(
+            [Environment]::GetFolderPath('Desktop'),
+            $downloads
+          )
+          foreach ($path in $paths) {
+            $folder = Get-Item -LiteralPath $path -Force
+            $ini = Join-Path $path 'desktop.ini'
+            if (-not (Test-Path -LiteralPath $ini -PathType Leaf)) {
+              throw "Missing localization metadata: $ini"
+            }
+            if (-not ($folder.Attributes -band [IO.FileAttributes]::ReadOnly)) {
+              $folder.Attributes = $folder.Attributes -bor [IO.FileAttributes]::ReadOnly
+              $Ansible.Changed = $true
+            }
+          }
