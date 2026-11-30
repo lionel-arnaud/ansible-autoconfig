@@ -131,6 +131,19 @@
       path: "{{ dinnizer_repo_dir }}"
   register: dinnizer_image_build
 
+- name: Inspect the required existing Dinnizer database cluster
+  ansible.builtin.stat:
+    path: "{{ dinnizer_db_data_dir }}/PG_VERSION"
+  register: dinnizer_existing_cluster
+  when: dinnizer_require_existing_database | bool
+
+- name: Refuse to initialize a missing Dinnizer database cluster
+  ansible.builtin.assert:
+    that:
+      - dinnizer_existing_cluster.stat.exists
+    fail_msg: "Dinnizer requires a pre-restored database cluster; refusing to initialize an empty one."
+  when: dinnizer_require_existing_database | bool
+
 - name: Run the Dinnizer database container
   community.docker.docker_container:
     name: "{{ dinnizer_db_container_name }}"
@@ -174,6 +187,13 @@
   changed_when: false
   failed_when: false
   no_log: true
+
+- name: Refuse to initialize a missing Dinnizer application schema
+  ansible.builtin.assert:
+    that:
+      - dinnizer_users_table_check.stdout | trim == 'users'
+    fail_msg: "Dinnizer requires an existing users table; refusing to initialize an empty schema."
+  when: dinnizer_require_existing_database | bool
 
 - name: Initialize the Dinnizer database schema when empty
   ansible.builtin.shell: |
