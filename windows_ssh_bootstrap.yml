@@ -1,0 +1,51 @@
+---
+# Bootstrap Windows PowerShell as the OpenSSH default shell over an already
+# authenticated and host-key-verified connection. Run only for a known target.
+- name: Bootstrap the Windows SSH shell
+  hosts: lenovo_migration
+  gather_facts: false
+  vars:
+    windows_ssh_bootstrap_script: |
+      $ErrorActionPreference = 'Stop'
+      $ProgressPreference = 'SilentlyContinue'
+      if ($env:USERNAME -ine '{{ ansible_user }}') { throw 'Unexpected user' }
+      $path = 'HKLM:\SOFTWARE\OpenSSH'
+      $desired = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      $current = (Get-ItemProperty -Path $path -Name DefaultShell -ErrorAction SilentlyContinue).DefaultShell
+      if ($current -and $current -ine $desired) { throw 'Existing SSH shell differs; inspect it first' }
+      if (-not $current) {
+        New-ItemProperty -Path $path -Name DefaultShell -Value $desired -PropertyType String -Force | Out-Null
+        Write-Output 'SHELL_CHANGED'
+      } else { Write-Output 'SHELL_UNCHANGED' }
+  tasks:
+    - name: Require one explicitly configured target
+      ansible.builtin.assert:
+        that:
+          - groups['lenovo_migration'] | length == 1
+          - ansible_play_hosts_all | length == 1
+          - ansible_user | lower == 'isabel'
+          - windows_ssh_known_hosts is defined
+          - ansible_ssh_private_key_file is defined
+          - ansible_host is defined
+
+    - name: Configure the shell using verified SSH
+      ansible.builtin.command:
+        argv:
+          - ssh
+          - -i
+          - "{{ ansible_ssh_private_key_file }}"
+          - -o
+          - IdentitiesOnly=yes
+          - -o
+          - BatchMode=yes
+          - -o
+          - StrictHostKeyChecking=yes
+          - -o
+          - "UserKnownHostsFile={{ windows_ssh_known_hosts }}"
+          - "{{ ansible_user }}@{{ ansible_host }}"
+          - "powershell.exe -NoProfile -EncodedCommand {{ windows_ssh_bootstrap_script | b64encode(encoding='utf-16-le') }}"
+      delegate_to: localhost
+      become: false
+      register: windows_ssh_bootstrap_result
+      changed_when: "'SHELL_CHANGED' in windows_ssh_bootstrap_result.stdout"
+      when: not ansible_check_mode

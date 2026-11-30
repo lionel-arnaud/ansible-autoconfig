@@ -9,6 +9,16 @@ host, with Windows OpenSSH configured for the `isabel` account. Confirm the
 target before running; never use the old HP as the target. The source PC and
 backup are not deleted or modified.
 
+For a new OpenSSH setup whose default shell is still `cmd.exe`, first verify
+the server host key out of band and install a dedicated SSH public key. Supply
+`ansible_host`, `ansible_user`, `ansible_ssh_private_key_file`, and
+`windows_ssh_known_hosts` (a private known-hosts file containing the verified
+key) in the inventory, then run `windows_ssh_bootstrap.yml`. It configures
+PowerShell as the SSH default shell and refuses to replace a different
+explicitly configured shell. The account must have permission to change the
+OpenSSH registry setting. This does not install OpenSSH or configure firewall
+rules. Run the read-only preflight afterward.
+
 Create a **private**, reviewed variables file outside Git. For example, with
 synthetic or already-reviewed data and destination paths appropriate to the
 actual target:
