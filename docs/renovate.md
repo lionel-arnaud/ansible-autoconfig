@@ -3,9 +3,19 @@
 Serverannah runs the official Renovate container daily via
 `autoconfig-renovate.timer`. The service skips until
 `/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
-requests propose changes; they are not merged automatically. A merged change
-is deployed by each host's normal Ansible pull schedule, subject to that run
-succeeding.
+requests propose changes. Non-major `actions/checkout` updates can be merged
+by Renovate after seven days and passing checks; other updates remain manual.
+Renovate performs the merge on a subsequent scheduled run, not immediately.
+A merged change is deployed by each host's normal Ansible pull schedule,
+subject to that run succeeding.
+
+You can work directly on `main`: pull before working and before pushing, since
+Renovate may have merged in the meantime. Renovate manages its own branches and
+pull requests; you need only inspect proposals that are not eligible for
+automerge or that fail checks. This automation covers the checkout action only,
+not production images, databases, trading dependencies, or major action
+updates. The release-pin check does not test the fleet or application behavior.
+Set the package rule's `automerge` to `false` to disable this automatic merging.
 
 ## Create and install a token
 
