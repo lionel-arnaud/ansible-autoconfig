@@ -205,7 +205,7 @@ The SSH key used for this is generated only on the laptop. Each target accepts
 it only from the laptop LAN address, without shell, forwarding or PTY access,
 and its forced command can start only `autoconfig-pull.service`.
 
-### Mother’s Windows PC: read-only health and migration inventory
+### Friend’s Windows PC: read-only health and migration inventory
 
 `windows_health.yml` is deliberately separate from `local.yml`: the latter
 contains Linux-only roles. The Windows play connects over the PC’s Tailscale IP
