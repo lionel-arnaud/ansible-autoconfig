@@ -1,0 +1,18 @@
+---
+# Run as the desktop user; HKCU is specific to that user.
+- name: Configure Windows taskbar alignment
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Validate explicitly selected taskbar alignment
+      ansible.builtin.assert:
+        that:
+          - windows_taskbar_alignment | default('') in ['left', 'center']
+        fail_msg: "Set windows_taskbar_alignment to left or center."
+
+    - name: Set taskbar alignment for the connected user
+      ansible.windows.win_regedit:
+        path: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        name: TaskbarAl
+        data: "{{ 0 if windows_taskbar_alignment == 'left' else 1 }}"
+        type: dword
