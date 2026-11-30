@@ -1,0 +1,67 @@
+---
+# Install the explicitly selected retail edition; activation remains interactive.
+- name: Install French Office Home and Student 2019
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Require the intended migration target
+      ansible.builtin.assert:
+        that:
+          - groups['lenovo_migration'] | length == 1
+          - ansible_play_hosts_all | length == 1
+          - ansible_user | lower == 'isabel'
+
+    - name: Create Office deployment staging directory
+      ansible.windows.win_file:
+        path: C:\Windows\Temp\office-2019-retail-migration
+        state: directory
+
+    - name: Download Microsoft's Office Deployment Tool
+      ansible.windows.win_get_url:
+        url: https://download.microsoft.com/download/6c1eeb25-cf8b-41d9-8d0d-cc1dbc032140/officedeploymenttool_20527-20150.exe
+        dest: C:\Windows\Temp\office-2019-retail-migration\odt.exe
+        force: false
+
+    - name: Verify Microsoft signature
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $s = Get-AuthenticodeSignature 'C:\Windows\Temp\office-2019-retail-migration\odt.exe'
+          if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            throw 'Office Deployment Tool signature is not valid or is not Microsoft.'
+          }
+
+    - name: Extract Office Deployment Tool
+      ansible.windows.win_command:
+        argv:
+          - C:\Windows\Temp\office-2019-retail-migration\odt.exe
+          - /quiet
+          - /extract:C:\Windows\Temp\office-2019-retail-migration
+        creates: C:\Windows\Temp\office-2019-retail-migration\setup.exe
+
+    - name: Configure French retail installation without OneDrive
+      ansible.windows.win_copy:
+        dest: C:\Windows\Temp\office-2019-retail-migration\install.xml
+        content: |
+          <Configuration>
+            <Add OfficeClientEdition="64">
+              <Product ID="HomeStudent2019Retail">
+                <Language ID="fr-fr" />
+                <ExcludeApp ID="OneDrive" />
+              </Product>
+            </Add>
+            <Display Level="None" />
+          </Configuration>
+
+    - name: Install Office when the selected edition is absent
+      ansible.windows.win_powershell:
+        script: |
+          $ErrorActionPreference = 'Stop'
+          $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+          $Ansible.Changed = $false
+          if ($c -and $c.ProductReleaseIds -match '(^|,)HomeStudent2019Retail(,|$)') { return }
+          if ($c -and $c.ProductReleaseIds) { throw 'An existing Office Click-to-Run installation requires review.' }
+          $p = Start-Process -FilePath 'C:\Windows\Temp\office-2019-retail-migration\setup.exe' `
+            -ArgumentList '/configure "C:\Windows\Temp\office-2019-retail-migration\install.xml"' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Office setup failed with exit code $($p.ExitCode)." }
+          $Ansible.Changed = $true
