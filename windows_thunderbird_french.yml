@@ -1,0 +1,32 @@
+---
+# Reinstall the matching Thunderbird release in French without changing profiles.
+- name: Install the French Thunderbird build
+  hosts: lenovo_migration
+  gather_facts: false
+  tasks:
+    - name: Require Thunderbird to be closed and the expected release installed
+      ansible.windows.win_powershell:
+        script: |
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          if (Get-Process thunderbird -ErrorAction SilentlyContinue) {
+            throw 'Close Thunderbird before installing the French build.'
+          }
+          $exe = Join-Path $env:ProgramFiles 'Mozilla Thunderbird\thunderbird.exe'
+          if (-not (Test-Path $exe) -or (Get-Item $exe).VersionInfo.ProductVersion -ne '161.0') {
+            throw 'Installed Thunderbird does not match the selected installer release.'
+          }
+
+    - name: Download the verified French Thunderbird installer
+      ansible.windows.win_get_url:
+        url: 'https://download-installer.cdn.mozilla.net/pub/thunderbird/releases/161.0/win64/fr/Thunderbird%20Setup%20161.0.exe'
+        dest: C:\Windows\Temp\isabel-thunderbird-fr-161.0.exe
+        checksum: 47a9a0ec3bdae28d11823336aae7818b32ca18fe9840b3261a224766d3e89b48
+        checksum_algorithm: sha256
+        force: false
+
+    - name: Install the French build in place
+      ansible.windows.win_command:
+        argv:
+          - C:\Windows\Temp\isabel-thunderbird-fr-161.0.exe
+          - /S
