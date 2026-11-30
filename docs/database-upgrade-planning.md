@@ -114,6 +114,38 @@ three, and `rails db:abort_if_pending_migrations` succeeded. The containers and
 network were removed. It did not exercise the web UI, authentication, writes,
 external services, production secrets, Borg recovery, or a cutover.
 
+### Dinnizer production cutover to PostgreSQL 17, 2026-11-30
+
+The application was stopped for a final PostgreSQL 17 `pg_dump` of the
+PostgreSQL 11 database. The stopped old cluster was copied before the dump was
+restored into a separate PostgreSQL 17 cluster. Exact row counts matched for
+all nine public tables. A separate copy of the stopped PostgreSQL 11 snapshot
+booted with its original image and returned the expected user count. The latest
+pre-cutover Borg dump was also restored in isolation.
+
+Before cutover, the Rails image on an isolated PostgreSQL 17 restore served its
+homepage and successfully created and verified the password of a test user
+inside a rolled-back transaction. Production uses `postgres:17-alpine` and
+`/opt/dinnizer/postgres-17`; Ansible now refuses to initialize a missing
+production cluster or users table. The pull completed successfully, the
+homepage and sign-in page returned HTTP 200, Rails reported no pending
+migrations, and both the pull and backup timers were restarted. This does not
+verify every authenticated flow or external integration.
+
+The original `/opt/dinnizer/postgres` cluster is retained. A root-only snapshot,
+logical dump, checksum, original image ID, and source/target row counts are in
+`/var/lib/autoconfig-migration/dinnizer-pg11-to-17-20261130`. These local
+recovery files are not a verified off-site backup. Rolling back requires stopping
+application writes, changing the managed image and data path back together, and
+reconciling any writes made since cutover; never point PostgreSQL 11 at the
+PostgreSQL 17 data directory.
+
+The post-cutover Borg job succeeded and archive
+`serverannah-2026-11-30T08-26-16` was restored into a network-disabled
+PostgreSQL 17 container. The restored database contained three users and nine
+public tables. This confirms that the archived dump loads, not that every row
+or the off-site copy has been verified.
+
 ## Umami 3.5 rehearsal, 2026-11-29
 
 On an internal-only Docker network, a logical dump of the running Umami
