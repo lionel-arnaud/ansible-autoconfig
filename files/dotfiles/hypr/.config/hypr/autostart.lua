@@ -2,14 +2,23 @@
 -- o.launch_on_start("my-service")
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("[workspace 1 silent] " .. o.launch("thunderbird"))
-	hl.exec_cmd("[workspace 2 silent] " .. o.launch("chromium"))
-	hl.exec_cmd("[workspace 3 silent] " .. o.launch("beeper"))
+	-- The focused monitor owns its own block of workspace IDs. Use Omarchy's
+	-- slot mapping so these apps follow the number-row workspace shortcuts.
+	local monitor = hl.get_active_monitor()
+	local workspaces = require("default.hypr.monitor-workspaces")
+	local function launch_on_slot(slot, command)
+		local id = monitor and workspaces.workspace_id(monitor, slot) or slot
+		hl.exec_cmd("[workspace " .. id .. " silent] " .. o.launch(command))
+	end
+
+	launch_on_slot(1, "thunderbird")
+	launch_on_slot(2, "chromium")
+	launch_on_slot(3, "beeper")
 	-- `attach` without a name restores and attaches the most recently used
 	-- session. Session names are case-sensitive (the saved one is `Default`).
-	hl.exec_cmd("[workspace 4 silent] " .. o.launch("alacritty -e tuios attach"))
-	hl.exec_cmd("[workspace 6 silent] " .. o.launch("nautilus"))
-	hl.exec_cmd("[workspace 5 silent] " .. o.launch("obsidian"))
+	launch_on_slot(4, "alacritty -e tuios attach")
+	launch_on_slot(6, "nautilus")
+	launch_on_slot(5, "obsidian")
 	-- Google Drive is mounted by the rclone-gdrive-mount systemd user service
 	-- (roles/workstation/tasks/rclone_gdrive.yml), not launched here. Running
 	-- both raced for the same mountpoint and crash-looped the systemd unit.
