@@ -6,6 +6,21 @@ It installs Bash helpers, zoxide, Starship and a small set of supporting tools.
 The shared Starship theme uses Nerd Font glyphs; rendering depends on the
 Terminal app's font support.
 
+## Import the terminal font on Android
+
+The Terminal app renders text on Android, so installing a font in the Debian
+VM does not necessarily make it available to the app. On versions with font
+import support, do this once on the phone:
+
+1. Download [JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip)
+   in the Android browser.
+2. Extract the ZIP using Android's Files app.
+3. In the Terminal app's font settings, import and select
+   `JetBrainsMonoNerdFontMono-Regular.ttf`.
+
+This Android-side app setting is manual; the playbook manages the Linux VM,
+not the app's font picker. Import again if the app's settings are reset.
+
 ## Initial setup
 
 In the Android Terminal, as the normal user:
