@@ -5,6 +5,9 @@ set -euo pipefail
 
 case "${SSH_ORIGINAL_COMMAND:-}" in
   start)
+    # Lets the controller distinguish a lost connection after acceptance from
+    # an optional machine that was unreachable before a pull could start.
+    echo "FLEET_PULL_STARTED"
     unit={{ autoconfig_timer_name }}.service
     # An upgrade can reexec systemd and disconnect systemctl's D-Bus wait while
     # the oneshot continues. Snapshot the previous invocation before starting;

@@ -41,6 +41,11 @@ autoconfig_fleet_controller_targets:
     hostname: 192.168.1.41
     user: daddy
     known_host: "kidsbook,192.168.1.41 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8Ta0lhNxazlok+M2zsEAPV5h14JdbI/8tZDQpqmRxc"
+  - name: pixel-debian
+    hostname: pixel-debian.tail05362d.ts.net
+    user: droid
+    optional: true
+    known_host: "pixel-debian.tail05362d.ts.net ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMidZsq8Mq/XFW/nYVQf3FWQeYqW2n3VeMVfxq++Nmjk"
 # Explicitly approved temporary authorization for OpenCode-assisted manual
 # pulls. It permits only `systemctl start autoconfig-pull.service`, not general
 # root access, and sudo will reject it after 31 December 2026.

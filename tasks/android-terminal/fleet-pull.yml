@@ -1,0 +1,45 @@
+---
+- name: Install phone pull script
+  ansible.builtin.template:
+    src: files/android-terminal/fleet-pull.sh.j2
+    dest: /usr/local/bin/android-terminal-pull
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Install phone pull service
+  ansible.builtin.template:
+    src: files/android-terminal/fleet-pull.service.j2
+    dest: /etc/systemd/system/android-terminal-pull.service
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  register: terminal_pull_service
+
+- name: Reload systemd after the pull service changes
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  become: true
+  when: terminal_pull_service is changed
+
+- name: Install restricted fleet trigger
+  ansible.builtin.template:
+    src: roles/base/templates/autoconfig-fleet-trigger.sh.j2
+    dest: /usr/local/sbin/android-terminal-fleet-trigger
+    owner: root
+    group: root
+    mode: "0755"
+  vars:
+    autoconfig_timer_name: android-terminal-pull
+  become: true
+
+- name: Authorize only the laptop's restricted fleet trigger
+  ansible.builtin.lineinfile:
+    path: "{{ terminal_home }}/.ssh/authorized_keys"
+    create: true
+    mode: "0600"
+    line: >-
+      from="{{ terminal_fleet_controller_address }}",restrict,command="/usr/local/sbin/android-terminal-fleet-trigger"
+      {{ terminal_fleet_controller_key }}

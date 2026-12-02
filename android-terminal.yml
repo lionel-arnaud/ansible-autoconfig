@@ -14,6 +14,10 @@
       - >-
         ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOa1gGM9KDsjxnl0u7ExrnygmJfcGdZZTn/QCfOPPAaE
         djspatule@users.noreply.github.com
+    terminal_fleet_controller_address: 100.126.222.35
+    terminal_fleet_controller_key: >-
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBF1SSnx4VJQjvb715ZxQSScRuoPtzszS+rbnDe5FqsH
+      autoconfig-fleet-trigger@savannarchome
     terminal_links:
       - target: "{{ terminal_home }}/.bashrc"
         source: "{{ terminal_home }}/.config/autoconfig/android-terminal-bashrc"
@@ -81,6 +85,9 @@
 
     - name: Configure secure remote access
       ansible.builtin.import_tasks: tasks/android-terminal/remote-access.yml
+
+    - name: Configure the on-demand fleet pull
+      ansible.builtin.import_tasks: tasks/android-terminal/fleet-pull.yml
 
     - name: Ensure configuration directories exist
       ansible.builtin.file:

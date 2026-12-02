@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+
+repo={{ playbook_dir | quote }}
+lock_dir={{ (terminal_home ~ '/.cache/autoconfig') | quote }}
+mkdir -p "$lock_dir"
+exec 9>"$lock_dir/android-terminal-pull.lock"
+if ! flock -n 9; then
+  echo "Another Android terminal pull is already running." >&2
+  exit 1
+fi
+
+if [[ -n $(git -C "$repo" status --porcelain --untracked-files=normal) ]]; then
+  echo "Android terminal checkout has local changes; refusing to update it." >&2
+  exit 1
+fi
+
+git -C "$repo" pull --ff-only
+export ANSIBLE_CONFIG="$repo/files/android-terminal/ansible.cfg"
+exec ansible-playbook -i localhost, "$repo/android-terminal.yml"

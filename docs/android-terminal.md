@@ -65,16 +65,17 @@ ANSIBLE_CONFIG="$PWD/files/android-terminal/ansible.cfg" ansible-playbook -i loc
 ```
 
 The checkout must remain in place because the shell configuration links to it.
-There is no background timer or inbound SSH service. The shared desktop fleet
-aliases `ap` and `apull` are disabled in this environment.
+There is no background timer. The shared desktop fleet aliases `ap` and `apull`
+are disabled in this environment.
 
 ## Fleet pull
 
-The existing fleet-pull controllers use pinned SSH host keys and restricted
-trigger keys to start a target's systemd pull service. This VM uses a separate
-local playbook and is behind Android's VM network, so it is not yet a fleet
-target. Supporting it requires a verified route to the running VM, a secure
-restricted trigger and a phone-specific pull service. Merely adding its private
-VM address to the fleet list would leave it unreachable; the VM may also be
-asleep or stopped. Do not expose SSH with password authentication: the VM user
-has passwordless sudo.
+The laptop's `fleet-pull` can trigger `android-terminal-pull.service` through
+Tailscale while the VM is awake. Its dedicated key is restricted to that trigger
+and to the laptop's Tailscale address; SSH host keys are pinned. The service runs
+as the terminal user, uses a lock, refuses a dirty checkout, fast-forwards the
+repository and applies this playbook. It has a 45-minute timeout and no timer.
+The laptop reports an unreachable phone as optional/offline, but reports a
+reachable phone's failed pull as a failure. Lost connection mid-run is not
+confirmation of success. Keep SSH password authentication disabled: the VM
+user has passwordless sudo.

@@ -246,10 +246,11 @@ lazyg() {
 if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
   fleet-pull() {
     local host logdir status=0 summary result exit_code local_name=laptop
-    local success_count=0 failed_count=0 unreachable_count=0
+    local success_count=0 failed_count=0 unreachable_count=0 skipped_count=0 optional
     local reset='' bold='' dim='' green='' yellow='' red='' cyan=''
     local monitor_was_enabled=0
     local -a hosts=(serverannah raspi kidsbook)
+    local -a AUTOCONFIG_FLEET_PULL_OPTIONAL_HOSTS=()
     local -a ssh_args=(-i "$HOME/.ssh/autoconfig-fleet-trigger" -o BatchMode=yes -o IdentitiesOnly=yes)
     local -A pids logs
     local fleet_config="$HOME/.config/autoconfig/fleet-pull.conf"
@@ -306,32 +307,45 @@ if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
         ((success_count++))
       else
         exit_code=$?
-        if ((exit_code == 75)); then
+        optional=false
+        for result in "${AUTOCONFIG_FLEET_PULL_OPTIONAL_HOSTS[@]}"; do
+          [[ $result == "$host" ]] && optional=true && break
+        done
+        if ((exit_code == 75)) || { ((exit_code == 255)) && grep -q '^FLEET_PULL_STARTED$' "${logs[$host]}"; }; then
           result=$(tail -n 1 "${logs[$host]}")
           printf '  %s?%s %-12s %soutcome unknown%s\n' "$yellow" "$reset" "$host" "$bold" "$reset"
           [[ -n $result ]] && printf '     %s%s%s\n' "$dim" "$result" "$reset"
           ((failed_count++))
-        elif grep -qE 'No route to host|Connection timed out|Connection refused|Could not resolve hostname' "${logs[$host]}"; then
+          status=1
+        elif ((exit_code == 255)) && ! grep -q '^FLEET_PULL_STARTED$' "${logs[$host]}" &&
+          grep -qE 'No route to host|Connection timed out|Connection refused|Could not resolve hostname' "${logs[$host]}"; then
           result=$(grep -m1 -E 'No route to host|Connection timed out|Connection refused|Could not resolve hostname' "${logs[$host]}")
-          printf '  %s✗%s %-12s %sunreachable%s\n' "$yellow" "$reset" "$host" "$dim" "$reset"
+          if [[ $optional == true ]]; then
+            printf '  %s–%s %-12s %soffline / skipped%s\n' "$yellow" "$reset" "$host" "$dim" "$reset"
+            ((skipped_count++))
+          else
+            printf '  %s✗%s %-12s %sunreachable%s\n' "$yellow" "$reset" "$host" "$dim" "$reset"
+            ((unreachable_count++))
+            status=1
+          fi
           printf '     %s%s%s\n' "$dim" "$result" "$reset"
-          ((unreachable_count++))
         else
           result=$(sed -n '/[^[:space:]]/ {p; q;}' "${logs[$host]}")
           printf '  %s✗%s %-12s %spull failed%s %s(exit %d)%s\n' "$red" "$reset" "$host" "$bold" "$reset" "$dim" "$exit_code" "$reset"
           [[ -n $result ]] && printf '     %s%s%s\n' "$dim" "$result" "$reset"
           ((failed_count++))
+          status=1
         fi
-        status=1
       fi
     done
 
     printf '\n%s────────────────────────────────────────────────%s\n' "$dim" "$reset"
-    printf '%sSummary:%s %s%d succeeded%s · %s%d failed%s · %s%d unreachable%s\n' \
-      "$bold" "$reset" "$green" "$success_count" "$reset" "$red" "$failed_count" "$reset" "$yellow" "$unreachable_count" "$reset"
+    printf '%sSummary:%s %s%d succeeded%s · %s%d failed%s · %s%d unreachable%s · %s%d offline / skipped%s\n' \
+      "$bold" "$reset" "$green" "$success_count" "$reset" "$red" "$failed_count" "$reset" \
+      "$yellow" "$unreachable_count" "$reset" "$yellow" "$skipped_count" "$reset"
 
     if ((status == 0)); then
-      summary='Ansible fleet pull completed successfully.'
+      summary="Ansible fleet pull completed successfully; ${skipped_count} optional host(s) offline."
       rm -rf -- "$logdir"
     else
       summary="Ansible fleet pull completed with ${failed_count} failed and ${unreachable_count} unreachable host(s)."

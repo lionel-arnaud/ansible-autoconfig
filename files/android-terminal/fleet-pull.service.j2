@@ -1,0 +1,10 @@
+[Unit]
+Description=Update the Android terminal configuration on demand
+After=network-online.target
+
+[Service]
+Type=oneshot
+User={{ ansible_facts.user_id }}
+Environment=HOME={{ terminal_home }}
+ExecStart=/usr/local/bin/android-terminal-pull
+TimeoutStartSec=45min

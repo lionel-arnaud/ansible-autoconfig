@@ -5,3 +5,8 @@ AUTOCONFIG_FLEET_PULL_HOSTS=(
   '{{ target.name }}'
 {% endfor %}
 )
+AUTOCONFIG_FLEET_PULL_OPTIONAL_HOSTS=(
+{% for target in autoconfig_fleet_controller_targets if target.optional | default(false) %}
+  '{{ target.name }}'
+{% endfor %}
+)
