@@ -37,6 +37,16 @@
   color: #173451;
 }
 
+/* Hide the plugin-generated heading permalinks, not links in document text. */
+.markdown-body h1 > a.anchor,
+.markdown-body h2 > a.anchor,
+.markdown-body h3 > a.anchor,
+.markdown-body h4 > a.anchor,
+.markdown-body h5 > a.anchor,
+.markdown-body h6 > a.anchor {
+  display: none;
+}
+
 .markdown-body table {
   width: 100%;
   border-collapse: collapse;
