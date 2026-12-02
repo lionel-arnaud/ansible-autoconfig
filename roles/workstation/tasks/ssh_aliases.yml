@@ -1,0 +1,37 @@
+---
+- name: Ensure the SSH include directory exists
+  ansible.builtin.file:
+    path: "{{ workstation_home }}/.ssh/config.d"
+    state: directory
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+    mode: "0700"
+
+- name: Install managed SSH client aliases
+  ansible.builtin.copy:
+    dest: "{{ workstation_home }}/.ssh/config.d/{{ item.alias }}"
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+    mode: "0600"
+    content: |
+      # Managed by Ansible.
+      Host {{ item.alias }}
+        HostName {{ item.hostname }}
+        User {{ item.user }}
+        HostKeyAlias {{ item.alias }}
+        IdentityFile {{ item.identity_file }}
+        IdentitiesOnly yes
+        StrictHostKeyChecking yes
+  loop: "{{ workstation_ssh_aliases }}"
+  loop_control:
+    label: "{{ item.alias }}"
+
+- name: Pin SSH host keys for managed aliases
+  ansible.builtin.known_hosts:
+    path: "{{ workstation_home }}/.ssh/known_hosts"
+    name: "{{ item.alias }}"
+    key: "{{ item.alias }} {{ item.host_key }}"
+    state: present
+  loop: "{{ workstation_ssh_aliases }}"
+  loop_control:
+    label: "{{ item.alias }}"

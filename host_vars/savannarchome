@@ -51,6 +51,12 @@ workstation_ssh_authorized_keys:
   - 'from="192.168.1.100" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGZzObPq8yodB0aiOw31xJKkVdP15xh9Q4QpcPPhQtzV serverannah Deck Ludusavi one-way backup'
   # Termius on the phone; its private key remains only on the device.
   - 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBRF42OreGH6YUGZhEw+DfhrB7bhVwni/h7E+9wMpBrF termius-phone'
+workstation_ssh_aliases:
+  - alias: debian
+    hostname: pixel-debian.tail05362d.ts.net
+    user: droid
+    identity_file: "~/.ssh/id_ed25519"
+    host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMidZsq8Mq/XFW/nYVQf3FWQeYqW2n3VeMVfxq++Nmjk"
 # Failure notifications. Generates its own topic, separate from the server's, so
 # one leaked topic does not expose both machines.
 notify_enabled: true

@@ -34,6 +34,12 @@
       tags:
         - workstation_ssh
 
+    - name: Configure managed SSH client aliases
+      ansible.builtin.import_tasks: ssh_aliases.yml
+      when: workstation_ssh_aliases | default([]) | length > 0
+      tags:
+        - workstation_ssh_aliases
+
     - name: Apply workstation dotfiles
       ansible.builtin.import_tasks: dotfiles.yml
       when: workstation_dotfiles_enabled | default(true)

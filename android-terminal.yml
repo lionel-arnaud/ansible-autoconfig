@@ -10,6 +10,10 @@
     # snapd is a system service rather than a standalone terminal tool.
     terminal_excluded_packages: [snapd]
     terminal_extra_packages: [bash-completion, git, neovim]
+    terminal_ssh_public_keys:
+      - >-
+        ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOa1gGM9KDsjxnl0u7ExrnygmJfcGdZZTn/QCfOPPAaE
+        djspatule@users.noreply.github.com
     terminal_links:
       - target: "{{ terminal_home }}/.bashrc"
         source: "{{ terminal_home }}/.config/autoconfig/android-terminal-bashrc"
@@ -74,6 +78,9 @@
         state: present
         install_recommends: false
       become: true
+
+    - name: Configure secure remote access
+      ansible.builtin.import_tasks: tasks/android-terminal/remote-access.yml
 
     - name: Ensure configuration directories exist
       ansible.builtin.file:

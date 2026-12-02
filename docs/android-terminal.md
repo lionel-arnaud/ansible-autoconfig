@@ -7,6 +7,20 @@ list, plus Bash completion, Git and Neovim. Packages without a candidate in the
 VM's configured repositories are reported and skipped; snapd is deliberately
 excluded because it is a system service. Recommended packages are not installed
 automatically. Some tools may have limited access to Android hardware.
+
+The playbook also configures the VM's existing SSH server for key-only login
+(password and root login are disabled), authorizes the workstation public key,
+and installs the official Tailscale package. Existing authorized keys are
+preserved. Enrollment is manual; after applying the playbook run:
+
+```bash
+sudo tailscale up --hostname=pixel-debian
+```
+
+Follow the displayed browser authentication link. From the managed workstation,
+`ssh debian` uses the pinned VM host key and the workstation's SSH key. This
+works only while the VM and its network are running. Resetting the VM changes
+its SSH host key; verify the new key on the VM before updating the pin.
 The shared Starship theme uses Nerd Font glyphs; rendering depends on the
 Terminal app's font support.
 
