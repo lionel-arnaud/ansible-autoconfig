@@ -11,8 +11,32 @@ Renovate performs the merge on a subsequent scheduled run, not immediately.
 A merged change is deployed by each host's normal Ansible pull schedule,
 subject to that run succeeding.
 
-You can work directly on `main`: pull before working and before pushing, since
-Renovate may have merged in the meantime. Renovate manages its own branches and
+You can work directly on `main` in your user-owned Git checkout. Pull before
+working and before pushing, since Renovate may have merged in the meantime:
+
+```sh
+git pull --rebase
+# Edit files in files/dotfiles/, then commit your changes.
+git push
+apull
+```
+
+If Git reports a conflict or rejects a push because `main` moved, resolve the
+conflict or pull and rebase before retrying; do not force-push. Your account can
+bypass the required release-pin check for direct pushes, so a change can deploy
+before the check finishes. The check still runs on pushes and pull requests.
+The separate protections against deleting or force-pushing `main` remain active.
+The Renovate token acts as the same GitHub account and may also have this bypass;
+do not assume GitHub independently enforces the check for Renovate. Confirm
+that an eligible Renovate update waits for the check before trusting automerge.
+
+The live stowed dotfiles may link into `/opt/ansible-pull`, a separate managed
+checkout that `apull` resets. Editing such a live file does not change your
+user-owned working checkout, and an `apull` can discard that edit. Make
+repository changes in the working checkout, commit and push them, then run
+`apull`; don't edit or commit from `/opt/ansible-pull`.
+
+Renovate manages its own branches and
 pull requests; you need only inspect proposals that are not eligible for
 automerge or that fail checks. Automatic merges can deploy incompatible
 updates, cause outages or affect trading behavior. The release-pin check does
@@ -85,9 +109,10 @@ assets, missing metadata, network failures, and mismatches fail the check.
 Run it locally with `python3 scripts/verify_release_pins.py`; optionally set
 `GITHUB_TOKEN` to avoid anonymous API rate limits.
 
-This is a diagnostic check, not merge enforcement: configure a GitHub branch
-protection rule requiring the workflow if it must block merges. It also does
-not replace release review or fix incorrect Renovate-generated digests.
+GitHub requires this check for non-bypass actors; the owner account can bypass
+it to support direct pushes, including through tokens acting as that account.
+The check does not replace release review or fix incorrect Renovate-generated
+digests.
 
 In an isolated Renovate 45.4.0 PR-generation test,
 `github-release-attachments` updated the ScreenGuard server and agent pins to
