@@ -1,0 +1,9 @@
+# Managed by android-terminal.yml. The shared configuration remains in the checkout.
+source {{ (terminal_dotfiles ~ '/bash/.bashrc') | quote }}
+
+# These aliases target the other machines' systemd services and pull playbook.
+unalias ap apull 2>/dev/null || true
+
+if [[ $- == *i* ]] && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi

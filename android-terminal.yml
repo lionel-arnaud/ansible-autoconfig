@@ -1,0 +1,108 @@
+---
+# Run locally as the terminal user, not as root; only package installation escalates.
+- name: Configure a Debian Linux terminal
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    terminal_home: "{{ lookup('env', 'HOME') }}"
+    terminal_dotfiles: "{{ playbook_dir }}/files/dotfiles"
+    terminal_links:
+      - target: "{{ terminal_home }}/.bashrc"
+        source: "{{ terminal_home }}/.config/autoconfig/android-terminal-bashrc"
+      - target: "{{ terminal_home }}/.bashrc.local"
+        source: "{{ terminal_dotfiles }}/bash/.bashrc.local"
+      - target: "{{ terminal_home }}/.inputrc"
+        source: "{{ terminal_dotfiles }}/bash/.inputrc"
+      - target: "{{ terminal_home }}/.config/starship.toml"
+        source: "{{ terminal_dotfiles }}/starship/.config/starship.toml"
+  tasks:
+    - name: Require a non-root Debian session
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.os_family == 'Debian'
+          - ansible_facts.user_id != 'root'
+          - terminal_home == ansible_facts.user_dir
+        fail_msg: Run this playbook as the terminal user on Debian, without sudo.
+
+    - name: Install terminal tools from Debian
+      ansible.builtin.apt:
+        name:
+          - bash-completion
+          - curl
+          - eza
+          - fzf
+          - git
+          - neovim
+          - ripgrep
+          - starship
+          - tree
+          - zoxide
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+
+    - name: Ensure configuration directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ terminal_home }}/.config"
+        - "{{ terminal_home }}/.config/autoconfig"
+
+    - name: Inspect existing terminal configuration
+      ansible.builtin.stat:
+        path: "{{ item.target }}"
+        follow: false
+      loop: "{{ terminal_links }}"
+      register: terminal_existing
+
+    - name: Inspect existing backups
+      ansible.builtin.stat:
+        path: "{{ item.target }}.pre-android-terminal"
+        follow: false
+      loop: "{{ terminal_links }}"
+      register: terminal_backups
+
+    - name: Refuse to replace unexpected links, directories or existing backups
+      ansible.builtin.assert:
+        that:
+          - >-
+            (item.0.stat.islnk | default(false) and item.0.stat.lnk_source == item.0.item.source)
+            or (not item.0.stat.exists and not (item.0.stat.islnk | default(false)))
+            or (item.0.stat.isreg | default(false) and not item.1.stat.exists)
+        fail_msg: >-
+          Cannot safely take over {{ item.0.item.target }}. It is an unexpected
+          link or non-file, or its .pre-android-terminal backup already exists.
+          Inspect both paths before proceeding.
+      loop: "{{ terminal_existing.results | zip(terminal_backups.results) | list }}"
+      loop_control:
+        label: "{{ item.0.item.target }}"
+
+    - name: Preserve existing regular configuration files
+      ansible.builtin.copy:
+        src: "{{ item.item.target }}"
+        dest: "{{ item.item.target }}.pre-android-terminal"
+        remote_src: true
+        mode: preserve
+        force: false
+      when: item.stat.exists and item.stat.isreg
+      loop: "{{ terminal_existing.results }}"
+      loop_control:
+        label: "{{ item.item.target }}"
+
+    - name: Install phone shell entry point
+      ansible.builtin.template:
+        src: files/android-terminal/bashrc.j2
+        dest: "{{ terminal_home }}/.config/autoconfig/android-terminal-bashrc"
+        mode: "0644"
+
+    - name: Link shared terminal configuration
+      ansible.builtin.file:
+        src: "{{ item.source }}"
+        dest: "{{ item.target }}"
+        state: link
+        force: true
+      loop: "{{ terminal_links }}"
