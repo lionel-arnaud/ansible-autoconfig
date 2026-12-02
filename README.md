@@ -73,9 +73,11 @@ two small businesses.
 | 💻 **Laptop** | Arch Linux / Hyprland daily driver — desktop, dotfiles and dev tooling. |
 | 🍓 **Raspberry Pi** | Always-on bench, and home of the biotech research assistant. |
 | 👧 **Kids' laptop** | Old MacBook given a second life with Linux Mint and strict screen-time limits. |
+| 📱 **Pixel Linux Terminal** | Debian VM with the shared shell and CLI tools, updated on demand while awake. |
 
-Each machine checks this repository **every night** and reconfigures itself to
-match. Config drift fixes itself while I sleep.
+The four main machines check this repository **every night** and reconfigure
+themselves to match. Config drift fixes itself while I sleep. The phone VM has
+no background timer: it joins an on-demand fleet pull when it is awake.
 
 ---
 
@@ -188,22 +190,41 @@ without implementing anything ('dry run')._
 
 ### Run the home fleet from the laptop
 
-On Savannarchome, `fleet-pull` starts the laptop, Serverannah, Raspberry Pi and
-Kidsbook pulls in parallel, waits for their actual systemd jobs to finish, then
-shows a color-coded per-host result and an Omarchy desktop notification:
+On Savannarchome, `fleet-pull` starts the laptop, Serverannah, Raspberry Pi,
+Kidsbook and Pixel Linux Terminal pulls in parallel, waits for their actual
+systemd jobs to finish, then shows a color-coded per-host result and an Omarchy
+desktop notification:
 
 ```bash
 fleet-pull
 ```
 
 It distinguishes a completed pull, a failed pull, and an unreachable device.
-When any host does not complete successfully, its captured logs are retained in
-a private temporary directory printed at the end; fully successful runs clean
-up their logs automatically.
+The phone VM must be awake and connected to Tailscale; if it is unreachable,
+it is reported as an optional offline device rather than failing the fleet run.
+An accepted pull whose connection is lost has an unknown outcome, not a success.
+When a required host is unreachable or a pull fails or has an unknown outcome,
+captured logs are retained in a private temporary directory printed at the end;
+successful runs, including optional offline skips, clean up their logs.
 
 The SSH key used for this is generated only on the laptop. Each target accepts
-it only from the laptop LAN address, without shell, forwarding or PTY access,
-and its forced command can start only `autoconfig-pull.service`.
+it only from the laptop's configured address, without shell, forwarding or PTY
+access. Its forced command starts only the target's pull service. The phone uses
+the laptop's Tailscale address, a pinned host key and its own
+`android-terminal-pull.service`; it refuses a dirty checkout instead of
+overwriting local changes.
+
+### Pixel Linux Terminal
+
+The Android built-in Terminal runs a Debian VM, not the main Android system.
+`android-terminal.yml` configures it locally as `droid`, using the shared Debian
+CLI package list, Bash, Starship and zoxide. From the laptop, `ssh debian`
+connects over Tailscale with a pinned host key and key-only authentication.
+
+There is no nightly pull on the phone: wake the VM before `fleet-pull`, or
+update it locally. Tailscale enrollment and importing the Nerd Font into the
+Android app are manual. See [Android Linux Terminal](docs/android-terminal.md)
+for setup, updates and the SSH host-key reset procedure.
 
 ### Friend’s Windows PC: read-only health and migration inventory
 
