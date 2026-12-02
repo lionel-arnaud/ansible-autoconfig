@@ -65,8 +65,6 @@ server_backup_enabled: true
 # Off-site copy of the Borg repo to Google Drive after each run. The repo is
 # repokey-encrypted, so Google only ever sees opaque segments.
 backup_offsite_enabled: true
-# A new local repository must never sync over the old repository's history.
-backup_offsite_path: backups/borg/serverannah-20261202
 # One month of Borg history is sufficient here: seven daily, four weekly and
 # one monthly recovery point. The dedicated SSD_1TO backup cannot yet be
 # enabled because its legacy Borg repository has only 12 GiB free; its preflight
