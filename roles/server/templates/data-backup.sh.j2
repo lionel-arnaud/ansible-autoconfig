@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+exec 9>/run/autoconfig-data-backup.lock
+flock -n 9 || { echo "Data backup already running" >&2; exit 1; }
+
+# Refuse to back up mount-point directories or write to a different disk.
+{% for mount in server_data_backup_mounts %}
+test "$(findmnt -rn -o UUID --mountpoint {{ mount.path | quote }})" = {{ mount.uuid | quote }}
+{% endfor %}
+test "$(findmnt -rn -o UUID --mountpoint {{ server_data_backup_target | quote }})" = {{ server_data_backup_target_uuid | quote }}
+export BORG_REPO={{ server_data_backup_repo | quote }}
+export BORG_PASSPHRASE
+BORG_PASSPHRASE="$(cat {{ backup_borg_passphrase_file | quote }})"
+test -n "$BORG_PASSPHRASE"
+export BORG_RELOCATED_REPO_ACCESS_IS_OK=no
+export BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=no
+
+if [ ! -e "$BORG_REPO" ]; then
+  borg init --make-parent-dirs --encryption=repokey --storage-quota {{ server_data_backup_quota | quote }} "$BORG_REPO"
+fi
+# Never initialise over an existing directory or after an authentication error.
+borg info "$BORG_REPO" >/dev/null
+borg create --stats --compression zstd,3 --one-file-system \
+  "$BORG_REPO::data-$(date +%Y-%m-%dT%H-%M-%S)" {% for mount in server_data_backup_mounts %}{{ mount.path | quote }} {% endfor %}
+
+# Do not prune or compact if creation reported even a warning.
+borg prune --list "$BORG_REPO" --keep-daily=7 --keep-weekly=4 --keep-monthly=1
+borg compact "$BORG_REPO"

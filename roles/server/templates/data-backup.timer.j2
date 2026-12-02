@@ -1,0 +1,9 @@
+[Unit]
+Description=Schedule large filesystem Borg backups
+
+[Timer]
+OnCalendar={{ server_data_backup_calendar }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

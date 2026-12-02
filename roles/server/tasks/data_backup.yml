@@ -1,0 +1,40 @@
+---
+- name: Validate large filesystem backup configuration
+  ansible.builtin.assert:
+    that:
+      - server_data_backup_mounts | length > 0
+      - server_data_backup_target_uuid | length > 0
+      - server_data_backup_repo.startswith(server_data_backup_target + '/')
+
+- name: Install large filesystem backup runner
+  ansible.builtin.template:
+    src: data-backup.sh.j2
+    dest: /usr/local/sbin/autoconfig-data-backup
+    owner: root
+    group: root
+    mode: "0700"
+    validate: /bin/bash -n %s
+
+- name: Install large filesystem backup service
+  ansible.builtin.template:
+    src: data-backup.service.j2
+    dest: /etc/systemd/system/autoconfig-data-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install large filesystem backup timer
+  ansible.builtin.template:
+    src: data-backup.timer.j2
+    dest: /etc/systemd/system/autoconfig-data-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable the large filesystem backup timer
+  ansible.builtin.systemd:
+    name: autoconfig-data-backup.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+  when: not ansible_check_mode

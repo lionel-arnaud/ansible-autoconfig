@@ -168,6 +168,13 @@
     - server
     - backup
 
+- name: Configure large filesystem backups
+  ansible.builtin.import_tasks: data_backup.yml
+  when: server_data_backup_enabled | default(false)
+  tags:
+    - server
+    - data_backup
+
 # Must precede Homepage: Homepage's docker.yaml points at this proxy by service
 # name, so the proxy has to exist before Homepage starts reading from it.
 - name: Deploy the filtered Docker socket proxy

@@ -65,6 +65,12 @@ server_backup_enabled: true
 # Off-site copy of the Borg repo to Google Drive after each run. The repo is
 # repokey-encrypted, so Google only ever sees opaque segments.
 backup_offsite_enabled: true
+server_data_backup_enabled: true
+server_data_backup_target_uuid: ffe2d518-31b8-47da-a87a-e063af90636b
+server_data_backup_mounts:
+  - {path: /mnt/SSD_1TO, uuid: a52bd55d-c955-4d7e-86b4-0ddf448304af}
+  - {path: /mnt/verbatim, uuid: d41a355a-a5ba-47b3-8e00-a602131c933a}
+  - {path: /mnt/SSD_512, uuid: ed895069-ac77-4a4b-89c3-78bed9aeff22}
 # One month of Borg history is sufficient here: seven daily, four weekly and
 # one monthly recovery point. The dedicated SSD_1TO backup cannot yet be
 # enabled because its legacy Borg repository has only 12 GiB free; its preflight

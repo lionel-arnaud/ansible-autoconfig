@@ -650,6 +650,16 @@ backup_offsite_transfers: 4
 backup_offsite_bwlimit: ""
 
 server_backup_enabled: false
+# Optional separate local Borg repository for large data filesystems. It is not
+# mirrored by the small server repository's off-site job.
+server_data_backup_enabled: false
+server_data_backup_mounts: []
+server_data_backup_target: /mnt/back-up
+server_data_backup_target_uuid: ""
+server_data_backup_repo: /mnt/back-up/borg/data
+server_data_backup_quota: 830G
+server_data_backup_calendar: "*-*-* 02:00:00"
+server_data_backup_timeout: 24h
 backup_packages_by_family:
   Debian:
     - borgbackup
