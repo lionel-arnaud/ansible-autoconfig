@@ -926,9 +926,12 @@ Borg repository is mirrored to Google Drive after every run.
 → `borg compact`, then:
 
 ```sh
-rclone sync "$BORG_REPO" 'Google Drive Perso:backups/borg/serverannah' \
+rclone sync "$BORG_REPO" 'Google Drive Perso:backups/borg/serverannah-20261202' \
   --config /home/lion/.config/rclone/rclone.conf --transfers 4 --checksum
 ```
+
+The previous repository remains at `backups/borg/serverannah`; the replacement
+repository uses a separate destination so its sync cannot delete that history.
 
 **Why a plain mirror is safe here.** Borg segments are append-only and
 immutable, so an incremental run only ever uploads *new* segments — it is not
@@ -961,7 +964,7 @@ Borg repo — nothing about the restore path in
 [Disaster Recovery](#disaster-recovery) changes:
 
 ```sh
-rclone sync 'Google Drive Perso:backups/borg/serverannah' /tmp/borg-restore
+rclone sync 'Google Drive Perso:backups/borg/serverannah-20261202' /tmp/borg-restore
 BORG_PASSPHRASE=... borg list /tmp/borg-restore
 ```
 
