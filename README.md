@@ -886,6 +886,9 @@ Backups are Borg (see `roles/server/tasks/backup.yml`): a daily systemd timer
 dumps the databases and creates an archive of the `/opt/*` service dirs into an
 encrypted repo on the backup disk.
 
+For the wider homelab inventory, current coverage gaps, and the paused large
+data backup, see [Serverannah storage and backup inventory](docs/serverannah-storage-backups.md).
+
 - **Repo:** `/mnt/back-up/borg/serverannah` (encryption `repokey` — the key
   lives _in_ the repo, unlocked by the passphrase, so the repo + passphrase are
   all you need to restore anywhere).

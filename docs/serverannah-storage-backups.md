@@ -11,23 +11,37 @@ results before making recovery or deletion decisions.
 | `/mnt/verbatim` | Older SSD_1TO copy and Frigate data | 496 GiB | `SSD_1TO` is a historical copy, not a verified current backup. Frigate data is separate. Unique files and recovery coverage require comparison. |
 | `/mnt/back-up` | Replacement 1 TB backup disk | 5.6 GiB | Daily encrypted server Borg repository at `borg/serverannah`; its separate cloud mirror covers that repository only, not the whole SSD_1TO. |
 
-The separately scheduled `autoconfig-data-backup.timer` backs up all three data
-mounts to `/mnt/back-up/borg/data`, using Borg's normal chunk deduplication
-across them. It is local only: it is **not** included in the server Borg cloud
-mirror. The first run may take many hours and is not a verified backup until
-the service succeeds and a restore is tested. Live files may change during
-backup; Borg reports that as a warning and the service fails rather than
-pruning previous archives. Live database consistency still requires database
-dumps, as provided separately by the server backup.
+The experimental `autoconfig-data-backup.timer` is disabled pending a review of
+the whole homelab's live data and backup strategy. Its first run, which also
+included older backup disks, was stopped and did not produce a verified backup.
+The partial repository at `/mnt/back-up/borg/data` has not been removed. A
+manual SSD_1TO-only run was started on 2026-12-02 as an interim safeguard; its
+completion and a restore test must be checked before relying on it.
 
-The data repository has an 830 GB Borg storage quota to preserve space for the
-server repository and avoid filling the backup disk. Compression and
-deduplication may or may not make the three filesystems fit. A quota failure
-means the backup is incomplete; it requires more backup capacity, not removal
-of source files. Retention is seven daily, four weekly and one monthly archive,
-subject to available capacity. Keep the existing Verbatim data intact. Both
-large-data copies are in the same location and do not provide off-site disaster
+The experimental configuration now names only SSD_1TO, but is not active and
+its quota, retention, recovery procedure and handling of live files require
+review before use. Before the manual run Borg reported no completed archives
+in this data repository. Keep Verbatim intact while identifying
+its role; the user does not want historic deleted files retained simply because
+they remain in a backup. A local copy alone does not provide off-site disaster
 protection.
+
+## Other machines and services
+
+| Source | Configured protection | Observed state on 2026-12-02 and limits |
+| --- | --- | --- |
+| Kidsbook | Selected standard personal folders for three users are pushed to the server inbox; the server Borg job archives that inbox and mirrors it off-site. | Latest push succeeded. Other locations and applications are not automatically covered. |
+| `raspi` | Trading-agent state and consistent SQLite snapshots are pushed to the server inbox. | Latest push succeeded. This is not a full Pi or home-directory backup. |
+| Steam Deck | Ludusavi saves are copied directly to Google Drive. | The latest two attempts failed; the latest could not reach `192.168.1.49:22`. A scheduled timer is not proof that recent saves are protected. Other Deck data is not covered by this job. |
+| `savannarchome`, `raspberrypi`, Windows host | Coverage not established by this inventory. | `savannarchome` SSH host-key verification failed and `raspberrypi` did not resolve during inspection. Do not assume either is backed up. Windows was not inspected. |
+| Frigate | Configuration and media directory on Verbatim. | About 4.6 MiB observed; recording is disabled in host configuration. Its recoverability is not established by the server Borg source list. |
+
+Syncthing replicates the two Obsidian vaults to the server, where the normal
+server Borg job protects them. Replication alone is not versioned backup.
+The server repository mirrors to the cloud, but a mirror can propagate
+corruption or deletions and is not an immutable independent recovery point.
+Database dumps need restore testing; a successful archive alone does not prove
+application-consistent recovery.
 
 The old 500 GB WD backup disk was erased after replacement. Server Borg logs
 show its managed server repository used about 8.4 GB before replacement; the

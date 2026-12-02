@@ -31,10 +31,10 @@
     group: root
     mode: "0644"
 
-- name: Enable the large filesystem backup timer
+- name: Set the large filesystem backup timer state
   ansible.builtin.systemd:
     name: autoconfig-data-backup.timer
     daemon_reload: true
-    enabled: true
-    state: started
+    enabled: "{{ server_data_backup_timer_enabled | bool }}"
+    state: "{{ 'started' if server_data_backup_timer_enabled | bool else 'stopped' }}"
   when: not ansible_check_mode

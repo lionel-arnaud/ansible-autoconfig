@@ -653,6 +653,7 @@ server_backup_enabled: false
 # Optional separate local Borg repository for large data filesystems. It is not
 # mirrored by the small server repository's off-site job.
 server_data_backup_enabled: false
+server_data_backup_timer_enabled: true
 server_data_backup_mounts: []
 server_data_backup_target: /mnt/back-up
 server_data_backup_target_uuid: ""
