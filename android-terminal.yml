@@ -7,6 +7,9 @@
   vars:
     terminal_home: "{{ lookup('env', 'HOME') }}"
     terminal_dotfiles: "{{ playbook_dir }}/files/dotfiles"
+    # snapd is a system service rather than a standalone terminal tool.
+    terminal_excluded_packages: [snapd]
+    terminal_extra_packages: [bash-completion, git, neovim]
     terminal_links:
       - target: "{{ terminal_home }}/.bashrc"
         source: "{{ terminal_home }}/.config/autoconfig/android-terminal-bashrc"
@@ -25,22 +28,51 @@
           - terminal_home == ansible_facts.user_dir
         fail_msg: Run this playbook as the terminal user on Debian, without sudo.
 
-    - name: Install terminal tools from Debian
+    - name: Load the shared base package definitions
+      ansible.builtin.include_vars:
+        file: roles/base/defaults/main.yml
+        name: terminal_base
+
+    - name: Refresh Debian package indexes
       ansible.builtin.apt:
-        name:
-          - bash-completion
-          - curl
-          - eza
-          - fzf
-          - git
-          - neovim
-          - ripgrep
-          - starship
-          - tree
-          - zoxide
-        state: present
         update_cache: true
         cache_valid_time: 3600
+      become: true
+
+    - name: Build the phone's shared CLI package plan
+      ansible.builtin.set_fact:
+        terminal_package_plan: >-
+          {{ (terminal_base.base_packages_by_family.Debian.cli + terminal_extra_packages)
+             | unique | difference(terminal_excluded_packages) | sort }}
+
+    - name: Check which packages have an installable candidate
+      ansible.builtin.command:
+        argv: [apt-cache, policy, "{{ item }}"]
+      environment:
+        LC_ALL: C
+      changed_when: false
+      loop: "{{ terminal_package_plan }}"
+      register: terminal_package_candidates
+
+    - name: Select available packages
+      ansible.builtin.set_fact:
+        terminal_available_packages: >-
+          {{ terminal_package_candidates.results
+             | selectattr('stdout', 'search', 'Candidate: [0-9]')
+             | map(attribute='item') | list }}
+
+    - name: Report packages unavailable in the configured Debian repositories
+      ansible.builtin.debug:
+        msg: >-
+          Unavailable and skipped:
+          {{ terminal_package_plan | difference(terminal_available_packages) | sort | join(', ') }}
+      when: terminal_package_plan | difference(terminal_available_packages) | length > 0
+
+    - name: Install available shared CLI tools
+      ansible.builtin.apt:
+        name: "{{ terminal_available_packages }}"
+        state: present
+        install_recommends: false
       become: true
 
     - name: Ensure configuration directories exist

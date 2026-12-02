@@ -2,7 +2,11 @@
 
 This configures the Debian VM inside Android's built-in Terminal, not Android
 itself. It runs locally as the VM user and uses sudo only for Debian packages.
-It installs Bash helpers, zoxide, Starship and a small set of supporting tools.
+It installs Bash helpers, zoxide, Starship and the shared Debian CLI package
+list, plus Bash completion, Git and Neovim. Packages without a candidate in the
+VM's configured repositories are reported and skipped; snapd is deliberately
+excluded because it is a system service. Recommended packages are not installed
+automatically. Some tools may have limited access to Android hardware.
 The shared Starship theme uses Nerd Font glyphs; rendering depends on the
 Terminal app's font support.
 
@@ -49,3 +53,14 @@ ANSIBLE_CONFIG="$PWD/files/android-terminal/ansible.cfg" ansible-playbook -i loc
 The checkout must remain in place because the shell configuration links to it.
 There is no background timer or inbound SSH service. The shared desktop fleet
 aliases `ap` and `apull` are disabled in this environment.
+
+## Fleet pull
+
+The existing fleet-pull controllers use pinned SSH host keys and restricted
+trigger keys to start a target's systemd pull service. This VM uses a separate
+local playbook and is behind Android's VM network, so it is not yet a fleet
+target. Supporting it requires a verified route to the running VM, a secure
+restricted trigger and a phone-specific pull service. Merely adding its private
+VM address to the fleet list would leave it unreachable; the VM may also be
+asleep or stopped. Do not expose SSH with password authentication: the VM user
+has passwordless sudo.
