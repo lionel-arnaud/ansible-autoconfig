@@ -17,7 +17,7 @@ chmod 0700 "$staging"
 # sqlite3 .backup, not cp: the databases are in WAL mode and are written by a
 # running process, so copying the file can capture a torn page or miss the log
 # entirely. .backup takes a consistent snapshot of a live database.
-for db in state views; do
+for db in state views trials; do
   if [ -f "$root/$db.db" ]; then
     rm -f "$staging/$db.db" "$staging/$db.db-wal" "$staging/$db.db-shm"
     sqlite3 "$root/$db.db" ".backup '$staging/$db.db'"

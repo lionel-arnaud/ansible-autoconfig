@@ -31,9 +31,11 @@ protection.
 | Source | Configured protection | Observed state on 2026-12-02 and limits |
 | --- | --- | --- |
 | Kidsbook | Selected standard personal folders for three users are pushed to the server inbox; the server Borg job archives that inbox and mirrors it off-site. | Latest push succeeded. Other locations and applications are not automatically covered. |
-| `raspi` | Trading-agent state and consistent SQLite snapshots are pushed to the server inbox. | Latest push succeeded. This is not a full Pi or home-directory backup. |
-| Steam Deck | Ludusavi saves are copied directly to Google Drive. | The latest two attempts failed; the latest could not reach `192.168.1.49:22`. A scheduled timer is not proof that recent saves are protected. Other Deck data is not covered by this job. |
-| `savannarchome`, `raspberrypi`, Windows host | Coverage not established by this inventory. | `savannarchome` SSH host-key verification failed and `raspberrypi` did not resolve during inspection. Do not assume either is backed up. Windows was not inspected. |
+| `raspi` | Trading-agent state, views and clinical-trial snapshots, plus audit log, are pushed to the server inbox. | State, views and audit log were confirmed in the server Borg archive. `trials.db` was missing and has been added to the push configuration; verify deployment and a subsequent archive. This is not a full Pi or home-directory backup. |
+| Steam Deck | Ludusavi saves are copied directly to Google Drive. | The latest attempts failed while the Deck was unreachable; the owner reports it has not been in use. The next successful sync still needs verification when the Deck is used. |
+| `savannarchome` | Ansible-managed laptop; owner says no important data exists only on it. | Rebuild from Ansible rather than an independent full-machine backup. |
+| `raspberrypi` | Coverage not established. | Hostname did not resolve during inspection; its relationship to `raspi` is unconfirmed. |
+| Windows host | Managed by its owner at Isabelle's house. | Outside this backup scope. |
 | Frigate | Configuration and media directory on Verbatim. | About 4.6 MiB observed; recording is disabled in host configuration. Its recoverability is not established by the server Borg source list. |
 
 Syncthing replicates the two Obsidian vaults to the server, where the normal
@@ -42,6 +44,11 @@ The server repository mirrors to the cloud, but a mirror can propagate
 corruption or deletions and is not an immutable independent recovery point.
 Database dumps need restore testing; a successful archive alone does not prove
 application-consistent recovery.
+
+The owner accepts an on-site-only large-data backup for now: a full off-site
+copy is not currently practical. A fire, flood or theft can still destroy both
+the original and the on-site copy. Backup media and Timeshift snapshots are not
+themselves automatically treated as primary data sources.
 
 The old 500 GB WD backup disk was erased after replacement. Server Borg logs
 show its managed server repository used about 8.4 GB before replacement; the
