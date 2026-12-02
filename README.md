@@ -73,11 +73,10 @@ two small businesses.
 | 💻 **Laptop** | Arch Linux / Hyprland daily driver — desktop, dotfiles and dev tooling. |
 | 🍓 **Raspberry Pi** | Always-on bench, and home of the biotech research assistant. |
 | 👧 **Kids' laptop** | Old MacBook given a second life with Linux Mint and strict screen-time limits. |
-| 📱 **Pixel Linux Terminal** | Debian VM with the shared shell and CLI tools, updated on demand while awake. |
+| 📱 **Pixel** | Debian Linux Terminal with the shared shell and CLI tools. |
 
-The four main machines check this repository **every night** and reconfigure
-themselves to match. Config drift fixes itself while I sleep. The phone VM has
-no background timer: it joins an on-demand fleet pull when it is awake.
+The machines check this repository **every night** and reconfigure themselves
+to match. Config drift fixes itself while I sleep. The phone updates on demand.
 
 ---
 
@@ -200,31 +199,19 @@ fleet-pull
 ```
 
 It distinguishes a completed pull, a failed pull, and an unreachable device.
-The phone VM must be awake and connected to Tailscale; if it is unreachable,
-it is reported as an optional offline device rather than failing the fleet run.
-An accepted pull whose connection is lost has an unknown outcome, not a success.
-When a required host is unreachable or a pull fails or has an unknown outcome,
-captured logs are retained in a private temporary directory printed at the end;
-successful runs, including optional offline skips, clean up their logs.
+The phone is optional: wake its VM to include it, or it is skipped if offline.
+Failed or uncertain runs retain their logs in a private temporary directory;
+successful runs clean them up.
 
 The SSH key used for this is generated only on the laptop. Each target accepts
 it only from the laptop's configured address, without shell, forwarding or PTY
-access. Its forced command starts only the target's pull service. The phone uses
-the laptop's Tailscale address, a pinned host key and its own
-`android-terminal-pull.service`; it refuses a dirty checkout instead of
-overwriting local changes.
+access. Its forced command starts only the target's pull service.
 
 ### Pixel Linux Terminal
 
-The Android built-in Terminal runs a Debian VM, not the main Android system.
-`android-terminal.yml` configures it locally as `droid`, using the shared Debian
-CLI package list, Bash, Starship and zoxide. From the laptop, `ssh debian`
-connects over Tailscale with a pinned host key and key-only authentication.
-
-There is no nightly pull on the phone: wake the VM before `fleet-pull`, or
-update it locally. Tailscale enrollment and importing the Nerd Font into the
-Android app are manual. See [Android Linux Terminal](docs/android-terminal.md)
-for setup, updates and the SSH host-key reset procedure.
+`android-terminal.yml` gives the Pixel's Debian VM the shared CLI tools, Bash,
+Starship and zoxide. `ssh debian` connects from the laptop over Tailscale.
+See [Android Linux Terminal](docs/android-terminal.md) for setup and updates.
 
 ### Friend’s Windows PC: read-only health and migration inventory
 
