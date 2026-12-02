@@ -3,3 +3,7 @@ require("config.remote_clipboard").setup()
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
 vim.opt.relativenumber = true
+
+-- Use a light, print-friendly stylesheet for browser-based Markdown previews.
+vim.g.mkdp_theme = "light"
+vim.g.mkdp_markdown_css = vim.fn.expand("~/.config/nvim/markdown-styles/client-print.css")
