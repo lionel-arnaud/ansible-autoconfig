@@ -8,6 +8,7 @@
   font-family: Arial, Helvetica, sans-serif;
   font-size: 15px;
   line-height: 1.6;
+  counter-reset: section;
 }
 
 .markdown-body h1 {
@@ -31,6 +32,70 @@
   color: #237b80;
   font-size: 1.05em;
   margin-top: 1.2em;
+}
+
+/* Opt in with <div class="number-headings"></div> before the first heading. */
+.markdown-body > .number-headings ~ h2 {
+  counter-increment: section;
+  counter-reset: subsection;
+}
+
+.markdown-body > .number-headings ~ h3 {
+  counter-increment: subsection;
+  counter-reset: subsubsection;
+}
+
+.markdown-body > .number-headings ~ h4 {
+  counter-increment: subsubsection;
+  counter-reset: paragraph-section;
+}
+
+.markdown-body > .number-headings ~ h5 {
+  counter-increment: paragraph-section;
+  counter-reset: subparagraph-section;
+}
+
+.markdown-body > .number-headings ~ h6 {
+  counter-increment: subparagraph-section;
+}
+
+.markdown-body > .number-headings ~ h2::before {
+  content: counter(section) ". ";
+}
+
+.markdown-body > .number-headings ~ h3::before {
+  content: counter(section) "." counter(subsection) " ";
+}
+
+.markdown-body > .number-headings ~ h4::before {
+  content: counter(section) "." counter(subsection) "." counter(subsubsection) " ";
+}
+
+.markdown-body > .number-headings ~ h5::before {
+  content: counter(section) "." counter(subsection) "." counter(subsubsection) "." counter(paragraph-section) " ";
+}
+
+.markdown-body > .number-headings ~ h6::before {
+  content: counter(section) "." counter(subsection) "." counter(subsubsection) "." counter(paragraph-section) "." counter(subparagraph-section) " ";
+}
+
+.markdown-body .subtitle {
+  color: #237b80;
+  font-size: 1.05em;
+  margin: 0 0 1em;
+}
+
+.markdown-body .document-info,
+.markdown-body .callout {
+  background: #f0f7f7;
+  border-left: 4px solid #238a8a;
+  padding: 0.75em 1em;
+  margin: 1em 0;
+  break-inside: avoid;
+}
+
+.markdown-body .callout {
+  background: #f7fafb;
 }
 
 .markdown-body strong {
@@ -86,7 +151,10 @@
 
   .markdown-body h1,
   .markdown-body h2,
-  .markdown-body h3 {
+  .markdown-body h3,
+  .markdown-body h4,
+  .markdown-body h5,
+  .markdown-body h6 {
     break-after: avoid;
   }
 
