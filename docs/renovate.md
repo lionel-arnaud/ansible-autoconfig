@@ -3,10 +3,11 @@
 Serverannah runs the official Renovate container daily via
 `autoconfig-renovate.timer`. The service skips until
 `/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
-requests propose changes. Renovate can merge dependency updates, including major
-updates and trading libraries, after seven days and passing checks. Database
-images, Nextcloud major updates, and the currently incompatible pytest and
-pytest-asyncio upgrades remain manual.
+requests propose changes. Renovate is configured to merge all supported
+dependency updates automatically, including database images, Nextcloud major
+versions, test dependencies and trading libraries. There is no locally
+configured seven-day release-age hold. Checks and Renovate's own merge
+conditions still apply; automatic merging has not yet been verified end to end.
 Renovate performs the merge on a subsequent scheduled run, not immediately.
 A merged change is deployed by each host's normal Ansible pull schedule,
 subject to that run succeeding.
@@ -36,14 +37,14 @@ user-owned working checkout, and an `apull` can discard that edit. Make
 repository changes in the working checkout, commit and push them, then run
 `apull`; don't edit or commit from `/opt/ansible-pull`.
 
-Renovate manages its own branches and
-pull requests; you need only inspect proposals that are not eligible for
-automerge or that fail checks. Automatic merges can deploy incompatible
-updates, cause outages or affect trading behavior. The release-pin check does
-not test dependency installation, the fleet or application behavior. The
-seven-day delay also applies to security updates; manually review and merge
-urgent fixes sooner. Set the broad package rule's `automerge` to `false` to
-disable automatic merging.
+Renovate manages its own branches and pull requests; inspect proposals that
+remain blocked or fail checks. Automatic updates can cause outages, affect
+trading, or damage or make data inaccessible: database and Nextcloud major
+upgrades may require migration steps not handled by a version bump. The
+release-pin check does not test dependency installation, the fleet or
+application behavior. Set `automerge` to `false` to disable automatic merging.
+Pull, backup and Renovate services have failure notifications, but not every broken
+application or incomplete migration is necessarily detected or reported.
 
 ## Create and install a token
 
@@ -83,11 +84,10 @@ repository dependencies. Moving tags such as `latest`, `stable`, and `alpine`
 are not version proposals: whether they update depends on the relevant pull
 and container recreation tasks.
 
-For manual updates, check release notes, compatibility, tests, backup and
-recovery, and whether the relevant Ansible tasks actually pull the new image.
-Database major upgrades require an explicit migration plan; changing the image
-tag is not a migration. Nextcloud major releases can require sequential
-upgrades. Desktop package holds in host vars are excluded because
+Check whether the relevant Ansible tasks actually pull new images. Changing a
+database image tag is not a migration; Nextcloud major releases can require
+sequential upgrades. Automated major updates accept this risk and may require
+manual recovery. Desktop package holds in host vars are excluded because
 they address a specific regression and must not be lifted merely because a
 newer version exists.
 

@@ -1,35 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "automerge": false,
+  "automerge": true,
   "platformAutomerge": false,
-  "packageRules": [
-    {
-      "description": "Automerge routine dependency updates after checks",
-      "matchPackageNames": ["*"],
-      "minimumReleaseAge": "7 days",
-      "automerge": true
-    },
-    {
-      "description": "Database image changes need migration and recovery review",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["postgres", "mariadb", "mysql", "redis"],
-      "automerge": false
-    },
-    {
-      "description": "Nextcloud major upgrades may need sequential migrations",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["nextcloud"],
-      "matchUpdateTypes": ["major"],
-      "automerge": false
-    },
-    {
-      "description": "Coordinate pytest and its plugin before automerging",
-      "matchDatasources": ["pypi"],
-      "matchPackageNames": ["pytest", "pytest-asyncio"],
-      "automerge": false
-    }
-  ],
   "customManagers": [
     {
       "customType": "regex",

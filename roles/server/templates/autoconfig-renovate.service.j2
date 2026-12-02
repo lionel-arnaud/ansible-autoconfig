@@ -4,6 +4,7 @@ Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target
 ConditionPathExists={{ server_renovate_env_file }}
+OnFailure=autoconfig-notify@%n.service
 
 [Service]
 Type=oneshot
