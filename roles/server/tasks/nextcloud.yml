@@ -35,17 +35,16 @@
     - nextcloud_external_mounts | default([]) | length > 0
     - ansible_facts.os_family in nextcloud_acl_packages_by_family
 
-- name: Allow Nextcloud to access external mount contents
+- name: Allow Nextcloud to access external mount root
   ansible.posix.acl:
     path: "{{ item.path }}"
     entity: "{{ nextcloud_external_mount_acl_user }}"
     etype: user
     permissions: rwX
     state: present
-    recursive: true
   loop: "{{ nextcloud_external_mounts | default([]) }}"
 
-- name: Allow new external mount contents to inherit Nextcloud access
+- name: Allow new external mount root contents to inherit Nextcloud access
   ansible.posix.acl:
     path: "{{ item.path }}"
     entity: "{{ nextcloud_external_mount_acl_user }}"
@@ -53,10 +52,13 @@
     permissions: rwX
     state: present
     default: true
-    recursive: true
   loop: "{{ nextcloud_external_mounts | default([]) }}"
 
-# The two ACL tasks above grant www-data rwX, but an ACL entry is only as strong
+# The two ACL tasks above manage only the root; they deliberately do not walk
+# the potentially enormous filesystem on every pull. Existing directories need
+# default ACLs of their own for inheritance. Imports that preserve permissions
+# may require a separately scoped repair; see docs/nextcloud-acl.md.
+# An ACL entry is only as strong
 # as the mask above it, and the mount root's mask had been left at r-x. The
 # entry then *looked* right (getfacl printed "rwx") while the effective
 # permission was read-only, so Nextcloud could not create anything at the top
@@ -90,23 +92,21 @@
          | map(attribute='item')
          | list }}
 
-- name: Remove Nextcloud ACL access from protected external paths
+- name: Remove Nextcloud ACL access from protected external path roots
   ansible.posix.acl:
     path: "{{ item }}"
     entity: "{{ nextcloud_external_mount_acl_user }}"
     etype: user
     state: absent
-    recursive: true
   loop: "{{ nextcloud_existing_external_mount_acl_excludes }}"
 
-- name: Remove inherited Nextcloud ACL access from protected external paths
+- name: Remove inherited Nextcloud ACL access from protected external path roots
   ansible.posix.acl:
     path: "{{ item }}"
     entity: "{{ nextcloud_external_mount_acl_user }}"
     etype: user
     state: absent
     default: true
-    recursive: true
   loop: "{{ nextcloud_existing_external_mount_acl_excludes }}"
 
 - name: Restrict protected external paths at their entry point
