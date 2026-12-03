@@ -51,9 +51,8 @@ not as an ordinary patch. Check the application's supported versions and the
 Rehearse the documented upgrade and `mariadb-upgrade` where required on a
 restored copy. Take a verified fresh logical backup and a recoverable copy of
 the original data before cutover; stop writes and preserve the old instance.
-Do not assume a downgrade can use upgraded data files. The dashboard's
-MariaDB 13 proposal must not be merged without a separately validated
-supported path and application compatibility.
+Do not assume a downgrade can use upgraded data files. Review future
+major-version proposals for a supported path and application compatibility.
 
 ### AuMenuIlYA 11.4 to 11.8, 2026-11-29
 
@@ -78,6 +77,23 @@ Production reported MariaDB 11.8.10, a matching upgrade marker and 19 site
 tables; the public homepage returned HTTP 200. The Ansible pull succeeded and
 the temporarily stopped pull and Borg timers were restarted. This is a basic
 smoke test, not a test of every WordPress plugin or editing flow.
+
+### AuMenuIlYA 11.8 to 13.0, 2026-11-30
+
+An isolated copy of the site database upgraded to MariaDB 13.0.2 with
+`MARIADB_AUTO_UPGRADE=1`, and an isolated WordPress copy served the homepage.
+A pre-cutover physical copy was boot-tested on the original 11.8 image.
+WordPress was then stopped for a fresh logical dump and a stopped database
+directory copy, preserving the MyISAM tables consistently. These final recovery
+files, including the old image ID and dump checksum, are restricted to root at
+`/var/lib/autoconfig-migration/aumenuilya-final13-20261130`. They are local,
+not a verified off-site backup. Restoring them loses later writes; never start
+11.8 on the upgraded data directory.
+
+The targeted Ansible deployment completed on 13.0.2; the upgrade marker matched,
+all 19 tables passed `mariadb-check`, and the public homepage returned HTTP
+200. These checks do not cover every plugin or editing flow. MariaDB 13.0 is a
+rolling-release series, unlike the 11.8 long-term-support series.
 
 ## Redis
 
