@@ -95,8 +95,9 @@ Other package-manager and host update mechanisms are outside this configuration.
 
 ## TUIOS updates
 
-The Serverannah `autoconfig-tuios-update.timer` checks daily for a stable
-release. Like the ScreenGuard updater, it independently verifies the exact
+The configured Serverannah `autoconfig-tuios-update.timer` checks daily for a
+stable release once deployed. Its first end-to-end run is not yet verified.
+Like the ScreenGuard updater, it independently verifies the exact
 archive and its digest, proposes a PR, and sends an ntfy notification. It never
 merges: review and merge manually only after the release-pins check succeeds.
 Failures use the existing systemd failure notifier. It shares the Renovate
@@ -113,6 +114,7 @@ updates server and agent versions and all three asset checksums together, and
 independently verifies downloaded assets before creating a PR. It sends an ntfy
 notification for a new PR; service failures use the existing failure notifier.
 Notifications depend on the configured ntfy topic and delivery service.
+The v0.10.22 update was proposed, notified, manually merged and deployed.
 
 **Merge manually only after the release-pins check succeeds.** The updater never
 merges: its owner token can bypass the GitHub ruleset, so required checks cannot
