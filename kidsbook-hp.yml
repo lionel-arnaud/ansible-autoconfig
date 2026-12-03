@@ -56,6 +56,12 @@
       changed_when: "'changed ' in kidsbook_hp_steam_graphics.stdout"
       tags: [never, steam_graphics]
 
+    - name: Install Mission Espace graphical dependency
+      ansible.builtin.apt:
+        name: python3-tk
+        state: present
+      tags: [mission_espace]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures
