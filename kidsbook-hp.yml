@@ -72,6 +72,8 @@
         name:
           - steam-installer
           - xfce4
+          - xfce4-terminal
+          - xfce4-whiskermenu-plugin
         state: present
         update_cache: true
       tags: [steam, xfce]
