@@ -60,7 +60,7 @@ two small businesses.
 | 🚨 | **Failure alerts** | If anything breaks, my phone knows before I do. |
 | 📈 | **Uptime Kuma** | Checks every public site from the outside, and warns before a certificate expires. |
 | 🚫 | **fail2ban** | Automatically bans hosts that try to brute-force their way in. |
-| 🔄 | **Renovate** | A self-hosted, scheduled dependency-update workflow proposes pull requests for review; release asset pins get an independent CI integrity check. [Coverage and limitations](docs/renovate.md). |
+| 🔄 | **Dependency updates** | Scheduled Renovate updates are configured to automerge; ScreenGuard and TUIOS updates use verified PRs and phone notifications for manual merge. [Coverage, risks and limitations](docs/renovate.md). |
 | 🕹️ | **Fleet pull** | One laptop command triggers updates across the fleet in parallel and reports each machine's actual result. |
 
 ---

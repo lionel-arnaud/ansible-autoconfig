@@ -1,17 +1,32 @@
 # Database upgrade planning for Serverannah
 
-Renovate image-tag PRs are proposals, not migration procedures. Merging to
-`main` can trigger Ansible deployment, so do not merge a database version
-change until its migration has been rehearsed and its cutover is ready.
+Renovate is configured to merge managed dependency updates automatically,
+including database major versions, without a manual migration-review gate.
+The first end-to-end Renovate automerge remains unverified. A merged image-tag
+change can be deployed on a subsequent Ansible pull; it is not itself a
+database migration. This policy accepts the risk of downtime, failed upgrades
+and data loss or inaccessible data. The release-pin check does not verify
+database compatibility or migration safety.
+
+The procedures below describe safer preparation and recovery, **not controls
+that the automated workflow enforces**. Where practical, review compatibility,
+test a restore and rehearse a migration before deployment. If a particular
+upgrade needs intervention, pause or disable the relevant automation before it
+merges or deploys; see [fleet dependency updates](renovate.md). A notification
+of a failed pull or job is not proof that all application failures will be
+detected.
 
 ## Inventory and prerequisites
 
-As of 2026-11-29, the deployed PostgreSQL containers are Umami 15, DocuSeal 18,
-Axelor 16 and Dinnizer 11; MariaDB is Nextcloud 11 and Aumenuilya 11.4.
-Nextcloud also uses Redis 7. Inspect the actual server versions and deployed
+Historically, on 2026-11-29, the deployed PostgreSQL containers were Umami 15,
+DocuSeal 18, Axelor 16 and Dinnizer 11; MariaDB was Nextcloud 11 and
+AuMenuIlYA 11.4.
+Nextcloud also used Redis 7. These are not a current inventory: subsequent
+cutovers include Dinnizer to PostgreSQL 17 and AuMenuIlYA to MariaDB 13, as
+recorded below. Inspect the actual server versions and deployed
 image digests again before planning: tags such as `mariadb:11` can move.
-PostgreSQL 11 is unsupported upstream, making Dinnizer a priority for a
-separately tested migration, not a reason to jump blindly to 19.
+PostgreSQL 11 was unsupported upstream at the time, motivating the separately
+tested Dinnizer migration.
 
 The Borg job produces logical dumps for these databases and includes service
 data and secrets. Its last successful run alone does not prove recoverability:
@@ -52,7 +67,8 @@ Rehearse the documented upgrade and `mariadb-upgrade` where required on a
 restored copy. Take a verified fresh logical backup and a recoverable copy of
 the original data before cutover; stop writes and preserve the old instance.
 Do not assume a downgrade can use upgraded data files. Review future
-major-version proposals for a supported path and application compatibility.
+major-version changes for a supported path and application compatibility when
+possible; automatic merging does not wait for this review.
 
 ### AuMenuIlYA 11.4 to 11.8, 2026-11-29
 
