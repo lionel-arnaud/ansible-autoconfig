@@ -46,9 +46,12 @@ def shortcuts(data):
 
 
 def localconfig(data):
-    return re.sub(
+    data = re.sub(
         rb'(STEAM_COMPAT_LIBRARY_PATHS=/home/(?:oscar|romy)/\.steam/debian-installation/steamapps) PROTON_USE_WINED3D=1 %command%',
         rb'\1 %command%', data)
+    return re.sub(
+        rb'("LaunchOptions"\s*")PROTON_USE_WINED3D=1 %command%(")',
+        rb'\1\2', data)
 
 
 def compat(data):
