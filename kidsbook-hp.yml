@@ -1,0 +1,40 @@
+---
+# Opt-in hardware preparation for the replacement HP. Run locally on the HP:
+# ansible-playbook -i hosts --limit kidsbook -c local -e ansible_connection=local kidsbook-hp.yml
+# Never run this against the original MacBook.
+- name: Prepare the Kidsbook replacement HP
+  hosts: kids
+  become: true
+  tasks:
+    - name: Require the intended replacement hardware
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['product_name'] == 'HP Pavilion Laptop 15-cc5xx'
+        fail_msg: This playbook is only for the replacement HP Pavilion 15-cc5xx.
+      tags: [always]
+
+    - name: Install the supported NVIDIA driver branch
+      ansible.builtin.apt:
+        name: nvidia-driver-580
+        state: present
+      tags: [graphics]
+
+    - name: Check enabled foreign architectures
+      ansible.builtin.command: dpkg --print-foreign-architectures
+      register: kidsbook_hp_foreign_architectures
+      changed_when: false
+      tags: [steam, xfce]
+
+    - name: Ensure 32-bit architecture is enabled for Steam
+      ansible.builtin.command: dpkg --add-architecture i386
+      when: "'i386' not in kidsbook_hp_foreign_architectures.stdout_lines"
+      tags: [steam, xfce]
+
+    - name: Install Steam and the XFCE fallback session
+      ansible.builtin.apt:
+        name:
+          - steam-installer
+          - xfce4
+        state: present
+        update_cache: true
+      tags: [steam, xfce]
