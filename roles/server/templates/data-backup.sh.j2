@@ -8,6 +8,11 @@ flock -n 9 || { echo "Data backup already running" >&2; exit 1; }
 test "$(findmnt -rn -o UUID --mountpoint {{ mount.path | quote }})" = {{ mount.uuid | quote }}
 {% endfor %}
 test "$(findmnt -rn -o UUID --mountpoint {{ server_data_backup_target | quote }})" = {{ server_data_backup_target_uuid | quote }}
+available_bytes="$(df -PB1 --output=avail {{ server_data_backup_target | quote }} | tail -n 1)"
+if [ "$available_bytes" -lt $(( {{ server_data_backup_min_free_gib }} * 1024 * 1024 * 1024 )) ]; then
+  echo "FATAL: backup filesystem has less than {{ server_data_backup_min_free_gib }} GiB available" >&2
+  exit 1
+fi
 export BORG_REPO={{ server_data_backup_repo | quote }}
 export BORG_PASSPHRASE
 BORG_PASSPHRASE="$(cat {{ backup_borg_passphrase_file | quote }})"
@@ -24,5 +29,5 @@ borg create --stats --compression zstd,3 --one-file-system \
   "$BORG_REPO::data-$(date +%Y-%m-%dT%H-%M-%S)" {% for mount in server_data_backup_mounts %}{{ mount.path | quote }} {% endfor %}
 
 # Do not prune or compact if creation reported even a warning.
-borg prune --list "$BORG_REPO" --keep-daily=7 --keep-weekly=4 --keep-monthly=1
+borg prune --list "$BORG_REPO" --keep-daily={{ server_data_backup_keep_daily }} --keep-weekly={{ server_data_backup_keep_weekly }}
 borg compact "$BORG_REPO"

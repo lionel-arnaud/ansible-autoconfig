@@ -66,13 +66,16 @@ server_backup_enabled: true
 # repokey-encrypted, so Google only ever sees opaque segments.
 backup_offsite_enabled: true
 server_data_backup_enabled: true
-server_data_backup_timer_enabled: false
+server_data_backup_timer_enabled: true
 server_data_backup_target_uuid: ffe2d518-31b8-47da-a87a-e063af90636b
 server_data_backup_mounts:
   - {path: /mnt/SSD_1TO, uuid: a52bd55d-c955-4d7e-86b4-0ddf448304af}
-# Server service repository retention; the separate data backup is under review.
+server_data_mirror_enabled: true
+server_data_mirror_target_uuid: d41a355a-a5ba-47b3-8e00-a602131c933a
+# Server service repository retention is independent of the large-data policy.
 backup_retention_keep_monthly: 1
 frigate_record_enabled: false
+frigate_snapshots_enabled: false
 disk_monitor_enabled: true
 disk_monitor_mounts:
   - /

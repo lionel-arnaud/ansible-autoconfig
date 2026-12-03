@@ -564,6 +564,7 @@ frigate_record_motion_days: "{{ frigate_record_retain_days }}"
 frigate_alerts_retain_days: 2
 frigate_detections_retain_days: 2
 frigate_snapshots_retain_days: 1
+frigate_snapshots_enabled: true
 
 # Bound persistent systemd journal storage so a noisy kernel device or service
 # cannot consume the root filesystem. Application-specific logs are managed by
@@ -662,6 +663,13 @@ server_data_backup_repo: /mnt/back-up/borg/data
 server_data_backup_quota: 830G
 server_data_backup_calendar: "*-*-* 02:00:00"
 server_data_backup_timeout: 24h
+server_data_backup_keep_daily: 2
+server_data_backup_keep_weekly: 1
+server_data_backup_min_free_gib: 100
+server_data_mirror_enabled: false
+server_data_mirror_target: /mnt/verbatim
+server_data_mirror_target_uuid: ""
+server_data_mirror_path: /mnt/verbatim/SSD_1TO
 backup_packages_by_family:
   Debian:
     - borgbackup

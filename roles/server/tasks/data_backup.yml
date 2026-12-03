@@ -15,6 +15,24 @@
     mode: "0700"
     validate: /bin/bash -n %s
 
+- name: Validate data mirror configuration
+  ansible.builtin.assert:
+    that:
+      - server_data_backup_mounts | length == 1
+      - server_data_mirror_target_uuid | length > 0
+      - server_data_mirror_path.startswith(server_data_mirror_target + '/')
+  when: server_data_mirror_enabled | bool
+
+- name: Install data mirror runner
+  ansible.builtin.template:
+    src: data-mirror.sh.j2
+    dest: /usr/local/sbin/autoconfig-data-mirror
+    owner: root
+    group: root
+    mode: "0700"
+    validate: /bin/bash -n %s
+  when: server_data_mirror_enabled | bool
+
 - name: Install large filesystem backup service
   ansible.builtin.template:
     src: data-backup.service.j2

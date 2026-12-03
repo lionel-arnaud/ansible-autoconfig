@@ -51,6 +51,6 @@ record:
     days: {{ frigate_record_motion_days }}
 
 snapshots:
-  enabled: true
+  enabled: {{ frigate_snapshots_enabled | bool | lower }}
   retain:
     default: {{ frigate_snapshots_retain_days }}

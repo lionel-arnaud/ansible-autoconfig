@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+# Only called after a successful Borg backup. Never mirror onto an unmounted
+# path or across a missing source mount.
+test "$(findmnt -rn -o UUID --mountpoint {{ server_data_backup_mounts[0].path | quote }})" = {{ server_data_backup_mounts[0].uuid | quote }}
+test "$(findmnt -rn -o UUID --mountpoint {{ server_data_mirror_target | quote }})" = {{ server_data_mirror_target_uuid | quote }}
+test -d {{ server_data_mirror_path | quote }}
+test ! -L {{ server_data_mirror_path | quote }}
+test -d {{ (server_data_backup_mounts[0].path + '/BackUp') | quote }}
+rsync -aHAXx --numeric-ids --delete-delay --stats \
+  {{ (server_data_backup_mounts[0].path + '/') | quote }} {{ (server_data_mirror_path + '/') | quote }}

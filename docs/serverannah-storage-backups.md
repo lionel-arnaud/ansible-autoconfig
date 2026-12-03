@@ -7,11 +7,11 @@ An archive listing or a successful job is not proof of a successful restore.
 
 | Filesystem | Purpose and observed state on 2026-12-03 |
 | --- | --- |
-| NVMe system disk, 256 GB nominal | OS, Docker and live services including AuMenuIlYA. The root logical volume is 100 GiB, 94% full; the volume group has about 135 GiB unallocated. Docker uses about 52 GiB. Investigate capacity and plan an approved, validated expansion; do not delete data just to make space. |
+| NVMe system disk, 256 GB nominal | OS, Docker and live services including AuMenuIlYA. On 2026-12-03 the root logical volume was expanded to 235 GiB; the resulting filesystem had about 135 GiB available. |
 | `SSD_1TO`, 1 TB nominal | Live family files, media and Nextcloud external storage. The owner confirms `/BackUp` contains essential, unique family and professional backups that must be retained and backed up; one site subdirectory also serves as an Ansible seed. |
-| `server-backup`, 1 TB nominal at `/mnt/back-up` | Encrypted server Borg and the separate, currently non-recurring SSD data repository. About 361 GiB free; onsite only except the small server repository's Drive mirror. |
+| `server-backup`, 1 TB nominal at `/mnt/back-up` | Encrypted server Borg and separate SSD data repository. About 361 GiB free on 2026-12-03; onsite only except the small server repository's Drive mirror. Verify the latest data job before relying on it. |
 | `SSD_512`, 512 GB nominal | Timeshift RSYNC system snapshots. Daily and weekly snapshots are configured; ten snapshots existed, most recently 2026-12-02. `/home/lion` and `/root` are excluded; snapshots are not an application-consistent Borg replacement. A complete rollback has not been tested. |
-| Verbatim, 1 TB nominal | Old SSD copy plus **live Frigate** at `/mnt/verbatim/frigate`. Not a current mirror. A read-only rsync dry run found 13,553 regular files, about 6.3 GB, at paths absent from the current SSD. The owner says these were intentionally deleted and wants a daily SSD mirror, not restoration of those files; a deletion-capable mirror is not yet configured or authorized to run. |
+| Verbatim, 1 TB nominal | SSD mirror target plus live Frigate at `/mnt/verbatim/frigate`. The daily mirror is configured to run after a successful data backup and propagate deletions. A historical dry run found 13,553 regular files absent from the SSD; the owner confirmed these were intentionally deleted. Check the latest job before assuming the mirror is current. |
 
 ## Coverage
 
@@ -20,20 +20,20 @@ An archive listing or a successful job is not proof of a successful restore.
 | Server OS, configuration and secrets | Git/Ansible rebuilds the OS and managed configuration. Selected paths in `backup_paths`, including `/etc/ansible/secrets`, `/etc/fstab` and `/etc/netplan`, are in encrypted server Borg, onsite and mirrored to Drive. | Not a system image or all of `/etc`. The passphrase also needs an independent copy: the copy inside the encrypted archive cannot unlock itself. Vault password and Drive credentials must also be recoverable independently. |
 | Server databases | Daily dumps: Nextcloud and AuMenuIlYA (MariaDB); Umami, Dinnizer, Docuseal and Axelor (Postgres). WAL-mode SQLite files found in the selected paths are snapshotted. | SQLite discovery only finds databases with a `-wal` file, not every SQLite database. SQL dumps and files are not a single coordinated application snapshot. |
 | Nextcloud and other applications | `/opt/nextcloud` app and internal data and selected service paths in `host_vars/serverannah` are in server Borg. Nextcloud's `/SSD_1TO` external mount is in the separate experimental data archive. | Database dump and files may represent different times. Live database directories are excluded in favor of dumps. Service paths not named in `backup_paths` are not automatically protected; verify each new service. |
-| SSD_1TO | Encrypted onsite `/mnt/back-up/borg/data`, archive `data-2026-12-03T00-29-42` (~719 GB source). `borg check --archives-only` passed; one file was extracted and SHA-256 matched. | One point in time only, no recurring job or off-site copy. Files changing during the run are not application-consistent. The archive is not a full data verification. |
+| SSD_1TO | Encrypted onsite `/mnt/back-up/borg/data`, archive `data-2026-12-03T00-29-42` (~719 GB source). `borg check --archives-only` passed; one file was extracted and SHA-256 matched. Daily backup is configured. | Verify recent successful runs; there is no off-site copy. Files changing during a run are not application-consistent. The archive is not a full data verification. |
 | Raspberry Pi `raspi` trading agent | Pi snapshots `state.db`, `views.db`, `trials.db`, `universe.json`, audit logs and generated dashboard into the server inbox; server Borg archives it onsite and mirrors it offsite. | `trials.db` was present in the successful 2026-12-02 23:34 push and `serverannah-2026-12-03T00-00-15` archive. The databases are individually consistent, not a simultaneous cross-database snapshot. Pi source and venv are rebuildable; other Pi home data is not covered. |
 | Kidsbook | Selected personal folders for three users push to the inbox and then server Borg and Drive. | Latest attempt 2026-12-03 08:30 CET failed: network unreachable. Earlier pushes succeeded. Only selected folders are covered; rerun when connected and verify the next server archive. |
 | Steam Deck | Ludusavi creates saves on the Deck; a one-way rclone copy sends its backup tree to Drive, independently of Borg. | Latest attempts failed because the Deck was unreachable; it is unused. Verify a fresh Ludusavi backup, sync and restore when used again. Do not treat the Drive copy as encrypted Borg. |
 | `savannarchome` laptop | Rebuild from Ansible; owner says no important data exists only there. | No full-machine backup. |
 | Isabelle's Windows machine | Owner manages backups. | Outside scope. |
 | `raspberrypi` inventory entry | No verified protection. | Did not resolve during earlier inspection; relationship to `raspi` and whether it is active remain unknown. Do not assume it is covered. |
-| Frigate | Configuration is generated by Ansible, and passwords are in server Borg. | `/mnt/verbatim/frigate` is outside Borg; recordings are disabled but snapshots are enabled. The owner does not want to retain Frigate data currently. |
+| Frigate | Configuration is generated by Ansible, and passwords are in server Borg. | `/mnt/verbatim/frigate` is outside Borg; recordings and snapshots are configured disabled. The owner does not want to retain Frigate data currently. |
 | ESP32 interphone | Public firmware source is mirrored under `/opt/parental-broadcast` and in server Borg. | Private audio and device secrets are not in that mirror; retain them separately if needed for a reflash. |
 | Obsidian vaults | Server's live Syncthing copies are in server Borg; `.stversions` is excluded. | Sync alone is not a backup. Confirm sync health and source completeness. |
 | Android terminal | Optional inventory integration exists. | No backup coverage established; identify any unique data before relying on rebuild. |
 
-`/mnt/verbatim` is an old divergent SSD copy, not a verified mirror. It is not
-a large-data source; do not erase or import it wholesale. Timeshift on
+`/mnt/verbatim` is a mirror destination, not a large-data source; do not
+import it wholesale. Timeshift on
 `/mnt/SSD_512` is onsite and its coverage/recovery has not been verified.
 
 ## Policy and gaps
@@ -47,9 +47,8 @@ remains retained; neither this nor a single data archive promises indefinite
 preservation. Increase retention or use a separately managed archive if longer
 retention is required, after capacity review.
 
-The large-data job should eventually recur, but **must remain disabled** until
-its source list and capacity are reviewed. The current experimental runner
-selects the whole `/mnt/SSD_1TO` filesystem, including the essential `/BackUp`
+The configured daily large-data runner selects the whole `/mnt/SSD_1TO`
+filesystem, including the essential `/BackUp`
 directory (~186 GiB). The owner confirms that family and professional backups
 there must be retained; do not exclude or delete them based on their age or
 names. `/mnt/verbatim` must remain excluded from the Borg source.
@@ -58,15 +57,16 @@ On 2026-12-03 the 916 GiB backup filesystem had 361 GiB available; the data
 repository has a Borg storage quota of 830 GB shared with no other repo, while
 the filesystem also holds server Borg and needs free working space. The quota
 does not guarantee space for retention, temporary chunks, checkpoints,
-compaction or other repositories. Estimate actual compressed growth and changed
-data, set a headroom threshold and alert, and provision a larger disk if
-necessary. The existing runner locks concurrent invocations, checks both mount
+compaction or other repositories. The runner refuses to start below 100 GiB free;
+this is not a reservation and a large run can consume that headroom. Monitor
+actual growth and provision a larger disk if necessary. The runner locks concurrent invocations, checks both mount
 UUIDs, and skips prune and compact if `borg create` warns or fails; interrupted
-checkpoint archives are not successful completed backups. Its existing
-7-daily/4-weekly/1-monthly prune policy is not yet a capacity-tested or
-approved recurring policy. Prefer a weekly, low-activity schedule with
-explicitly selected live paths and tested retention, but do not enable it until
-implementation, failure alerting, headroom and repeat restore tests are proven.
+checkpoint archives are not successful completed backups. Its disaster-recovery
+retention keeps two daily and one weekly archive, not long-term history.
+After a successful Borg run, the configured mirror uses rsync with deletion to
+make `/mnt/verbatim/SSD_1TO` reflect the SSD. A mirror propagates accidental
+deletions; only retained Borg archives protect against them. Both mount UUIDs
+are checked. Monitor job success, space, and regularly test restores.
 
 Server and data services have systemd `OnFailure` notifications; the hourly
 disk monitor covers both filesystems. Inspect delivery as well as job status:
