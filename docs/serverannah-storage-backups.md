@@ -181,10 +181,14 @@ daily server job archived its WordPress tree, SQL dump and database secrets in
 scheduled at 00:00 UTC. In a network-disabled, temporary MariaDB 13 container,
 the archived SQL imported successfully and contained 19 WordPress tables, 388
 published posts and 1,244 attachments. One uploaded image extracted from that
-archive had the same SHA-256 as the current live file. The temporary container
-was removed after the test. This is not a full WordPress boot/login test, nor
-does it establish that every attachment is readable or that the SQL and files
-were captured at exactly the same instant.
+archive had the same SHA-256 as the current live file. A later rehearsal
+restored this SQL and WordPress tree into separate containers on an internal-only
+network: the home and login pages, a temporary administrator login and one
+restored image each returned HTTP 200. Outbound WordPress HTTP and cron were
+disabled, no ports were published, and the temporary containers, network and
+files were removed. This does not establish that every attachment is readable,
+that SQL and files were captured atomically, or that recovery credentials can be
+retrieved independently after a complete server loss.
 
 The historical `/mnt/SSD_1TO/BackUp/Mimi/AuMenuIlYA` is an Ansible seed for a
 fresh database, not the live site or its daily backup. Existing `wp_options`
@@ -198,8 +202,8 @@ restore the current site from Borg instead.
 
 These are not yet completed:
 
-- Rehearse a full AuMenuIlYA restore from Borg in isolated containers, including
-  HTTP, media and authentication tests; clean up temporary resources.
+- Repeat the successful isolated AuMenuIlYA rehearsal using independently
+  recovered offsite credentials and backup on separate recovery hardware.
 - Relocate Frigate state from Verbatim without losing the live database; retain
   the old copy until the new location and container are verified.
 - Design and test a yearly encrypted offsite archive before the June holidays.
