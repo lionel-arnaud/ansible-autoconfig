@@ -251,7 +251,8 @@
       {% endif %}
           --stats-one-line --stats 60s
       else
-        echo "WARNING: off-site sync skipped, no readable rclone config at {{ backup_offsite_rclone_config }}" >&2
+        echo "FATAL: off-site sync skipped, no readable rclone config at {{ backup_offsite_rclone_config }}" >&2
+        exit 1
       fi
       {% endif %}
 

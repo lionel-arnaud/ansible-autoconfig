@@ -96,8 +96,8 @@ backup_paths:
   # The DB dumps below were made *against* these passwords, so restoring dumps
   # onto a host that generated fresh ones gives you a Nextcloud whose database
   # and config.php disagree, and a Rails app whose encrypted columns are dead.
-  # The Borg repo is encrypted, so this is safe to include — the one thing that
-  # must stay outside is the Borg passphrase itself.
+  # The Borg repo is encrypted; its passphrase is also in this directory, but
+  # must additionally be held outside the repository to unlock it after loss.
   - /etc/ansible/secrets
   # Jellyfin users, watch state and the seeded libraries.
   - /opt/jellyfin/config

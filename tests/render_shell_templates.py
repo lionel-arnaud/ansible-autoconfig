@@ -23,6 +23,7 @@ below only need to cover what defaults cannot supply.
 """
 from __future__ import annotations
 
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -58,6 +59,7 @@ EXTRA_VARS = {
     "autoconfig_playbook": "local.yml",
     "server_lan_only_published_ports": [3000, 8089, 8080, 8971, 8554, 8555],
     "server_lan_cidrs": ["192.168.1.0/24"],
+    "server_data_backup_mounts": [{"path": "/mnt/example data", "uuid": "example-uuid"}],
 }
 
 
@@ -116,6 +118,8 @@ def main() -> int:
         keep_trailing_newline=True,
         undefined=StrictUndefined,
     )
+    # Ansible's quote filter wraps Python's shlex.quote.
+    env.filters["quote"] = lambda value: shlex.quote(str(value))
     failures = 0
 
     for rel, role in SHELL_TEMPLATES.items():

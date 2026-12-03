@@ -952,9 +952,9 @@ before) means the remote never keeps segments the local repo has already pruned.
 
 **Why `--config` is mandatory.** The backup runs as `root`; the Google OAuth
 token belongs to the desktop user. Without an explicit config path, rclone reads
-root's own empty config and reports that the remote does not exist. The runner
-skips the sync with a warning — rather than failing the whole backup — if that
-file is unreadable.
+root's own empty config and reports that the remote does not exist. If the
+configured file is unreadable, the job fails and its failure notification
+fires; the local archive may still have been created.
 
 **Encryption.** The repo is `repokey`-encrypted, so Google only ever stores
 opaque segments. No second encryption layer (`rclone crypt`) is used or needed.
