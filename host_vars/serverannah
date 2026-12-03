@@ -76,6 +76,10 @@ server_data_mirror_target_uuid: d41a355a-a5ba-47b3-8e00-a602131c933a
 backup_retention_keep_monthly: 1
 frigate_record_enabled: false
 frigate_snapshots_enabled: false
+frigate_root_dir: /mnt/SSD_1TO/frigate
+frigate_migration_source: /mnt/verbatim/frigate
+frigate_migration_source_uuid: d41a355a-a5ba-47b3-8e00-a602131c933a
+frigate_migration_target_uuid: a52bd55d-c955-4d7e-86b4-0ddf448304af
 disk_monitor_enabled: true
 disk_monitor_mounts:
   - /

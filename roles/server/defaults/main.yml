@@ -528,6 +528,9 @@ server_frigate_enabled: false
 # Frigate is started as a migration skeleton first because the service depends on
 # host hardware details that differ between the raspi and serverannah.
 frigate_root_dir: /mnt/verbatim/frigate
+frigate_migration_source: ""
+frigate_migration_source_uuid: ""
+frigate_migration_target_uuid: ""
 frigate_config_dir: "{{ frigate_root_dir }}/config"
 frigate_media_dir: "{{ frigate_root_dir }}/media"
 frigate_secret_dir: /etc/ansible/secrets

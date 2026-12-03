@@ -1,4 +1,8 @@
 ---
+- name: Migrate Frigate state when configured
+  ansible.builtin.import_tasks: frigate_migrate.yml
+  when: frigate_migration_source | length > 0
+
 - name: Ensure Frigate root-managed directories exist
   ansible.builtin.file:
     path: "{{ item }}"

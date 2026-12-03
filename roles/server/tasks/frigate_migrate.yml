@@ -1,0 +1,75 @@
+---
+# Copy stopped application state to a fresh directory, then rename it into
+# place. The original is intentionally retained until recovery is confirmed.
+- name: Inspect Frigate migration paths
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ frigate_root_dir }}"
+    - "{{ frigate_migration_source }}/config/config.yml"
+    - "{{ frigate_root_dir }}.migration"
+  register: frigate_migration_paths
+
+- name: Validate Frigate migration prerequisites
+  ansible.builtin.assert:
+    that:
+      - frigate_migration_source_uuid | length > 0
+      - frigate_migration_target_uuid | length > 0
+      - frigate_migration_source != frigate_root_dir
+      - frigate_migration_paths.results[1].stat.isreg | default(false)
+      - not frigate_migration_paths.results[2].stat.exists
+  when: not frigate_migration_paths.results[0].stat.exists
+
+- name: Check Frigate migration disk identities
+  ansible.builtin.command:
+    argv:
+      - findmnt
+      - -rn
+      - -o
+      - UUID
+      - --mountpoint
+      - "{{ item.path }}"
+  loop:
+    - path: "{{ frigate_migration_source | dirname }}"
+      uuid: "{{ frigate_migration_source_uuid }}"
+    - path: "{{ frigate_root_dir | dirname }}"
+      uuid: "{{ frigate_migration_target_uuid }}"
+  register: frigate_migration_mounts
+  changed_when: false
+  failed_when: frigate_migration_mounts.stdout | trim != item.uuid
+  when: not frigate_migration_paths.results[0].stat.exists
+
+- name: Copy quiesced Frigate state to the new disk
+  when: not frigate_migration_paths.results[0].stat.exists
+  block:
+    - name: Stop Frigate before copying its database
+      community.docker.docker_container:
+        name: "{{ frigate_container_name }}"
+        state: stopped
+
+    - name: Copy Frigate state to a staging directory
+      ansible.builtin.command:
+        argv:
+          - rsync
+          - -aHAX
+          - "{{ frigate_migration_source }}/"
+          - "{{ frigate_root_dir }}.migration/"
+      changed_when: true
+
+    - name: Install migrated Frigate state atomically
+      ansible.builtin.command:
+        argv:
+          - mv
+          - -T
+          - "{{ frigate_root_dir }}.migration"
+          - "{{ frigate_root_dir }}"
+      changed_when: true
+  rescue:
+    - name: Restart the original Frigate container after migration failure
+      community.docker.docker_container:
+        name: "{{ frigate_container_name }}"
+        state: started
+
+    - name: Report Frigate migration failure
+      ansible.builtin.fail:
+        msg: Frigate migration failed; original state was retained and restart requested.

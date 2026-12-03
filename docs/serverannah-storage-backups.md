@@ -193,3 +193,52 @@ pulls. Other dated directories and zip files are historical and must not be
 removed solely because of their names. A rebuild that relies on Ansible's
 first-seed path must account for the configured seed source or deliberately
 restore the current site from Borg instead.
+
+## Outstanding recovery work
+
+These are not yet completed:
+
+- Rehearse a full AuMenuIlYA restore from Borg in isolated containers, including
+  HTTP, media and authentication tests; clean up temporary resources.
+- Relocate Frigate state from Verbatim without losing the live database; retain
+  the old copy until the new location and container are verified.
+- Design and test a yearly encrypted offsite archive before the June holidays.
+  Choose an AWS region, budget and credentials, verify uploads and independently
+  recover keys before deleting an earlier archive. Deep Archive retrieval
+  typically takes 12–48 hours and costs extra. Objects carry 40 KB metadata and
+  a 180-day minimum; requests, overlap and retrieval are also charged.
+- Plan beneficiary access with the chosen password manager and trusted contact.
+  Never email vault credentials or backup keys in plaintext. Request-based
+  emergency access is not the same as an automatic non-response notification.
+- Independently verify recovery of Borg/Ansible/Drive credentials and rehearse
+  server, Nextcloud and Pi recovery.
+- Verify Jetpack update execution and WordPress cron operation. Jetpack automatic
+  updates are enabled and update events are scheduled as of 2026-12-03, but
+  that alone does not establish that cron runs reliably.
+- Preserve and verify the laptop's `Documents/Mails/WanadooIB` archive; assess
+  other unique home data. Pictures and Calibre are out of scope.
+- Verify the next scheduled data backup and mirror. The 2026-12-03 manual run
+  succeeded; April's Drive copy was removed and numbered duplicates added
+  afterward. The next mirror must propagate both changes. The Drive export
+  itself was a one-off, not a recurring backup.
+
+### Offsite archive design constraints
+
+The candidate is a separately encrypted, annual, immutable-generation archive
+of the entire SSD, made before summer travel. Keep its key and recovery
+instructions independently accessible outside the house. Do not copy a live
+Borg repository directly into Deep Archive and expect normal random-access
+repository operations to work: archived objects must be restored before reads.
+An archive format and packaging strategy must be tested end to end first.
+
+Directly archiving hundreds of thousands of small files multiplies S3 request
+charges and per-object metadata overhead; larger independently verifiable
+encrypted bundles may be more economical but complicate partial restores.
+Estimate space needed for staging before selecting a format: available space on
+the SSD and Verbatim is much smaller than the full dataset. Keep the old
+generation until the new one is fully uploaded and verified, and account for
+overlapping storage and the 180-day minimum. Test a small retrieval before
+relying on the service, and verify a disaster restore on independent hardware.
+No provider, region, account, budget limit, or upload workflow is yet approved.
+
+AWS documentation: [archival storage costs and retrieval](https://docs.aws.amazon.com/AmazonS3/latest/userguide/archival-storage.html).
