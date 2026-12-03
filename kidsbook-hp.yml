@@ -19,6 +19,35 @@
         state: present
       tags: [graphics]
 
+    - name: Check the selected graphics profile
+      ansible.builtin.command: prime-select query
+      register: kidsbook_hp_prime_profile
+      changed_when: false
+      check_mode: false
+      tags: [graphics]
+
+    - name: Select NVIDIA as the default graphics processor
+      ansible.builtin.command: prime-select nvidia
+      when: kidsbook_hp_prime_profile.stdout | trim != 'nvidia'
+      tags: [graphics]
+
+    - name: Install Num Lock helper for the login screen
+      ansible.builtin.apt:
+        name: numlockx
+        state: present
+      tags: [numlock]
+
+    - name: Enable Num Lock in the Slick Greeter
+      community.general.ini_file:
+        path: /etc/lightdm/slick-greeter.conf
+        section: Greeter
+        option: activate-numlock
+        value: "true"
+        owner: root
+        group: root
+        mode: "0644"
+      tags: [numlock]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures
