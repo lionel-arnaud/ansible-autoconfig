@@ -91,9 +91,19 @@ manual recovery. Desktop package holds in host vars are excluded because
 they address a specific regression and must not be lifted merely because a
 newer version exists.
 
-Coverage is deliberately incomplete: server tuios uses separately pinned
-checksums and is not covered by these custom managers. Other package-manager and
-host update mechanisms are outside this configuration.
+Other package-manager and host update mechanisms are outside this configuration.
+
+## TUIOS updates
+
+The Serverannah `autoconfig-tuios-update.timer` checks daily for a stable
+release. Like the ScreenGuard updater, it independently verifies the exact
+archive and its digest, proposes a PR, and sends an ntfy notification. It never
+merges: review and merge manually only after the release-pins check succeeds.
+Failures use the existing systemd failure notifier. It shares the Renovate
+token and ScreenGuard updater directory. Normal Ansible pulls deploy the merged
+update. A stranded branch requires manual inspection. Stop the timer with
+`sudo systemctl disable --now autoconfig-tuios-update.timer`; Ansible will
+re-enable it while `server_renovate_enabled` is true.
 
 ## ScreenGuard updates
 

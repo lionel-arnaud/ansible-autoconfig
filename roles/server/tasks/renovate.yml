@@ -11,6 +11,8 @@
     - autoconfig-renovate.timer
     - autoconfig-screenguard-update.service
     - autoconfig-screenguard-update.timer
+    - autoconfig-tuios-update.service
+    - autoconfig-tuios-update.timer
   register: server_renovate_units
 
 - name: Install ScreenGuard updater directory
@@ -30,6 +32,7 @@
     mode: "0644"
   loop:
     - update_screenguard.py
+    - update_tuios.py
     - verify_release_pins.py
 
 - name: Enable update timers
@@ -41,3 +44,4 @@
   loop:
     - autoconfig-renovate.timer
     - autoconfig-screenguard-update.timer
+    - autoconfig-tuios-update.timer
