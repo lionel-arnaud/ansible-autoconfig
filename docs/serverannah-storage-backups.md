@@ -3,6 +3,16 @@
 Observed 2026-12-03. Check current status before relying on these observations.
 An archive listing or a successful job is not proof of a successful restore.
 
+## Physical storage roles
+
+| Filesystem | Purpose and observed state on 2026-12-03 |
+| --- | --- |
+| NVMe system disk, 256 GB nominal | OS, Docker and live services including AuMenuIlYA. The root logical volume is 100 GiB, 94% full; the volume group has about 135 GiB unallocated. Docker uses about 52 GiB. Investigate capacity and plan an approved, validated expansion; do not delete data just to make space. |
+| `SSD_1TO`, 1 TB nominal | Live family files, media and Nextcloud external storage. `/BackUp` includes historical personal and site material, some of which is still required as an Ansible seed. |
+| `server-backup`, 1 TB nominal at `/mnt/back-up` | Encrypted server Borg and the separate, currently non-recurring SSD data repository. About 361 GiB free; onsite only except the small server repository's Drive mirror. |
+| `SSD_512`, 512 GB nominal | Timeshift RSYNC system snapshots. Daily and weekly snapshots are configured; ten snapshots existed, most recently 2026-12-02. `/home/lion` and `/root` are excluded; snapshots are not an application-consistent Borg replacement. A complete rollback has not been tested. |
+| Verbatim, 1 TB nominal | Old SSD copy plus **live Frigate** at `/mnt/verbatim/frigate`. Not a current mirror. A read-only rsync dry run found 13,553 regular files, about 6.3 GB, at paths absent from the current SSD, mostly under `BackUp`; some could be intentional deletions. This is path/size comparison, not proof of content uniqueness or recoverability. Review before repurposing; do not automatically copy them back or erase the disk. |
+
 ## Coverage
 
 | Data or host | Current protection | Limits |
@@ -163,3 +173,24 @@ After restoring, verify application operation and record the archive, date,
 test and result. Keep restored secrets private. A full disaster rehearsal,
 including an actual SQL import, Nextcloud, Pi startup, and independently
 retrieved passphrase and cloud repository, remains outstanding.
+
+### AuMenuIlYA verification (2026-12-03)
+
+The live site uses `/opt/aumenuilya/wordpress` and a MariaDB container. The
+daily server job archived its WordPress tree, SQL dump and database secrets in
+`serverannah-2026-12-03T00-00-15`; the job succeeded and the next run is
+scheduled at 00:00 UTC. In a network-disabled, temporary MariaDB 13 container,
+the archived SQL imported successfully and contained 19 WordPress tables, 388
+published posts and 1,244 attachments. One uploaded image extracted from that
+archive had the same SHA-256 as the current live file. The temporary container
+was removed after the test. This is not a full WordPress boot/login test, nor
+does it establish that every attachment is readable or that the SQL and files
+were captured at exactly the same instant.
+
+The historical `/mnt/SSD_1TO/BackUp/Mimi/AuMenuIlYA` is an Ansible seed for a
+fresh database, not the live site or its daily backup. Existing `wp_options`
+prevents the seed from overwriting the live database and content during normal
+pulls. Other dated directories and zip files are historical and must not be
+removed solely because of their names. A rebuild that relies on Ansible's
+first-seed path must account for the configured seed source or deliberately
+restore the current site from Borg instead.
