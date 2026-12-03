@@ -48,6 +48,14 @@
         mode: "0644"
       tags: [numlock]
 
+    - name: Remove legacy Intel graphics fallbacks from offline Steam settings
+      ansible.builtin.script:
+        cmd: roles/kids/files/steam-hp-graphics.py
+        executable: python3
+      register: kidsbook_hp_steam_graphics
+      changed_when: "'changed ' in kidsbook_hp_steam_graphics.stdout"
+      tags: [never, steam_graphics]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures

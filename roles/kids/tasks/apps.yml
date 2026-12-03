@@ -92,6 +92,7 @@
   when:
     - kids_steam_enabled | default(true)
     - kids_guacamelee2_wined3d_enabled | default(false)
+    - ansible_facts['product_name'] | default('') != 'HP Pavilion Laptop 15-cc5xx'
 
 - name: Configure Platypus Reclayed's per-user WineD3D Proton fallback
   ansible.builtin.script:
@@ -110,6 +111,7 @@
   when:
     - kids_steam_enabled | default(true)
     - kids_platypus_reclayed_wined3d_enabled | default(false)
+    - ansible_facts['product_name'] | default('') != 'HP Pavilion Laptop 15-cc5xx'
 
 - name: Configure Guacamelee 2's Steam launch options for initialized accounts
   ansible.builtin.script:
@@ -127,6 +129,7 @@
   when:
     - kids_steam_enabled | default(true)
     - kids_guacamelee2_wined3d_enabled | default(false)
+    - ansible_facts['product_name'] | default('') != 'HP Pavilion Laptop 15-cc5xx'
 
 # Flatpak apps from Flathub. flatpak itself is already part of the Mint base.
 - name: Ensure the Flathub remote is configured
