@@ -6,10 +6,9 @@ See `REPLACEMENT.md` for the general replacement runbook.
 
 ## Remaining work
 
-- [ ] Complete and verify the Space Mission transfer from the original
-  `kidsbook:/opt/mission-espace`. The attempted copy at
-  `/tmp/opencode/mission-espace-source` is incomplete. Prepare separate Oscar
-  and Romy test copies for `daddy` without changing the children's saves.
+- [ ] Test the Space Mission GUI in a graphical session. The source copy was
+  checksum-verified and separate fresh Oscar and Romy test profiles are in
+  `/home/daddy/Mission-Espace-tests`; the children's saves were not copied.
 - [ ] If useful for migration, investigate the direct Ethernet connection:
   the MacBook profile was inactive and the link previously negotiated at
   100 Mbit/s.
@@ -19,11 +18,13 @@ See `REPLACEMENT.md` for the general replacement runbook.
 - [ ] After cutover, review and integrate the HP into the normal Ansible pull,
   including whether and for which accounts to install terminal tools such as
   Starship. Avoid running replacement-specific configuration on the MacBook.
-- [ ] Complete the in-progress transfer of LEGO Party, Nickelodeon All-Star
-  Brawl 2 and Rivals of Aether II into shared SSD folders, verify copies, then
-  configure and test separate child Steam shortcuts and Proton data. The
-  source copies are third-party repackaged releases of unverified integrity;
-  do not copy the parent's personal Proton prefix or installer extras.
+- [ ] Test LEGO Party, Nickelodeon All-Star Brawl 2 and Rivals of Aether II
+  on each child account and verify separate saves. The shared SSD copies were
+  checksum-verified; each account has shortcuts, Proton Experimental mappings,
+  and Steam artwork. Proton prefixes have not yet been created by launching.
+  The source copies are third-party repackaged releases of unverified integrity;
+  no parent Proton prefix was copied. The LEGO source includes an uninstaller;
+  do not execute it.
 - [ ] Investigate shared SSD installations for Platypus, Snufkin and Slay the
   Spire 2 only after checking full game copies, write requirements, shortcut
   identities and each child's save locations. Keep existing copies until

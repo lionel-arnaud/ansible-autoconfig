@@ -62,6 +62,20 @@
         state: present
       tags: [mission_espace]
 
+    - name: Install Steam configuration parser
+      ansible.builtin.apt:
+        name: python3-vdf
+        state: present
+      tags: [never, imported_games]
+
+    - name: Configure imported games in offline child Steam libraries
+      ansible.builtin.script:
+        cmd: roles/kids/files/steam-import-games.py
+        executable: python3
+      register: kidsbook_hp_imported_games
+      changed_when: "kidsbook_hp_imported_games.stdout_lines | last == 'changed'"
+      tags: [never, imported_games]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures
