@@ -9,11 +9,35 @@
   loop:
     - autoconfig-renovate.service
     - autoconfig-renovate.timer
+    - autoconfig-screenguard-update.service
+    - autoconfig-screenguard-update.timer
   register: server_renovate_units
 
-- name: Enable Renovate timer
+- name: Install ScreenGuard updater directory
+  ansible.builtin.file:
+    path: /usr/local/lib/autoconfig-screenguard
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install ScreenGuard updater and verifier
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/scripts/{{ item }}"
+    dest: "/usr/local/lib/autoconfig-screenguard/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - update_screenguard.py
+    - verify_release_pins.py
+
+- name: Enable update timers
   ansible.builtin.systemd_service:
-    name: autoconfig-renovate.timer
+    name: "{{ item }}"
     daemon_reload: "{{ server_renovate_units.changed }}"
     enabled: true
     state: started
+  loop:
+    - autoconfig-renovate.timer
+    - autoconfig-screenguard-update.timer

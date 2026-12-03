@@ -1,0 +1,13 @@
+[Unit]
+Description=Prepare verified ScreenGuard update pull requests
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists={{ server_renovate_env_file }}
+OnFailure=autoconfig-notify@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile={{ server_renovate_env_file }}
+Environment=SCREENGUARD_UPDATE_REPOSITORY={{ server_renovate_repository }}
+ExecStart=/usr/bin/python3 /usr/local/lib/autoconfig-screenguard/update_screenguard.py
+TimeoutStartSec=20min

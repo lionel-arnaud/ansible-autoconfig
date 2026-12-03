@@ -91,13 +91,29 @@ manual recovery. Desktop package holds in host vars are excluded because
 they address a specific regression and must not be lifted merely because a
 newer version exists.
 
-Coverage is deliberately incomplete: ScreenGuard and server tuios use
-separately pinned checksums. They must be updated together with their versions
-and are not covered by these custom managers. ScreenGuard's agent and server
-versions must also remain coordinated. Do not merge a version-only update for
-these components. Add and test coordinated version-and-digest support before
-enabling Renovate for them. Other package-manager and host update mechanisms
-are outside this configuration.
+Coverage is deliberately incomplete: server tuios uses separately pinned
+checksums and is not covered by these custom managers. Other package-manager and
+host update mechanisms are outside this configuration.
+
+## ScreenGuard updates
+
+On Serverannah, `autoconfig-screenguard-update.timer` checks daily for the
+latest stable GitHub release. The updater uses the existing Renovate token,
+updates server and agent versions and all three asset checksums together, and
+independently verifies downloaded assets before creating a PR. It sends an ntfy
+notification for a new PR; service failures use the existing failure notifier.
+Notifications depend on the configured ntfy topic and delivery service.
+
+**Merge manually only after the release-pins check succeeds.** The updater never
+merges: its owner token can bypass the GitHub ruleset, so required checks cannot
+be relied upon to block that token. An existing PR is not overwritten; a
+stranded branch causes a failure notification and requires manual inspection.
+If the notifier or its network fails, consult the journal. Disable this check
+with `sudo systemctl disable --now autoconfig-screenguard-update.timer`; set
+`server_renovate_enabled: false` to prevent Ansible re-enabling it (this also
+disables management of Renovate's timer). To run it manually, use
+`sudo systemctl start autoconfig-screenguard-update.service` on Serverannah and
+inspect its journal. As with other pins, deployment follows normal pulls.
 
 ## Release pin verification
 
