@@ -801,15 +801,25 @@ matches:
         params:
           format: "%d/%m/%Y %H:%M"
 
-  # Print the current local date and time in ISO 8601 notation.
-  - trigger: "tttiso"
+  # ISO 8601 basic local date, safe for filenames.
+  - trigger: "isod"
+    replace: "{{myisodate}}"
+    word: true
+    vars:
+      - name: myisodate
+        type: date
+        params:
+          format: "%Y%m%d"
+
+  # ISO 8601 basic local date and time, safe for filenames.
+  - trigger: "isot"
     replace: "{{myisodatetime}}"
     word: true
     vars:
       - name: myisodatetime
         type: date
         params:
-          format: "%Y-%m-%dT%H:%M"
+          format: "%Y%m%dT%H%M%S"
 
 # NOTE: espanso uses YAML to define matches, so pay attention to the indentation!
 # And much more! For more information, visit the docs: https://espanso.org/docs/
