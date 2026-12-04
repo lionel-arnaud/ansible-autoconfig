@@ -153,7 +153,7 @@
     networks:
       - name: "{{ dinnizer_network_name }}"
     volumes:
-      - "{{ dinnizer_db_data_dir }}:/var/lib/postgresql/data"
+      - "{{ dinnizer_db_data_dir }}:{{ dinnizer_db_container_data_dir }}"
     env:
       POSTGRES_DB: "{{ dinnizer_db_name }}"
       POSTGRES_USER: "{{ dinnizer_db_user }}"

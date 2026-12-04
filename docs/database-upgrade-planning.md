@@ -62,6 +62,14 @@ the PostgreSQL 18 path. Each PostgreSQL 19 proposal therefore needs its own
 mount and persistence review. These observations refer to the image digests
 inspected on 2026-12-04; moving tags can change.
 
+For Dinnizer, `dinnizer_db_container_data_dir` makes the container mount
+configurable while retaining the existing PostgreSQL 17 path by default.
+An isolated PostgreSQL 19 test restored the Borg dump into a disposable volume
+mounted at `/var/lib/postgresql/19/docker`; after container recreation the
+cluster reopened and the users-table count matched. This was a Docker volume,
+not the production bind mount or an Ansible cutover rehearsal. It does not
+authorize changing the managed image, host data path, or mount path.
+
 These are observed major versions, not a claim that every patch tag is immutable.
 The 2026-12-04 00:00 UTC Serverannah Borg archive was tested by streaming each
 of its Umami (PostgreSQL 15.19), DocuSeal (18.7) and Axelor (16.16) SQL dumps

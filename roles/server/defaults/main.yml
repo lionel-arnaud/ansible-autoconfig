@@ -319,6 +319,8 @@ dinnizer_network_name: autoconfig-services
 dinnizer_root_dir: /opt/dinnizer
 dinnizer_repo_dir: "{{ dinnizer_root_dir }}/app"
 dinnizer_db_data_dir: "{{ dinnizer_root_dir }}/postgres"
+# Must match the image's PGDATA; PostgreSQL 18+ images use versioned paths.
+dinnizer_db_container_data_dir: /var/lib/postgresql/data
 dinnizer_secret_dir: /etc/ansible/secrets
 dinnizer_repo_url: https://github.com/lionel-arnaud/dinnizer.git
 dinnizer_repo_version: main
