@@ -85,6 +85,17 @@
       changed_when: "kidsbook_hp_parent_games.stdout_lines | last == 'changed'"
       tags: [never, parent_games]
 
+    - name: Move Oscar's Platypus shortcut to the verified SSD copy
+      ansible.builtin.script:
+        cmd: >-
+          roles/kids/files/steam-move-shortcut.py oscar 1915080166 3332188988
+          /home/oscar/games/platypus/Platypus.exe
+          /opt/kidsbook-games/platypus/Platypus.Reclayed.Build.21240085/Platypus.exe
+        executable: python3
+      register: kidsbook_hp_platypus_move
+      changed_when: "kidsbook_hp_platypus_move.stdout_lines | last == 'changed'"
+      tags: [never, platypus_ssd]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures

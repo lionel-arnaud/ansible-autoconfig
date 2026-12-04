@@ -8,12 +8,12 @@ permission to overwrite progress, remove installations or modify the MacBook.
 - Platypus, LEGO Party!, Nickelodeon All-Star Brawl 2 and Rivals of Aether II
   have shared copies on the SSD. The parent reported fast loading and smooth
   Platypus gameplay at reduced settings, with occasional stutters.
-- Romy's Platypus shortcut uses the SSD copy; Oscar has two Platypus entries
-  targeting his home-directory copy, in different Steam userdata accounts.
-  His desktop entry targets shortcut 3332188988, which uses Proton
-  Experimental. A checksum-based dry-run comparison found his entire HDD
-  game tree identical to the shared SSD tree. Preserve the shortcut ID, both
-  entries and all prefixes when planning the switch, and test save continuity.
+- Romy's Platypus shortcut uses the SSD copy. Oscar's desktop shortcut
+  3332188988 was switched to the SSD after a checksum-based dry-run comparison
+  found his HDD game tree identical; its ID, Proton Experimental mapping and
+  prefix were preserved. A dated shortcut backup and the HDD copy remain.
+  Oscar's other Steam userdata account has a separate HDD shortcut. Test Oscar's
+  main shortcut and save continuity in his graphical session before cleanup.
 - Platypus save JSON stores `HighScores` alongside unlocks in profile files.
   Existing scores were found in all three users' prefixes, including multiple
   Oscar prefixes and Romy profiles. Do not share entire save directories,
