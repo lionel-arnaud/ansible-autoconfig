@@ -48,8 +48,16 @@ image bump as a substitute for these independent migrations:
 | Dinnizer | PostgreSQL 17 | 19 | Serverannah overrides the default; changing that default alone does not migrate the deployed database. Plan it separately. |
 
 These are observed major versions, not a claim that every patch tag is immutable.
-An archive success is not a restore test. None of these PostgreSQL 19 migrations
-has been rehearsed or approved for cutover by this table.
+The 2026-12-04 00:00 UTC Serverannah Borg archive was tested by streaming each
+of its Umami (PostgreSQL 15.19), DocuSeal (18.7) and Axelor (16.16) SQL dumps
+into a separate disposable PostgreSQL 19 Alpine container with networking
+disabled. Each `psql` restore used `ON_ERROR_STOP=1` and succeeded; the Umami
+restore listed 30 public tables. The containers were removed after the tests.
+These tests did not compare row counts or exercise the applications, all
+cluster-wide roles and settings, backups of application files, or a cutover.
+They do not establish that PostgreSQL 19 is supported by each application or
+approve a production migration. The deployed Axelor image is Debian-based,
+unlike the Alpine image used for this database-only test.
 
 For each service separately, select a target supported by the application and
 review migration notes for every intervening major release. Rehearse using a
@@ -138,6 +146,15 @@ all 19 tables passed `mariadb-check`, and the public homepage returned HTTP
 rolling-release series, unlike the 11.8 long-term-support series.
 
 ## Redis
+
+On 2026-12-04 the Nextcloud Redis instance reported 7.4.9, RDB snapshot
+configuration `save 60 1`, AOF disabled, 28 keys and a persistent bind mount at
+`/opt/nextcloud/redis`. These are point-in-time observations, not proof that
+the current snapshot is complete or that all keys are disposable. Renovate PR
+#64 proposes Redis 8 and remains eligible for automerge: the PostgreSQL and
+MariaDB manual-merge rule does not cover it. Redis documents
+[7.x to 8 as a supported path](https://redis.io/docs/latest/operate/oss_and_stack/install/upgrade/standalone/)
+but recommends backup and a controlled rehearsal.
 
 Before Redis 7 to 8, identify whether Nextcloud's Redis contains persistent or
 reconstructible state, inspect its actual configuration and persistence, and
