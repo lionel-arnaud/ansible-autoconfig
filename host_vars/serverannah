@@ -394,10 +394,15 @@ server_reverse_proxy_sites:
     upstream_tls_insecure_skip_verify: true
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
-  - hostname: draw.dinnizer.com
-    upstream: excalidraw:80
-    basic_auth: true
-    basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
+  - hostname: "{{ excalidraw_hostname }}"
+    # Guests open the editor directly; the URL fragment carries the room key.
+    upstream: "{{ excalidraw_container_name }}:80"
+    routes:
+      - path: /socket.io/*
+        upstream: "{{ excalidraw_room_container_name }}:80"
+      - path: /storage/api/v2/*
+        strip_prefix: /storage
+        upstream: "{{ excalidraw_storage_container_name }}:8080"
   - hostname: trader.dinnizer.com
     upstream: trader-dashboard:80
     # A static page, rendered on the Pi and pushed nightly. Behind the shared

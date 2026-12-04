@@ -435,7 +435,7 @@ storage), and Watchtower (fights the role's deliberate ownership of image pulls)
     - [x] Jellyfin reading media from SSD_1TO (Plex removed)
     - [ ] Dictation app/server (voxtype, whisper, etc.) ? Need to be discussed
           before.
-    - [x] Excalidraw docker (at draw.dinnizer.com, secured via caddy auth)
+    - [x] Excalidraw at draw.dinnizer.com (public editor, invite-link collaboration, encrypted room storage)
     - [ ] have docker-compose to try new dockers easily (Tryton, ERPNext, Hermes
           agent, Odysseus by PewDiePie, etc.)
 - [x] **aumenuilya**:

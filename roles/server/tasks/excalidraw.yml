@@ -12,24 +12,66 @@
     name: "{{ excalidraw_network_name }}"
     state: present
 
-- name: Pull Excalidraw image
-  community.docker.docker_image:
-    name: "{{ excalidraw_image }}"
-    source: pull
-    # Re-check the registry every run; recreate (below) only when a genuinely
-    # new image was pulled.
-    force_source: true
-  register: excalidraw_image_pull
+- name: Ensure Excalidraw storage network is private
+  community.docker.docker_network:
+    name: "{{ excalidraw_storage_network_name }}"
+    internal: true
+    state: present
 
-# Excalidraw is purely client-side state stored in the browser, so no host
-# volume is needed. The container is reachable only via the autoconfig-services
-# docker network where Caddy fronts it at draw.dinnizer.com.
-- name: Run Excalidraw container
+- name: Run Excalidraw Redis database
+  community.docker.docker_container:
+    name: "{{ excalidraw_redis_container_name }}"
+    image: "{{ excalidraw_redis_image }}"
+    state: started
+    pull: always
+    restart_policy: unless-stopped
+    # Bound guest storage without silently evicting existing rooms.
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    volumes:
+      - "{{ excalidraw_redis_data_dir }}:/data"
+    networks:
+      - name: "{{ excalidraw_storage_network_name }}"
+
+- name: Run Excalidraw scene and file storage
+  community.docker.docker_container:
+    name: "{{ excalidraw_storage_container_name }}"
+    image: "{{ excalidraw_storage_image }}"
+    state: started
+    pull: always
+    restart_policy: unless-stopped
+    env:
+      STORAGE_URI: "redis://{{ excalidraw_redis_container_name }}:6379"
+    networks:
+      - name: "{{ excalidraw_network_name }}"
+      - name: "{{ excalidraw_storage_network_name }}"
+
+- name: Run Excalidraw collaboration relay
+  community.docker.docker_container:
+    name: "{{ excalidraw_room_container_name }}"
+    image: "{{ excalidraw_room_image }}"
+    state: started
+    pull: always
+    restart_policy: unless-stopped
+    env:
+      PORT: "80"
+    networks:
+      - name: "{{ excalidraw_network_name }}"
+
+- name: Run Excalidraw web client
   community.docker.docker_container:
     name: "{{ excalidraw_container_name }}"
     image: "{{ excalidraw_image }}"
     state: started
-    recreate: "{{ excalidraw_image_pull.changed }}"
+    pull: always
     restart_policy: unless-stopped
+    env:
+      PUBLIC_URL: "https://{{ excalidraw_hostname }}"
+      VITE_APP_WS_SERVER_URL: "https://{{ excalidraw_hostname }}/"
+      VITE_APP_BACKEND_V2_GET_URL: "https://{{ excalidraw_hostname }}/storage/api/v2/scenes/"
+      VITE_APP_BACKEND_V2_POST_URL: "https://{{ excalidraw_hostname }}/storage/api/v2/scenes/"
+      VITE_APP_HTTP_STORAGE_BACKEND_URL: "https://{{ excalidraw_hostname }}/storage/api/v2"
+      VITE_APP_STORAGE_BACKEND: http
+      VITE_APP_FIREBASE_CONFIG: "{}"
+      VITE_APP_DISABLE_TRACKING: "true"
     networks:
       - name: "{{ excalidraw_network_name }}"

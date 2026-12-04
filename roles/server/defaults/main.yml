@@ -340,12 +340,20 @@ dinnizer_wait_delay: 5
 dinnizer_cloudinary_url: ""
 
 server_excalidraw_enabled: false
-# Excalidraw is a static-client SPA served by an nginx-based image. The image's
-# default is port 80 inside the container; Caddy fronts it on draw.dinnizer.com
-# with basic auth.
+# The stock image points at Excalidraw's hosted collaboration services. This
+# fork supports a self-hosted relay and storage via runtime configuration.
+excalidraw_hostname: draw.dinnizer.com
 excalidraw_container_name: excalidraw
-excalidraw_image: excalidraw/excalidraw:latest
+excalidraw_image: alswl/excalidraw:v0.18.1-fork-b2
+excalidraw_room_container_name: excalidraw-room
+excalidraw_room_image: alswl/excalidraw-room-go:v0.1.0
+excalidraw_storage_container_name: excalidraw-storage
+excalidraw_storage_image: alswl/excalidraw-storage-backend:v2023.11.11
+excalidraw_redis_container_name: excalidraw-redis
+excalidraw_redis_image: redis:7.4-alpine
+excalidraw_redis_data_dir: /opt/excalidraw/redis
 excalidraw_network_name: autoconfig-services
+excalidraw_storage_network_name: excalidraw-storage
 
 server_jellyfin_enabled: false
 # Jellyfin is a fully free, open-source media server. It replaces what Plex

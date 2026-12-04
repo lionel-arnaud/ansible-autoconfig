@@ -84,6 +84,14 @@ http://{{ site.hostname }} {
     }
 {% endif %}
 {% endif %}
+{% for route in site.routes | default([]) %}
+    handle {{ route.path }} {
+{% if route.strip_prefix is defined %}
+        uri strip_prefix {{ route.strip_prefix }}
+{% endif %}
+        reverse_proxy {{ route.upstream }}
+    }
+{% endfor %}
 {% if site.upstream_tls_insecure_skip_verify | default(false) %}
     reverse_proxy {{ site.upstream }} {
         transport http {
