@@ -64,6 +64,9 @@
     state: started
     pull: always
     restart_policy: unless-stopped
+    healthcheck:
+      # The image's localhost probe can select IPv6, but nginx listens on IPv4.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
     env:
       PUBLIC_URL: "https://{{ excalidraw_hostname }}"
       VITE_APP_WS_SERVER_URL: "https://{{ excalidraw_hostname }}/"
