@@ -74,6 +74,14 @@ Active Record decryption error. The temporary secret copy and test resources
 were removed. This confirms neither document attachments, authenticated signing,
 email nor rollback. Treat the archived application secret as recovery-critical.
 
+Axelor AOS CE 9.0 was started against its restored dump in a disposable
+Debian-based PostgreSQL 19 container on an internal-only network, using the
+archived encryption password and a temporary database password. An HTTP request
+to the application root returned a success or redirect response. The test used
+an empty application data directory and a 1 GiB Java heap; it did not test
+login, attachments, business workflows, row-count equivalence or rollback.
+The test containers, network and temporary secret copy were removed.
+
 For each service separately, select a target supported by the application and
 review migration notes for every intervening major release. Rehearse using a
 logical dump and restore into a **new** cluster and data directory; use a
