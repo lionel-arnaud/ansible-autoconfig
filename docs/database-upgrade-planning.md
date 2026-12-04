@@ -66,6 +66,14 @@ containers, disposable database and network were removed. Login, tracking,
 two-factor authentication, row-count equivalence, production secrets and rollback
 were not tested; this is not approval for cutover.
 
+DocuSeal 3.4.0 also served its homepage successfully against the restored
+database on an internal-only network after its archived `docuseal.env` supplied
+the application encryption key; its database URL was overridden to point at
+the isolated database. A test with a temporary secret had instead produced an
+Active Record decryption error. The temporary secret copy and test resources
+were removed. This confirms neither document attachments, authenticated signing,
+email nor rollback. Treat the archived application secret as recovery-critical.
+
 For each service separately, select a target supported by the application and
 review migration notes for every intervening major release. Rehearse using a
 logical dump and restore into a **new** cluster and data directory; use a
