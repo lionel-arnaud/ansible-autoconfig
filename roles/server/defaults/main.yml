@@ -150,7 +150,7 @@ server_renovate_repository: lionel-arnaud/ansible-autoconfig
 server_renovate_env_file: /etc/ansible/secrets/renovate.env
 server_renovate_calendar: "*-*-* 03:30:00"
 umami_image: ghcr.io/umami-software/umami:3.5.0
-umami_db_image: postgres:15-alpine
+umami_db_image: postgres:19-alpine
 umami_root_dir: /opt/umami
 umami_network_name: autoconfig-services
 umami_hostname: umami.dinnizer.com
