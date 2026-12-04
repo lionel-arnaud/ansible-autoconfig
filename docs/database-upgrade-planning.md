@@ -94,6 +94,15 @@ tables require a consistent backup with writes stopped; rehearse a restore and
 application smoke test before a separate cutover. The successful 13.0
 rehearsal below is not evidence that 13.1 has been tested.
 
+On 2026-12-04 the Borg archive from 00:00 UTC supplied SQL dumps for isolated,
+network-disabled logical restores: Nextcloud into an empty MariaDB 12.3
+container and AuMenuIlYA into an empty MariaDB 13.1 container. Both imports
+completed without errors. Containers were removed afterwards. This tested
+neither an in-place upgrade nor the restored applications, file data, row-count
+equivalence or rollback. The routine AuMenuIlYA dump was not verified to have
+been taken with writers stopped and must not be assumed consistent for MyISAM.
+The Nextcloud 12.3 test is not a test of the MariaDB 13 proposal.
+
 Treat 11.4 to 11.8 as a version-series upgrade requiring compatibility review,
 not as an ordinary patch. Check the application's supported versions and the
 [MariaDB upgrade paths](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/upgrading/mariadb-community-server-upgrade-paths).
