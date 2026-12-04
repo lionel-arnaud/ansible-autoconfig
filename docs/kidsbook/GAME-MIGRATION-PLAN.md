@@ -24,6 +24,10 @@ permission to overwrite progress, remove installations or modify the MacBook.
   Overcooked! 2 is installed for both children, about 8 GB each. Measure load
   times and play frequency before selecting either for an individual SSD move.
   Steam's own Storage move is preferable to a shared writable Steam library.
+  Steam manifest last-played timestamps identify Romy's Sonic Origins and
+  Oscar's Overcooked! 2 as stronger candidates than the other accounts' copies.
+  Each user's Steam currently lists only their existing home library; a
+  separate user-owned SSD library must first be added in Steam's Storage UI.
 - Both children have Boomerang Fu, Dicey Dungeons, Guacamelee! 2, TOEM, Alba
   and A Short Hike. Their size alone does not establish an SSD benefit.
   Boomerang Fu supports local multiplayer and Steam Cloud; do not assume its
@@ -42,8 +46,12 @@ permission to overwrite progress, remove installations or modify the MacBook.
   shortcut backups and all HDD copies remain. Test each child's game and saves
   before considering cleanup. Re-running the opt-in tag copies from Oscar's HDD
   trees, so do not run it after updating the SSD copies independently.
-- Mr. Rescue has a local highscores file in daddy's account; investigate whether
-  it contains names and whether sharing is safe before proposing changes.
+- Mr. Rescue has separate `~/.local/share/love/mrrescue/highscores` files for
+  all three users. They contain Lua tables of names and scores by level, not
+  whole-game progress: Oscar has 14 level-one entries, Romy four, daddy none.
+  The installed game's code displays the first ten scores per level and inserts
+  new scores by rank. A family merge would need sorted, indexed lists, a safe
+  parser and concurrent-write handling; no sync has been installed.
 
 ## Execution safeguards
 
