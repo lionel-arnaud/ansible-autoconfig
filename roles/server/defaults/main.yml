@@ -325,7 +325,7 @@ dinnizer_repo_version: main
 dinnizer_image_name: dinnizer:autoconfig
 dinnizer_container_name: dinnizer
 dinnizer_db_container_name: dinnizer-db
-dinnizer_db_image: postgres:11-alpine
+dinnizer_db_image: postgres:19-alpine
 # Set for existing installations to prevent accidental initialization of an
 # empty cluster or replacement of a missing application schema.
 dinnizer_require_existing_database: false
