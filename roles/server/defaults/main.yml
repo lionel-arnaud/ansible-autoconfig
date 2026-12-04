@@ -171,7 +171,7 @@ server_docuseal_enabled: false
 docuseal_container_name: docuseal
 docuseal_image: docuseal/docuseal:3.4.0
 docuseal_db_container_name: docuseal-db
-docuseal_db_image: postgres:18-alpine
+docuseal_db_image: postgres:19-alpine
 docuseal_db_name: docuseal
 docuseal_db_user: docuseal
 docuseal_network_name: autoconfig-services
