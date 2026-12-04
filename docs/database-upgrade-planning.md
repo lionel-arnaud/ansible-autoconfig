@@ -35,6 +35,22 @@ window, and how to prevent scheduled Ansible runs from racing the cutover.
 
 ## PostgreSQL
 
+### Separate service decisions, 2026-12-04
+
+Renovate PR #63 groups changes to several defaults. Do not merge that grouped
+image bump as a substitute for these independent migrations:
+
+| Service | Deployed source | Proposed target | Current decision |
+| --- | --- | --- | --- |
+| Umami | PostgreSQL 15 | 19 | Verify application support, restore a Borg dump and rehearse the application against an isolated target first. |
+| DocuSeal | PostgreSQL 18 | 19 | Verify application support, restore a Borg dump and rehearse signing/document flows in isolation first. |
+| Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
+| Dinnizer | PostgreSQL 17 | 19 | Serverannah overrides the default; changing that default alone does not migrate the deployed database. Plan it separately. |
+
+These are observed major versions, not a claim that every patch tag is immutable.
+An archive success is not a restore test. None of these PostgreSQL 19 migrations
+has been rehearsed or approved for cutover by this table.
+
 For each service separately, select a target supported by the application and
 review migration notes for every intervening major release. Rehearse using a
 logical dump and restore into a **new** cluster and data directory; use a
@@ -54,6 +70,21 @@ and assume the tag change performs migration.
 See [PostgreSQL's upgrade guide](https://www.postgresql.org/docs/current/upgrading.html).
 
 ## MariaDB
+
+### Separate service decisions, 2026-12-04
+
+Renovate PR #62 combines two different upgrades. Nextcloud currently runs
+MariaDB 11; its [Nextcloud 35 system requirements](https://docs.nextcloud.com/server/stable/admin_manual/installation/system_requirements.html)
+list MariaDB 10.11, 11.4, 11.8 and 12.3, not 13. Do not deploy the proposed
+MariaDB 13 image on that basis. First identify the exact running series, a
+supported target, and MariaDB's supported upgrade path, then rehearse on a
+restored copy with Nextcloud.
+
+AuMenuIlYA runs MariaDB 13.0 and is proposed for 13.1. Review the upstream
+upgrade notes and WordPress/plugin compatibility independently. Its MyISAM
+tables require a consistent backup with writes stopped; rehearse a restore and
+application smoke test before a separate cutover. The successful 13.0
+rehearsal below is not evidence that 13.1 has been tested.
 
 Treat 11.4 to 11.8 as a version-series upgrade requiring compatibility review,
 not as an ordinary patch. Check the application's supported versions and the
