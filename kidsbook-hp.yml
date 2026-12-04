@@ -156,6 +156,25 @@
       changed_when: "kidsbook_hp_story_move.stdout_lines | last == 'changed'"
       tags: [never, story_games_ssd]
 
+    - name: Create parent directory for individual Steam SSD libraries
+      ansible.builtin.file:
+        path: /opt/kidsbook-games/steam-libraries
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [never, steam_ssd_libraries]
+
+    - name: Create isolated user-owned Steam SSD library directories
+      ansible.builtin.file:
+        path: "/opt/kidsbook-games/steam-libraries/{{ item }}"
+        state: directory
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0700"
+      loop: [oscar, romy]
+      tags: [never, steam_ssd_libraries]
+
     - name: Install family Platypus score sync program
       ansible.builtin.copy:
         src: roles/kids/files/platypus-score-sync.py

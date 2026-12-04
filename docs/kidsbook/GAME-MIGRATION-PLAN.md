@@ -26,12 +26,19 @@ permission to overwrite progress, remove installations or modify the MacBook.
   Steam's own Storage move is preferable to a shared writable Steam library.
   Steam manifest last-played timestamps identify Romy's Sonic Origins and
   Oscar's Overcooked! 2 as stronger candidates than the other accounts' copies.
-  Each user's Steam currently lists only their existing home library; a
-  separate user-owned SSD library must first be added in Steam's Storage UI.
+  Each user's Steam currently lists only their existing home library.
+  Separate private, user-owned SSD directories have been prepared at
+  `/opt/kidsbook-games/steam-libraries/oscar` and
+  `/opt/kidsbook-games/steam-libraries/romy` using the opt-in
+  `steam_ssd_libraries` HP tag. Each must be added by its owner through Steam's
+  Storage UI before using Steam to move that user's games.
 - Both children have Boomerang Fu, Dicey Dungeons, Guacamelee! 2, TOEM, Alba
   and A Short Hike. Their size alone does not establish an SSD benefit.
   Boomerang Fu supports local multiplayer and Steam Cloud; do not assume its
   persistent scoreboard can be shared without investigation.
+  Oscar's Steam Cloud cache includes a JSON `save.data` containing character
+  and hat unlocks and match totals, but no obvious persistent scoreboard.
+  No equivalent cached save was found in Romy's Steam userdata.
 - Each child has an HDD copy of Platypus (5.1 GiB), Snufkin (4.3 GiB) and
   Slay the Spire 2 (2.5 GiB). Investigate full copies and per-user progress
   before proposing an SSD transition. Both children's Snufkin and Slay the
