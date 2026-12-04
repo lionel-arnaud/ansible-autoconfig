@@ -9,12 +9,17 @@ permission to overwrite progress, remove installations or modify the MacBook.
   have shared copies on the SSD. The parent reported fast loading and smooth
   Platypus gameplay at reduced settings, with occasional stutters.
 - Romy's Platypus shortcut uses the SSD copy; Oscar has two Platypus entries
-  targeting his home-directory copy. Preserve both entries and all prefixes
-  until the active shortcut, game version and save location are established.
+  targeting his home-directory copy, in different Steam userdata accounts.
+  His desktop entry targets shortcut 3332188988, which uses Proton
+  Experimental. A checksum-based dry-run comparison found his entire HDD
+  game tree identical to the shared SSD tree. Preserve the shortcut ID, both
+  entries and all prefixes when planning the switch, and test save continuity.
 - Platypus save JSON stores `HighScores` alongside unlocks in profile files.
   Existing scores were found in all three users' prefixes, including multiple
   Oscar prefixes and Romy profiles. Do not share entire save directories,
   merge files or assume that a Steam account's profile is interchangeable.
+  A read-only in-memory JSON round trip recovered 39 distinct score records;
+  that does not verify game acceptance, retention rules or cloud behavior.
   First test any score-only approach on backed-up disposable copies, establish
   game and cloud behavior, and handle simultaneous users and rollback. A
   manually maintained scoreboard or built-in multiplayer is safer meanwhile.
@@ -28,7 +33,8 @@ permission to overwrite progress, remove installations or modify the MacBook.
   persistent scoreboard can be shared without investigation.
 - Each child has an HDD copy of Platypus (5.1 GiB), Snufkin (4.3 GiB) and
   Slay the Spire 2 (2.5 GiB). Investigate full copies and per-user progress
-  before proposing an SSD transition. Keep story progress and runs isolated.
+  before proposing an SSD transition. Both children's Snufkin and Slay the
+  Spire 2 saves were found in separate Proton prefixes. Keep them isolated.
 - Mr. Rescue has a local highscores file in daddy's account; investigate whether
   it contains names and whether sharing is safe before proposing changes.
 
