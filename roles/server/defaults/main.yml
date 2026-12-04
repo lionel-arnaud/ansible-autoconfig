@@ -350,7 +350,7 @@ excalidraw_room_image: alswl/excalidraw-room-go:v0.1.0
 excalidraw_storage_container_name: excalidraw-storage
 excalidraw_storage_image: alswl/excalidraw-storage-backend:v2023.11.11
 excalidraw_redis_container_name: excalidraw-redis
-excalidraw_redis_image: redis:7.4-alpine
+excalidraw_redis_image: redis:8.12-alpine
 excalidraw_redis_data_dir: /opt/excalidraw/redis
 excalidraw_network_name: autoconfig-services
 excalidraw_storage_network_name: excalidraw-storage
@@ -498,7 +498,7 @@ nextcloud_acl_packages_by_family:
 # the "transactional file locking uses the database" and "no memory cache"
 # setup warnings and genuinely speeds Nextcloud up. Off by default; hosts opt in.
 nextcloud_redis_enabled: false
-nextcloud_redis_image: redis:7-alpine
+nextcloud_redis_image: redis:8-alpine
 nextcloud_redis_container_name: nextcloud-redis
 nextcloud_redis_data_dir: "{{ nextcloud_root_dir }}/redis"
 nextcloud_redis_port: 6379
