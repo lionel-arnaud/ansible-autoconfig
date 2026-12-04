@@ -32,8 +32,9 @@ permission to overwrite progress, remove installations or modify the MacBook.
   Slay the Spire 2 (2.5 GiB). Investigate full copies and per-user progress
   before proposing an SSD transition. Both children's Snufkin and Slay the
   Spire 2 saves were found in separate Proton prefixes. Keep them isolated.
-  A checksum-based dry run found the two Snufkin trees identical. The Slay the
-  Spire 2 trees have matching paths and sizes, but content comparison is pending.
+  Separate checksum-based dry runs found the children's Snufkin trees identical
+  and their Slay the Spire 2 trees identical. This does not test either game
+  after relocation or establish the performance benefit.
 - Mr. Rescue has a local highscores file in daddy's account; investigate whether
   it contains names and whether sharing is safe before proposing changes.
 
