@@ -17,6 +17,13 @@
       "matchPackageNames": ["postgres", "mariadb"],
       "matchFileNames": ["host_vars/**"],
       "additionalBranchPrefix": "host-{{{depType}}}-"
+    },
+    {
+      "description": "Redis major upgrades require recovery and compatibility review",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["redis"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ],
   "customManagers": [

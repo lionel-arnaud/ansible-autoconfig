@@ -183,8 +183,8 @@ On 2026-12-04 the Nextcloud Redis instance reported 7.4.9, RDB snapshot
 configuration `save 60 1`, AOF disabled, 28 keys and a persistent bind mount at
 `/opt/nextcloud/redis`. These are point-in-time observations, not proof that
 the current snapshot is complete or that all keys are disposable. Renovate PR
-#64 proposes Redis 8 and remains eligible for automerge: the PostgreSQL and
-MariaDB manual-merge rule does not cover it. Redis documents
+#64 proposes Redis 8. The Redis major-update rule requires manual merge; verify
+the PR reflects the rule after Renovate runs. Redis documents
 [7.x to 8 as a supported path](https://redis.io/docs/latest/operate/oss_and_stack/install/upgrade/standalone/)
 but recommends backup and a controlled rehearsal.
 

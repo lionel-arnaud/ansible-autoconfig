@@ -4,8 +4,8 @@ Serverannah runs the official Renovate container daily via
 `autoconfig-renovate.timer`. The service skips until
 `/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
 requests propose changes. Renovate is configured to merge supported dependency
-updates automatically, except PostgreSQL and MariaDB Docker images, which
-require manual review and merge. Other updates, including Nextcloud major
+updates automatically, except PostgreSQL and MariaDB Docker images and Redis
+major Docker image upgrades, which require manual review and merge. Other updates, including Nextcloud major
 versions, test dependencies and trading libraries, remain automatic. There is no locally
 configured seven-day release-age hold. Checks and Renovate's own merge
 conditions still apply; automatic merging has not yet been verified end to end.
