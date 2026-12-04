@@ -71,6 +71,14 @@ not the production bind mount or an Ansible cutover rehearsal. It does not
 authorize changing the managed image, host data path, or mount path.
 
 These are observed major versions, not a claim that every patch tag is immutable.
+On 2026-12-04 the official [Umami installation requirements](https://docs.umami.is/docs/install)
+listed PostgreSQL 12.14 as a minimum, and the [Axelor AOS 9 installation guide](https://axelor.com/installation-guide/)
+listed PostgreSQL 16 as a minimum and required `unaccent`. DocuSeal's
+[on-premises requirements](https://www.docuseal.com/docs/on-premises-server-requirements)
+recommended PostgreSQL without specifying a tested major-version range.
+These broad requirements are not evidence that the specific PostgreSQL 19
+image and each deployed application combination have been vendor-certified.
+
 The 2026-12-04 00:00 UTC Serverannah Borg archive was tested by streaming each
 of its Umami (PostgreSQL 15.19), DocuSeal (18.7) and Axelor (16.16) SQL dumps
 into a separate disposable PostgreSQL 19 Alpine container with networking
