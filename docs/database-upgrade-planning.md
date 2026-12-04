@@ -50,6 +50,18 @@ updates. An image bump is not a substitute for these independent migrations:
 PR #71 updates the deployed Dinnizer image override; PR #70 changes its role
 default only and does not by itself affect Serverannah.
 
+**Dinnizer mount blocker:** the inspected `postgres:17-alpine` image uses
+`PGDATA=/var/lib/postgresql/data`, which is where the Ansible task mounts the
+managed data directory. The inspected `postgres:19-alpine` image instead uses
+`PGDATA=/var/lib/postgresql/19/docker` and declares `/var/lib/postgresql` as its
+volume. The existing Dinnizer task does not mount its managed directory at that
+new path. PR #71 alone must not be merged: the PostgreSQL 19 mount, restored
+cluster location and existing-cluster guard must be designed and tested
+together. The Axelor and Umami tasks also mount the old path; DocuSeal mounts
+the PostgreSQL 18 path. Each PostgreSQL 19 proposal therefore needs its own
+mount and persistence review. These observations refer to the image digests
+inspected on 2026-12-04; moving tags can change.
+
 These are observed major versions, not a claim that every patch tag is immutable.
 The 2026-12-04 00:00 UTC Serverannah Borg archive was tested by streaming each
 of its Umami (PostgreSQL 15.19), DocuSeal (18.7) and Axelor (16.16) SQL dumps
