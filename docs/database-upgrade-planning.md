@@ -113,6 +113,14 @@ Rails reported no pending migrations. This did not compare row contents,
 exercise authenticated actions or Cloudinary, or test recovery after new writes.
 The isolated containers and network were removed.
 
+A second isolated rehearsal restored the archive to PostgreSQL 17, used
+`pg_dump` to transfer it to a separate PostgreSQL 19 cluster, and verified
+matching users-table counts. The application homepage succeeded first against
+the new cluster and then against the retained old cluster after restarting the
+test application. No intentional user writes were made. This exercised a
+pre-write return, not reconciliation of writes after cutover, a managed Ansible
+switch, authenticated actions or production network integrations.
+
 For a future Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
 change the Serverannah image **and** data-directory overrides together; #71
 alone does not do this. Before any live change, verify the target image's data
