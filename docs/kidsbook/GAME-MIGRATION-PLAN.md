@@ -16,13 +16,10 @@ permission to overwrite progress, remove installations or modify the MacBook.
   main shortcut and save continuity in his graphical session before cleanup.
 - Platypus save JSON stores `HighScores` alongside unlocks in profile files.
   Existing scores were found in all three users' prefixes, including multiple
-  Oscar prefixes and Romy profiles. Do not share entire save directories,
-  merge files or assume that a Steam account's profile is interchangeable.
-  A read-only in-memory JSON round trip recovered 39 distinct score records;
-  that does not verify game acceptance, retention rules or cloud behavior.
-  First test any score-only approach on backed-up disposable copies, establish
-  game and cloud behavior, and handle simultaneous users and rollback. A
-  manually maintained scoreboard or built-in multiplayer is safer meanwhile.
+  Oscar prefixes and Romy profiles. The approved experimental score-only sync
+  combines entries across the populated profiles while leaving other fields
+  alone; the initial run merged 39 distinct records. The game has not yet been
+  checked visually and cloud conflict behavior remains unverified.
 - Sonic Origins is installed for daddy and Romy, about 8 GB per manifest;
   Overcooked! 2 is installed for both children, about 8 GB each. Measure load
   times and play frequency before selecting either for an individual SSD move.
@@ -35,6 +32,8 @@ permission to overwrite progress, remove installations or modify the MacBook.
   Slay the Spire 2 (2.5 GiB). Investigate full copies and per-user progress
   before proposing an SSD transition. Both children's Snufkin and Slay the
   Spire 2 saves were found in separate Proton prefixes. Keep them isolated.
+  Both game trees have matching paths and sizes between users; that is not a
+  content checksum and does not prove that the versions are identical.
 - Mr. Rescue has a local highscores file in daddy's account; investigate whether
   it contains names and whether sharing is safe before proposing changes.
 
@@ -49,6 +48,26 @@ closed for offline shortcut edits. Verify backups can be restored; never delete
 the only copy. Check available SSD space with headroom before any copy.
 Shared writable Steam libraries and Proton prefixes are not a supported
 multi-user design; see https://github.com/ValveSoftware/steam-runtime/issues/434.
+
+## Platypus scoreboard operation
+
+The opt-in `platypus_scores` HP task installs a per-user service and a ten-minute
+timer enabled for daddy, Oscar and Romy. User timers run only when the user
+manager is running; score snapshots are exchanged through separately owned
+directories under `/opt/kidsbook-games/scoreboards`. Each user edits only their
+own profiles. The initial merge ran as each user and subsequent runs were
+idempotent. Scores are additive: removing a score from one save alone will not
+remove it from the shared snapshots. A game process check avoids ordinary
+in-game updates, but cannot eliminate every start/sync race. Steam Cloud or
+the game itself could overwrite or truncate merged scores.
+
+Original profile backups are in each user's
+`~/.local/state/kidsbook-platypus-sync/`; later backup names include prefix and
+store IDs. To stop the timer for the current user, run
+`systemctl --user disable --now platypus-score-sync.timer`; repeat for each
+account. Re-running the opt-in Ansible tag enables it again. For diagnostics,
+use `systemctl --user status platypus-score-sync.timer` and
+`journalctl --user -u platypus-score-sync.service`.
 
 ## Performance
 

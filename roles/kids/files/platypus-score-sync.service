@@ -1,0 +1,7 @@
+[Unit]
+Description=Share Platypus high scores between family accounts
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/platypus-score-sync
+Nice=10

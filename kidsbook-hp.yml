@@ -96,6 +96,64 @@
       changed_when: "kidsbook_hp_platypus_move.stdout_lines | last == 'changed'"
       tags: [never, platypus_ssd]
 
+    - name: Install family Platypus score sync program
+      ansible.builtin.copy:
+        src: roles/kids/files/platypus-score-sync.py
+        dest: /usr/local/bin/platypus-score-sync
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [never, platypus_scores]
+
+    - name: Install family Platypus score sync units
+      ansible.builtin.copy:
+        src: "roles/kids/files/{{ item }}"
+        dest: "/etc/systemd/user/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - platypus-score-sync.service
+        - platypus-score-sync.timer
+      tags: [never, platypus_scores]
+
+    - name: Create shared score snapshot root
+      ansible.builtin.file:
+        path: /opt/kidsbook-games/scoreboards
+        state: directory
+        owner: root
+        group: gamers
+        mode: "0750"
+      tags: [never, platypus_scores]
+
+    - name: Create per-account score snapshot directories
+      ansible.builtin.file:
+        path: "/opt/kidsbook-games/scoreboards/{{ item }}"
+        state: directory
+        owner: "{{ item }}"
+        group: gamers
+        mode: "2750"
+      loop: [daddy, oscar, romy]
+      tags: [never, platypus_scores]
+
+    - name: Create per-account user timer enablement directories
+      ansible.builtin.file:
+        path: "/home/{{ item }}/.config/systemd/user/timers.target.wants"
+        state: directory
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0755"
+      loop: [daddy, oscar, romy]
+      tags: [never, platypus_scores]
+
+    - name: Enable the score timer for each account at login
+      ansible.builtin.file:
+        src: /etc/systemd/user/platypus-score-sync.timer
+        dest: "/home/{{ item }}/.config/systemd/user/timers.target.wants/platypus-score-sync.timer"
+        state: link
+      loop: [daddy, oscar, romy]
+      tags: [never, platypus_scores]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures

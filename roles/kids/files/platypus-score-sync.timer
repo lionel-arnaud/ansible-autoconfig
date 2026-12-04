@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically refresh family Platypus high scores
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+Unit=platypus-score-sync.service
+
+[Install]
+WantedBy=timers.target
