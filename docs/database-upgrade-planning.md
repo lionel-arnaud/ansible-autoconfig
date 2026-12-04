@@ -74,6 +74,14 @@ users-table count matched. It used a small test play, not the complete server
 role or a production cutover. Neither test authorizes changing the managed
 image, host data path, or mount path.
 
+When Dinnizer's existing-database guard is enabled, Ansible also compares the
+cluster's `PG_VERSION` with the selected image's `PG_MAJOR` before starting
+the database container; missing image metadata or a mismatch fails closed.
+The exact guard tasks were tested with a temporary PostgreSQL 17 version marker
+and PostgreSQL 17 and 19 images: the matching case passed and the mismatch was
+rejected. This prevents a class of accidental image-only upgrades, not an
+incorrect mount choice or an unsafe migration.
+
 These are observed major versions, not a claim that every patch tag is immutable.
 On 2026-12-04 the official [Umami installation requirements](https://docs.umami.is/docs/install)
 listed PostgreSQL 12.14 as a minimum, and the [Axelor AOS 9 installation guide](https://axelor.com/installation-guide/)

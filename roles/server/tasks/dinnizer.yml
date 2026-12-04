@@ -144,6 +144,37 @@
     fail_msg: "Dinnizer requires a pre-restored database cluster; refusing to initialize an empty one."
   when: dinnizer_require_existing_database | bool
 
+- name: Read the existing Dinnizer PostgreSQL major version
+  ansible.builtin.slurp:
+    src: "{{ dinnizer_db_data_dir }}/PG_VERSION"
+  register: dinnizer_existing_pg_version
+  when: dinnizer_require_existing_database | bool
+
+- name: Inspect the selected Dinnizer PostgreSQL image version
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - inspect
+      - --format
+      - "{{ '{{range .Config.Env}}{{println .}}{{end}}' }}"
+      - "{{ dinnizer_db_image }}"
+  register: dinnizer_db_image_environment
+  changed_when: false
+  when: dinnizer_require_existing_database | bool
+
+- name: Refuse a Dinnizer PostgreSQL image and cluster version mismatch
+  ansible.builtin.assert:
+    that:
+      - >-
+        ('PG_MAJOR=' ~ (dinnizer_existing_pg_version.content | b64decode | trim))
+        in dinnizer_db_image_environment.stdout_lines
+    fail_msg: >-
+      Dinnizer's existing PostgreSQL cluster does not match the selected image,
+      or the image does not declare PG_MAJOR. Migrate to a separately restored
+      cluster before changing the image.
+  when: dinnizer_require_existing_database | bool
+
 - name: Run the Dinnizer database container
   community.docker.docker_container:
     name: "{{ dinnizer_db_container_name }}"
