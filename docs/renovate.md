@@ -3,9 +3,10 @@
 Serverannah runs the official Renovate container daily via
 `autoconfig-renovate.timer`. The service skips until
 `/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
-requests propose changes. Renovate is configured to merge all supported
-dependency updates automatically, including database images, Nextcloud major
-versions, test dependencies and trading libraries. There is no locally
+requests propose changes. Renovate is configured to merge supported dependency
+updates automatically, except PostgreSQL and MariaDB Docker images, which
+require manual review and merge. Other updates, including Nextcloud major
+versions, test dependencies and trading libraries, remain automatic. There is no locally
 configured seven-day release-age hold. Checks and Renovate's own merge
 conditions still apply; automatic merging has not yet been verified end to end.
 Renovate performs the merge on a subsequent scheduled run, not immediately.
@@ -40,7 +41,9 @@ repository changes in the working checkout, commit and push them, then run
 Renovate manages its own branches and pull requests; inspect proposals that
 remain blocked or fail checks. Automatic updates can cause outages, affect
 trading, or damage or make data inaccessible: database and Nextcloud major
-upgrades may require migration steps not handled by a version bump. The
+upgrades may require migration steps not handled by a version bump. Review
+each database and its migration separately; a grouped PR is not a migration
+plan. The
 release-pin check does not test dependency installation, the fleet or
 application behavior. Set `automerge` to `false` to disable automatic merging.
 Pull, backup and Renovate services have failure notifications, but not every broken

@@ -3,6 +3,14 @@
   "extends": ["config:recommended"],
   "automerge": true,
   "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Database image upgrades require a reviewed migration",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "mariadb"],
+      "automerge": false
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
