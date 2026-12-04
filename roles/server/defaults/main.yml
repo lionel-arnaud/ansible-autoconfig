@@ -442,7 +442,7 @@ nextcloud_db_data_dir: "{{ nextcloud_root_dir }}/db"
 nextcloud_data_dir: "{{ nextcloud_root_dir }}/data"
 nextcloud_secret_dir: /etc/ansible/secrets
 nextcloud_db_container_name: nextcloud-db
-nextcloud_db_image: mariadb:11
+nextcloud_db_image: mariadb:13
 # Nextcloud's database checker recommends at least 128 MB. A 256 MB redo log
 # reduces checkpoint pressure during file syncs and upgrades without consuming
 # meaningful space on the server.
@@ -930,7 +930,7 @@ aumenuilya_import_dir: "{{ aumenuilya_root_dir }}/import"
 aumenuilya_secret_dir: /etc/ansible/secrets
 aumenuilya_db_container_name: aumenuilya-db
 aumenuilya_app_container_name: aumenuilya
-aumenuilya_db_image: mariadb:13.0
+aumenuilya_db_image: mariadb:13.1
 # The live Pi site has been updated beyond the old 2022 backup. Track the modern
 # PHP line explicitly instead of pinning the restored container to old WP/PHP.
 aumenuilya_wordpress_image: wordpress:php8.2-apache
