@@ -133,6 +133,11 @@ test application. No intentional user writes were made. This exercised a
 pre-write return, not reconciliation of writes after cutover, a managed Ansible
 switch, authenticated actions or production network integrations.
 
+On another isolated PostgreSQL 19 restore, Dinnizer's Rails model created a
+test user and verified its password inside a rolled-back transaction; the
+test confirmed that user did not remain. This is a model-level write and
+password check, not an HTTP login or a complete authenticated workflow.
+
 For a future Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
 change the Serverannah image **and** data-directory overrides together; #71
 alone does not do this. Before any live change, verify the target image's data
