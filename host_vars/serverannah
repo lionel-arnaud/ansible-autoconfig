@@ -230,6 +230,7 @@ dinnizer_require_existing_database: true
 server_nextcloud_enabled: true
 server_frigate_enabled: true
 server_excalidraw_enabled: true
+excalidraw_guest_accounts: [guest-01, guest-02, guest-03, guest-04, guest-05]
 server_jellyfin_enabled: true
 # Keep Pi-hole on the LAN address so systemd-resolved can continue to own the
 # host loopback resolver while household clients use serverannah directly.
@@ -395,7 +396,10 @@ server_reverse_proxy_sites:
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: "{{ excalidraw_hostname }}"
-    # Guests open the editor directly; the URL fragment carries the room key.
+    # Authelia grants guest accounts access to this host only.
+    basic_auth: true
+    auth_provider: authelia
+    basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
     upstream: "{{ excalidraw_container_name }}:80"
     routes:
       - path: /socket.io/*
@@ -430,7 +434,7 @@ server_reverse_proxy_sites:
   - hostname: ai.dinnizer.com
     upstream: "http://{{ opencode_lan_ip | default('192.168.1.100') }}:4096"
     # Same shared Caddy basic-auth as the other admin dashboards (pdf.dinnizer.com,
-    # draw.dinnizer.com, etc.). Defense-in-depth: the opencode systemd unit also
+    # etc.). Defense-in-depth: the opencode systemd unit also
     # exports OPENCODE_SERVER_PASSWORD from a user-only EnvironmentFile, so even
     # a LAN device that reaches 4096 directly still hits basic auth.
     basic_auth: true

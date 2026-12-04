@@ -16,6 +16,10 @@ authentication_backend:
     disable: true
   file:
     path: /config/users_database.yml
+{% if excalidraw_guest_accounts %}
+    watch: true
+  refresh_interval: always
+{% endif %}
 
 # Start with the same single-factor policy as the old Caddy password prompt.
 totp:
@@ -26,6 +30,11 @@ webauthn:
 access_control:
   default_policy: deny
   rules:
+{% if excalidraw_guest_accounts %}
+    - domain: {{ excalidraw_hostname | to_json }}
+      policy: one_factor
+      subject: group:excalidraw-guests
+{% endif %}
     - domain:
 {% for site in server_reverse_proxy_sites | selectattr('basic_auth', 'defined') | selectattr('basic_auth') %}
         - {{ site.hostname | to_json }}

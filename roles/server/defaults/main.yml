@@ -340,6 +340,7 @@ dinnizer_wait_delay: 5
 dinnizer_cloudinary_url: ""
 
 server_excalidraw_enabled: false
+excalidraw_guest_accounts: []
 # The stock image points at Excalidraw's hosted collaboration services. This
 # fork supports a self-hosted relay and storage via runtime configuration.
 excalidraw_hostname: draw.dinnizer.com
