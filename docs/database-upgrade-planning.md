@@ -141,6 +141,10 @@ A separate test submitted the isolated test user's credentials through the
 HTTP sign-in form and received a 302 redirect away from the sign-in path.
 The test did not verify the resulting session or a protected page, so the
 redirect alone is not proof of successful authentication.
+A later isolated test created a disposable user, signed in through the HTTP
+form, and used the returned session to open the protected account-edit page;
+the page returned HTTP 200 and contained the test user's email. This does not
+test existing credentials, application workflows, or external integrations.
 
 For a future Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
 change the Serverannah image **and** data-directory overrides together; #71
