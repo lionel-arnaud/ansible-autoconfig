@@ -37,8 +37,8 @@ window, and how to prevent scheduled Ansible runs from racing the cutover.
 
 ### Separate service decisions, 2026-12-04
 
-Renovate PR #63 groups changes to several defaults. Do not merge that grouped
-image bump as a substitute for these independent migrations:
+Renovate closed the former grouped PR #63 and now proposes per-service
+updates. An image bump is not a substitute for these independent migrations:
 
 | Service | Deployed source | Proposed target | Current decision |
 | --- | --- | --- | --- |
@@ -46,6 +46,9 @@ image bump as a substitute for these independent migrations:
 | DocuSeal | PostgreSQL 18 | 19 | Verify application support, restore a Borg dump and rehearse signing/document flows in isolation first. |
 | Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
 | Dinnizer | PostgreSQL 17 | 19 | Serverannah overrides the default; changing that default alone does not migrate the deployed database. Plan it separately. |
+
+PR #71 updates the deployed Dinnizer image override; PR #70 changes its role
+default only and does not by itself affect Serverannah.
 
 These are observed major versions, not a claim that every patch tag is immutable.
 The 2026-12-04 00:00 UTC Serverannah Borg archive was tested by streaming each
@@ -81,6 +84,28 @@ to the application root returned a success or redirect response. The test used
 an empty application data directory and a 1 GiB Java heap; it did not test
 login, attachments, business workflows, row-count equivalence or rollback.
 The test containers, network and temporary secret copy were removed.
+
+Dinnizer's 2026-12-04 Borg dump (PostgreSQL 17.12) was restored independently
+to disposable PostgreSQL 17 and 19 Alpine containers. Per-table row counts
+matched for all nine public base tables. The deployed `dinnizer:autoconfig`
+image served its homepage against the isolated PostgreSQL 19 restore, and
+Rails reported no pending migrations. This did not compare row contents,
+exercise authenticated actions or Cloudinary, or test recovery after new writes.
+The isolated containers and network were removed.
+
+For a future Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
+change the Serverannah image **and** data-directory overrides together; #71
+alone does not do this. Before any live change, verify the target image's data
+directory layout and ownership, free space and application support. Rehearse
+the exact managed deployment and rollback against isolated copies. In an
+approved maintenance window, prevent scheduled pulls and backups from racing,
+stop application writes, create and verify a fresh logical dump and preserve the
+stopped PostgreSQL 17 cluster. Restore into the new cluster, compare counts and
+test the application before accepting writes. Record the original image, data
+path and timer states; if validation fails before writes resume, restore both
+managed overrides together and restart on the untouched old cluster. After new
+writes, rollback needs explicit reconciliation rather than silently discarding
+them. Restart any paused timers and verify a new backup after cutover.
 
 For each service separately, select a target supported by the application and
 review migration notes for every intervening major release. Rehearse using a
