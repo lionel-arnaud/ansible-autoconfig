@@ -188,6 +188,12 @@ the PR reflects the rule after Renovate runs. Redis documents
 [7.x to 8 as a supported path](https://redis.io/docs/latest/operate/oss_and_stack/install/upgrade/standalone/)
 but recommends backup and a controlled rehearsal.
 
+On 2026-12-04 a read-only copy of the live instance's existing `dump.rdb` was
+checked and loaded in a disposable, network-disabled Redis 8.12.0 container.
+The restored database reported 27 keys at the time of the check. This does
+not establish snapshot freshness, key equivalence, Nextcloud compatibility,
+locking behavior or rollback safety, and it did not test a live upgrade.
+
 Before Redis 7 to 8, identify whether Nextcloud's Redis contains persistent or
 reconstructible state, inspect its actual configuration and persistence, and
 check Nextcloud and Redis compatibility and release notes. Rehearse against a
