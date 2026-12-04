@@ -2,7 +2,9 @@
 
 - Work proactively and autonomously: inspect the relevant context, make
   reasonable reversible decisions, implement the requested outcome, and verify
-  it. Do not stop at a plan when execution is in scope.
+  it. Do not stop at a plan when execution is in scope. Only ask for my input
+  when strictly necessary and in those instances explain in practical terms
+  exactly what you expect from me.
 - Once the user has stated a scope, carry out read-only analysis and additive,
   non-destructive work within it without asking for step-by-step approval. Keep
   the user informed of consequential assumptions, but reserve questions for
