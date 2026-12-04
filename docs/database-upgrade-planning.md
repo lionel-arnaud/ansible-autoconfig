@@ -59,6 +59,13 @@ They do not establish that PostgreSQL 19 is supported by each application or
 approve a production migration. The deployed Axelor image is Debian-based,
 unlike the Alpine image used for this database-only test.
 
+A separate Umami 3.5.0 container was then started against the restored Umami
+dump on an internal-only Docker network, with temporary credentials and
+telemetry disabled. Its heartbeat returned HTTP 200 on PostgreSQL 19. The test
+containers, disposable database and network were removed. Login, tracking,
+two-factor authentication, row-count equivalence, production secrets and rollback
+were not tested; this is not approval for cutover.
+
 For each service separately, select a target supported by the application and
 review migration notes for every intervening major release. Rehearse using a
 logical dump and restore into a **new** cluster and data directory; use a
