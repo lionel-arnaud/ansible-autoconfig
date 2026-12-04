@@ -67,8 +67,12 @@ configurable while retaining the existing PostgreSQL 17 path by default.
 An isolated PostgreSQL 19 test restored the Borg dump into a disposable volume
 mounted at `/var/lib/postgresql/19/docker`; after container recreation the
 cluster reopened and the users-table count matched. This was a Docker volume,
-not the production bind mount or an Ansible cutover rehearsal. It does not
-authorize changing the managed image, host data path, or mount path.
+not the production bind mount. A subsequent isolated Ansible Docker-module
+test used a temporary host bind mount at that same container path: after
+restoring the dump and recreating the container, `PG_VERSION` was 19 and the
+users-table count matched. It used a small test play, not the complete server
+role or a production cutover. Neither test authorizes changing the managed
+image, host data path, or mount path.
 
 These are observed major versions, not a claim that every patch tag is immutable.
 On 2026-12-04 the official [Umami installation requirements](https://docs.umami.is/docs/install)
