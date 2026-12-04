@@ -137,6 +137,10 @@ On another isolated PostgreSQL 19 restore, Dinnizer's Rails model created a
 test user and verified its password inside a rolled-back transaction; the
 test confirmed that user did not remain. This is a model-level write and
 password check, not an HTTP login or a complete authenticated workflow.
+A separate test submitted the isolated test user's credentials through the
+HTTP sign-in form and received a 302 redirect away from the sign-in path.
+The test did not verify the resulting session or a protected page, so the
+redirect alone is not proof of successful authentication.
 
 For a future Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
 change the Serverannah image **and** data-directory overrides together; #71
