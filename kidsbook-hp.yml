@@ -96,6 +96,66 @@
       changed_when: "kidsbook_hp_platypus_move.stdout_lines | last == 'changed'"
       tags: [never, platypus_ssd]
 
+    - name: Create shared SSD game directories
+      ansible.builtin.file:
+        path: "/opt/kidsbook-games/{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop: [snufkin, slaythespire]
+      tags: [never, story_games_ssd]
+
+    - name: Copy verified child game trees to the SSD
+      ansible.builtin.command:
+        argv:
+          - rsync
+          - --archive
+          - --checksum
+          - --itemize-changes
+          - --chown=root:root
+          - --chmod=ugo-w,Da+rx,Fa+r
+          - "/home/oscar/games/{{ item.source }}/"
+          - "/opt/kidsbook-games/{{ item.target }}/"
+      loop:
+        - {source: Snufkin, target: snufkin}
+        - {source: slaythespire, target: slaythespire}
+      register: kidsbook_hp_story_copy
+      changed_when: kidsbook_hp_story_copy.stdout | length > 0
+      tags: [never, story_games_ssd]
+
+    - name: Redirect offline child shortcuts to shared SSD copies
+      ansible.builtin.script:
+        cmd: >-
+          roles/kids/files/steam-move-shortcut.py
+          {{ item.user | quote }} {{ item.account | quote }} {{ item.appid }}
+          {{ item.old | quote }} {{ item.new | quote }}
+        executable: python3
+      loop:
+        - user: oscar
+          account: "1915080166"
+          appid: 2502242296
+          old: /home/oscar/games/Snufkin/Snufkin - Melody of Moominvalley/Snufkin.exe
+          new: /opt/kidsbook-games/snufkin/Snufkin - Melody of Moominvalley/Snufkin.exe
+        - user: romy
+          account: "1914919299"
+          appid: 4210931638
+          old: /home/romy/games/Snufkin/Snufkin - Melody of Moominvalley/Snufkin.exe
+          new: /opt/kidsbook-games/snufkin/Snufkin - Melody of Moominvalley/Snufkin.exe
+        - user: oscar
+          account: "1915080166"
+          appid: 3645359600
+          old: /home/oscar/games/slaythespire/game/SlayTheSpire2.exe
+          new: /opt/kidsbook-games/slaythespire/game/SlayTheSpire2.exe
+        - user: romy
+          account: "1914919299"
+          appid: 2718748491
+          old: /home/romy/games/slaythespire/game/SlayTheSpire2.exe
+          new: /opt/kidsbook-games/slaythespire/game/SlayTheSpire2.exe
+      register: kidsbook_hp_story_move
+      changed_when: "kidsbook_hp_story_move.stdout_lines | last == 'changed'"
+      tags: [never, story_games_ssd]
+
     - name: Install family Platypus score sync program
       ansible.builtin.copy:
         src: roles/kids/files/platypus-score-sync.py

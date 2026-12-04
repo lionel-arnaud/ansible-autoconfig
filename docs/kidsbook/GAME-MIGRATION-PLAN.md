@@ -35,6 +35,13 @@ permission to overwrite progress, remove installations or modify the MacBook.
   Separate checksum-based dry runs found the children's Snufkin trees identical
   and their Slay the Spire 2 trees identical. This does not test either game
   after relocation or establish the performance benefit.
+- Both games were copied to `/opt/kidsbook-games/snufkin` and
+  `/opt/kidsbook-games/slaythespire` using the opt-in `story_games_ssd` HP tag.
+  Oscar's and Romy's existing shortcuts now target those root-owned SSD copies;
+  their IDs, Proton 8 mappings and individual prefixes remain in place. Dated
+  shortcut backups and all HDD copies remain. Test each child's game and saves
+  before considering cleanup. Re-running the opt-in tag copies from Oscar's HDD
+  trees, so do not run it after updating the SSD copies independently.
 - Mr. Rescue has a local highscores file in daddy's account; investigate whether
   it contains names and whether sharing is safe before proposing changes.
 
