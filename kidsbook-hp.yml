@@ -76,6 +76,15 @@
       changed_when: "kidsbook_hp_imported_games.stdout_lines | last == 'changed'"
       tags: [never, imported_games]
 
+    - name: Configure parent test shortcuts for shared SSD games
+      ansible.builtin.script:
+        cmd: roles/kids/files/steam-import-games.py --parent
+        executable: python3
+      become: false
+      register: kidsbook_hp_parent_games
+      changed_when: "kidsbook_hp_parent_games.stdout_lines | last == 'changed'"
+      tags: [never, parent_games]
+
     - name: Check enabled foreign architectures
       ansible.builtin.command: dpkg --print-foreign-architectures
       register: kidsbook_hp_foreign_architectures

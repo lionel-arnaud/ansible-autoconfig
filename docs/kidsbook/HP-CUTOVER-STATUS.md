@@ -25,6 +25,9 @@ See `REPLACEMENT.md` for the general replacement runbook.
   The source copies are third-party repackaged releases of unverified integrity;
   no parent Proton prefix was copied. The LEGO source includes an uninstaller;
   do not execute it.
+- [ ] Test the parent account's desktop and Steam shortcuts for the three
+  imported games and shared SSD Platypus. They use parent-specific Proton
+  prefixes; gameplay and the third-party builds' save isolation remain unverified.
 - [ ] Investigate shared SSD installations for Platypus, Snufkin and Slay the
   Spire 2 only after checking full game copies, write requirements, shortcut
   identities and each child's save locations. Keep existing copies until
@@ -49,3 +52,9 @@ See `REPLACEMENT.md` for the general replacement runbook.
 - Steam must be fully closed in the relevant account before editing its
   shortcut configuration. Preserve existing shortcut IDs and Proton prefixes
   when changing game paths, and verify progress rather than assuming it.
+- Steam, Proton, runtimes, and compatibility data currently live per user on
+  the HDD. Do not merge writable Steam libraries or prefixes: Wine prefix
+  ownership and cross-account executable modification are security and
+  reliability concerns. Valve's Linux runtime maintainers have described
+  shared multi-user installations as unsupported:
+  <https://github.com/ValveSoftware/steam-runtime/issues/434>.

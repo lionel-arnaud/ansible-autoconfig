@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add shared games to the children's offline Steam libraries on the HP."""
 
+import argparse
 import os
 import pwd
 import re
@@ -26,6 +27,10 @@ GAMES = (
 )
 USERS = (("oscar", "1915080166"), ("romy", "1914919299"))
 ROOT = Path("/opt/kidsbook-games/imported")
+PARENT_GAME = (
+    "Platypus Reclayed", "../platypus/Platypus.Reclayed.Build.21240085/Platypus.exe",
+    "2912430", "header.jpg", "library_600x900.jpg", "library_hero.jpg", "logo.png",
+)
 
 
 def save(path, content, uid, gid):
@@ -49,17 +54,22 @@ def save(path, content, uid, gid):
 
 
 def main():
-    for user, _ in USERS:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--parent", action="store_true", help="Configure only daddy's test session")
+    args = parser.parse_args()
+    users = (("daddy", "72638278"),) if args.parent else USERS
+    games = GAMES + (PARENT_GAME,) if args.parent else GAMES
+    for user, _ in users:
         uid = pwd.getpwnam(user).pw_uid
         if subprocess.run(["pgrep", "-u", str(uid), "-x", "steam"],
                           stdout=subprocess.DEVNULL, check=False).returncode == 0:
             raise SystemExit(f"Close Steam for {user} before importing games")
-    for _, exe, *_ in GAMES:
+    for _, exe, *_ in games:
         if not (ROOT / exe).is_file():
             raise SystemExit(f"Missing game: {ROOT / exe}")
 
     changed = False
-    for user, account in USERS:
+    for user, account in users:
         person = pwd.getpwnam(user)
         root = Path(person.pw_dir) / ".steam/debian-installation"
         shortcuts_path = root / "userdata" / account / "config/shortcuts.vdf"
@@ -76,8 +86,9 @@ def main():
             raise SystemExit(f"Missing compatibility mapping in {config_path}")
         additions = []
         artwork = []
-        for name, relative, store_id, *images in GAMES:
-            executable = ROOT / relative
+        desktop_entries = []
+        for name, relative, store_id, *images in games:
+            executable = (ROOT / relative).resolve()
             quoted = f'"{executable}"'
             appid = zlib.crc32((quoted + name).encode()) | 0x80000000
             signed = struct.unpack("<i", struct.pack("<I", appid))[0]
@@ -106,6 +117,8 @@ def main():
                                  '\t\t\t\t\t\t"priority"\t\t"250"\n\t\t\t\t\t}')
             for suffix, image in zip((".jpg", "p.jpg", "_hero.jpg", "_logo.png"), images):
                 artwork.append((appid, suffix, store_id, image))
+            if args.parent:
+                desktop_entries.append((name, appid))
             print(f"{user}: {name}: shortcut {appid}")
         if additions:
             config = config[:marker.end()] + "".join(additions) + config[marker.end():]
@@ -124,6 +137,23 @@ def main():
                 if not response.headers.get_content_type().startswith("image/"):
                     raise SystemExit(f"Invalid artwork response: {url}")
             changed |= save(target, content, person.pw_uid, person.pw_gid)
+        if args.parent:
+            desktop = Path(person.pw_dir) / "Desktop"
+            if not desktop.is_dir():
+                raise SystemExit(f"Desktop directory missing: {desktop}")
+            for name, appid in desktop_entries:
+                path = desktop / f"{name}.desktop"
+                gameid = (appid << 32) | 0x02000000
+                content = (f"[Desktop Entry]\nType=Application\nName={name}\n"
+                           f"Exec=steam steam://rungameid/{gameid}\n"
+                           f"Icon={grid / (str(appid) + 'p.jpg')}\n"
+                           "Terminal=false\nCategories=Game;\n").encode()
+                if path.exists() and path.read_bytes() != content:
+                    raise SystemExit(f"Refusing to overwrite desktop shortcut: {path}")
+                changed |= save(path, content, person.pw_uid, person.pw_gid)
+                if path.stat().st_mode & 0o777 != 0o755:
+                    path.chmod(0o755)
+                    changed = True
     print("changed" if changed else "unchanged")
 
 
