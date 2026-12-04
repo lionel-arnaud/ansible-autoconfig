@@ -10,6 +10,13 @@
       "matchPackageNames": ["postgres", "mariadb"],
       "additionalBranchPrefix": "{{{depType}}}-",
       "automerge": false
+    },
+    {
+      "description": "Keep host image overrides separate from role defaults",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "mariadb"],
+      "matchFileNames": ["host_vars/**"],
+      "additionalBranchPrefix": "host-{{{depType}}}-"
     }
   ],
   "customManagers": [
@@ -19,6 +26,16 @@
       "managerFilePatterns": ["/^roles/[^/]+/defaults/.*\\.ya?ml$/"],
       "matchStrings": [
         "(?m)^(?<depType>[a-zA-Z0-9_]+)_image:[ \\t]*(?<depName>[a-zA-Z0-9._/-]+):(?<currentValue>v?[0-9][a-zA-Z0-9._-]*)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Database image overrides in host variables",
+      "managerFilePatterns": ["/^host_vars/[^/]+$/"],
+      "matchStrings": [
+        "(?m)^(?<depType>[a-zA-Z0-9_]+)_image:[ \\t]*(?<depName>postgres|mariadb):(?<currentValue>v?[0-9][a-zA-Z0-9._-]*)"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"

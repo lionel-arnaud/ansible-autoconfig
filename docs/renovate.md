@@ -81,8 +81,11 @@ to workflow files, increasing its security impact; do not replace or broaden a
 token without considering that trade-off. See the
 [Renovate GitHub permission documentation](https://docs.renovatebot.com/modules/platform/github/#permissions).
 
-The custom managers cover numeric Docker image tags in role defaults and the
-lazydocker release pin. Renovate's other built-in managers may cover additional
+The custom managers cover numeric Docker image tags in role defaults,
+PostgreSQL and MariaDB image overrides in extensionless `host_vars` files, and
+the lazydocker release pin. Host overrides get separate branches from role
+defaults; review which value actually applies to each host before merging.
+Renovate's other built-in managers may cover additional
 repository dependencies. Moving tags such as `latest`, `stable`, and `alpine`
 are not version proposals: whether they update depends on the relevant pull
 and container recreation tasks.
