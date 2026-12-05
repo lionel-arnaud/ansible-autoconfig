@@ -1,0 +1,13 @@
+---
+# Remove only the hold previously installed by this role.
+- name: Remove the legacy Ansible package hold from Pacman
+  ansible.builtin.blockinfile:
+    path: /etc/pacman.conf
+    marker: "# {mark} ANSIBLE MANAGED: workstation_pacman_holds"
+    state: absent
+    backup: true
+
+- name: Remove the retired Ansible package hold status command
+  ansible.builtin.file:
+    path: /usr/local/bin/pacman-holds
+    state: absent

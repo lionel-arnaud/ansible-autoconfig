@@ -1467,7 +1467,7 @@ only `roles/server/tasks/nextcloud.yml`). Its admin overview setup check
   narrower flag exists in this version. Revisit if a future LibreSign release
   ships the manifests, or if the operator decides the tradeoff is worth it.
 
-### Workstation package holds (external monitor stuck at 0x0)
+### External monitor stuck at 0x0 on Omarchy
 
 Symptom: after unplugging/replugging an external monitor (or a dock, a lid
 change, a monitor powering itself off), it is detected and listed with all its
@@ -1485,23 +1485,13 @@ rejects every mode with `EINVAL`, down to 640x480. Upstream: hyprwm/aquamarine
 hyprmoncfg (it is in unmanaged mode and writes nothing) nor by Omarchy's own
 clamshell handling, which is what recovers the panel on lid open.
 
-Fix: `workstation_pacman_holds` (in `host_vars/savannarchome`) holds
-`aquamarine 0.14.0-2`, `hyprland 0.56.2-1`, `hyprtoolkit 0.5.4-4` and
-`hyprland-guiutils 0.2.2-3`, the last versions without the regression. They
-move together because 0.15 bumped the library soname; any package rebuilt
-against the newer libraries joins the hold, or `omarchy update` stops with
-"unable to satisfy dependency" (how hyprland-guiutils joined on 2026-10-19).
-To check before adding one: `pacman -Sup --ignore <pkg>` must resolve.
-
-To see the state of the hold at any time, run `pacman-holds` (no sudo). It
-lists what is held, what is installed and what the repositories offer, then
-does a dry run of the full update and says whether `omarchy update` would go
-through, naming the blocking package if not. The role installs them from the pacman cache, or from the Arch
-Linux Archive when the cache has been cleaned, and adds them to `IgnorePkg` in
-`/etc/pacman.conf` so `omarchy update` cannot undo it. Every run prints the
-held versions next to what the repositories offer. Takes effect at the next
-login. To lift it once a fixed release ships, empty the list: the block is
-removed from `pacman.conf` and the next update upgrades normally.
+Ansible previously held Aquamarine, Hyprland, Hyprtoolkit and
+hyprland-guiutils at known-working versions. The hold was retired when the
+Omarchy 4.6 update required a newer Hyprland for its titlebars package. The
+workstation role removes its old `IgnorePkg` block and `pacman-holds` helper
+on existing Arch workstations. Use `omarchy update` to upgrade the graphics
+stack with the rest of the system, then test unplugging and reconnecting the
+monitor on the updated system.
 
 Recovering a stuck session without logging out, as reported upstream: switch
 to a text console and back (`Ctrl+Alt+F3`, then `Ctrl+Alt+F1`), which resets
