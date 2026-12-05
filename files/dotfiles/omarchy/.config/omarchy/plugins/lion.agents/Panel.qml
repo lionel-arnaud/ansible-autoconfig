@@ -785,7 +785,7 @@ Panel {
   property string shownPhrase: ""
   readonly property string heroPhrase: addStage !== "" || blankSlate
     ? addHeading
-    : (shownPhrase !== "" ? shownPhrase : Commons.I18n.t("agents.subscriptions"))
+    : (shownPhrase !== "" ? shownPhrase : strings.t("subscriptions"))
 
   function showPhrase() {
     var n = summaryPhrases.length
@@ -866,8 +866,8 @@ Panel {
 
   // Adding takes over the hero's line, and the cursor starts over.
   readonly property string addHeading: picking || addProvider === ""
-    ? Commons.I18n.t("agents.addAccount")
-    : Commons.I18n.t("agents.addProviderAccount").arg(addProviderName(addProvider))
+    ? strings.t("addAccount")
+    : strings.t("addProviderAccount").arg(addProviderName(addProvider))
   onAddStageChanged: {
     phraseSwap.stop()
     if (hero) hero.metaOpacity = 1.0
@@ -1094,7 +1094,7 @@ Panel {
                   onHovered: root.pointAt("add")
                   readonly property bool adding: root.addStage !== ""
                   glyph: adding ? "󰅖" : "󰐕"
-                  tooltip: adding ? Commons.I18n.t("agents.backToLimits") : Commons.I18n.t("agents.addSubscription")
+                  tooltip: adding ? Commons.I18n.t("agents.backToLimits") : strings.t("addSubscription")
                   onClicked: adding ? root.cancelAdd() : root.addAccount()
                 }
 
@@ -1103,7 +1103,7 @@ Panel {
                   hasCursor: root.hasKey("launch")
                   onHovered: root.pointAt("launch")
                   glyph: "󰞷"
-                  tooltip: Commons.I18n.t("agents.startDefaultAgent")
+                  tooltip: strings.t("startDefaultAgent")
                   onClicked: root.launchAgent()
                 }
               }
@@ -1194,7 +1194,7 @@ Panel {
     Text {
       visible: root.blankSlate && root.picking
       width: parent.width
-      text: Commons.I18n.t("agents.signInIntro")
+      text: strings.t("signInIntro")
       textFormat: Text.PlainText
       color: root.dim
       font.family: root.fontFamily
@@ -1931,7 +1931,7 @@ Panel {
         id: headActive
         visible: head.isActive
         anchors.right: parent.right
-        text: Commons.I18n.t("agents.active")
+        text: strings.t("active")
         textFormat: Text.PlainText
         color: Commons.Color.accent
         font.family: root.fontFamily
@@ -1951,19 +1951,19 @@ Panel {
 
         TextLink {
           visible: head.autoOn || useHover.hovered || head.picked
-          text: Commons.I18n.t("agents.autoswitch") + (head.pickedKind === "autoswitch" ? " ⏎" : "")
+          text: strings.t("autoswitch") + (head.pickedKind === "autoswitch" ? " ⏎" : "")
           picked: head.pickedKind === "autoswitch"
           current: head.autoOn
           tooltip: head.autoOn
-            ? Commons.I18n.t("agents.stopAutoSwitch")
-            : Commons.I18n.t("agents.switchAutoAt").arg(Commons.I18n.formatNumber(root.switchThreshold(head.owner)))
+            ? strings.t("stopAutoSwitch")
+            : strings.t("switchAutoAt").arg(Commons.I18n.formatNumber(root.switchThreshold(head.owner)))
           onClicked: root.setSwitchMode(head.owner, head.autoOn ? "manual" : "auto")
         }
 
         // With Autoswitch on, Use waits until the line is hovered or picked.
         TextLink {
           visible: !head.autoOn || useHover.hovered || head.picked
-          text: Commons.I18n.t("agents.use") + (head.pickedKind === "account" ? " ⏎" : "")
+          text: strings.t("use") + (head.pickedKind === "account" ? " ⏎" : "")
           picked: head.pickedKind === "account"
           onClicked: root.useAccount(head.owner, head.account)
         }

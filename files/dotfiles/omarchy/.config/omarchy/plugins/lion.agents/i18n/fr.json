@@ -1,4 +1,15 @@
 {
+  "active": "ACTIF",
+  "addAccount": "Ajouter un compte",
+  "addProviderAccount": "Ajouter un compte %1",
+  "addSubscription": "Ajouter un abonnement",
+  "autoswitch": "Basculement automatique",
   "balanceSpent": "%1 dépensés sur %2 crédités",
-  "balanceSpentEstimated": "%1 dépensés sur %2 crédités · estimation"
+  "balanceSpentEstimated": "%1 dépensés sur %2 crédités · estimation",
+  "signInIntro": "Connectez-vous à un abonnement IA de code, et ce panneau suit ce qu'il vous en reste.",
+  "startDefaultAgent": "Lancer l'agent par défaut",
+  "stopAutoSwitch": "Arrêter le basculement automatique",
+  "subscriptions": "Abonnements",
+  "switchAutoAt": "Basculer ici automatiquement à %1 %",
+  "use": "Utiliser"
 }

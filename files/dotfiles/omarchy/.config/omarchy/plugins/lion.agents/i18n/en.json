@@ -1,4 +1,15 @@
 {
+  "active": "ACTIVE",
+  "addAccount": "Add an account",
+  "addProviderAccount": "Add %1 account",
+  "addSubscription": "Add a subscription",
+  "autoswitch": "Autoswitch",
   "balanceSpent": "%1 spent of %2 funded",
-  "balanceSpentEstimated": "%1 spent of %2 funded · estimated"
+  "balanceSpentEstimated": "%1 spent of %2 funded · estimated",
+  "signInIntro": "Sign in to an AI coding subscription, and this panel keeps track of how much of it you have left.",
+  "startDefaultAgent": "Start the default agent",
+  "stopAutoSwitch": "Stop switching automatically",
+  "subscriptions": "Subscriptions",
+  "switchAutoAt": "Switch here automatically at %1%",
+  "use": "Use"
 }
