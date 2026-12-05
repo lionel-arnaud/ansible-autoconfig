@@ -247,6 +247,29 @@ matching app and data snapshot, reconnect to the retained 11.8 cluster, and
 verify service before resuming requests and cron. Reconcile any subsequent
 writes before rolling back after reopening production.
 
+### Nextcloud MariaDB 12.3 rehearsal, 2026-12-05
+
+Local Borg archive `serverannah-2026-12-05T12-35-50` supplied the logical
+dump, application tree and Nextcloud data directory. The dump checksum passed.
+Fresh MariaDB 11.8.6 and 12.3.4 restores had the same 162 table names and
+matching logical row-data hashes before Nextcloud started.
+
+Nextcloud 35.0.3 used an isolated Redis instance and an internal-only Docker
+network. The smoke test signed in through the browser login form over HTTP,
+opened the authenticated Files page, and exercised listing, upload, download,
+conditional update and deletion from two WebDAV sessions. `cron.php` ran and
+advanced Nextcloud's last-run timestamp. After recreating both application and
+MariaDB 12.3 containers, the test signed in again and read back a file uploaded
+before recreation with its contents intact.
+
+Rollback stopped MariaDB 12.3 and restarted the retained rehearsal MariaDB
+11.8.6 container. Its database fingerprint still matched the original restore.
+With the corresponding app and data copies put back, sign-in, WebDAV and
+cron passed again. Production remained on MariaDB 11.8.6 throughout. The
+external SSD storage was neither mounted nor tested. Root-only rehearsal
+records are in
+`/var/lib/autoconfig-migration/nextcloud-mariadb12-20261205.ManFt9`.
+
 ### AuMenuIlYA 11.4 to 11.8, 2026-11-29
 
 The production upgrade was performed during an agreed maintenance window.
