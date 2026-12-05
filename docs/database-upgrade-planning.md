@@ -489,3 +489,43 @@ container remain stopped. The final dump, checksum and comparisons are under
 `/var/lib/autoconfig-migration/docuseal-pg18-to-19-20261205/production.Bp8i76`.
 After traffic has reopened, reconcile new database and document writes before
 returning to PostgreSQL 18.
+
+Ansible deployed commit `82b6337` and resumed the pull, Borg, and data-backup
+timers. The local Borg archive `serverannah-2026-12-05T12-12-10` restored into
+isolated PostgreSQL 19.0. All 46 table fingerprints matched the production
+cutover and DocuSeal opened all nine archived PDFs. Borg excluded both raw
+cluster directories.
+
+### Axelor PostgreSQL 19 rehearsal, 2026-12-05
+
+Borg archive `serverannah-2026-12-05T11-18-56` restored into PostgreSQL
+16.16 and 19.0. All 1,175 public tables matched by row count and content
+hash, as did sequence state and database locale (`en_US.utf8`, libc 2.41).
+Both restores had the `unaccent` extension. The single-transaction logical
+restore needed `max_locks_per_transaction=512` on the restore instance;
+the running service uses PostgreSQL's default.
+
+On an internal-only Docker network, Axelor AOS CE 9.0 served its frontend
+and application-info endpoint. An administrator with an isolated test
+password signed in and opened the accounting-move listing before and after
+the application and database containers were recreated. Across recreation,
+1,172 table fingerprints were unchanged. Axelor rewrote three application
+metadata tables (`meta_module`, `meta_select_item`, and `studio_app`) at
+startup; validate the application against a separate copy so those writes
+do not alter the production restore before it is checked.
+
+The managed 16 → 19 → 16 rehearsal rejected a missing cluster, a mount that
+did not cover `PGDATA`, and a mismatched `PG_VERSION` before replacing the
+running PostgreSQL 16 container. Axelor served its frontend and
+application-info endpoint on both versions. All 1,169 tables outside the
+six Axelor startup metadata tables matched across the managed switches.
+A repeat deployment on PostgreSQL 19 preserved the database container.
+
+The Serverannah configuration uses the pinned PostgreSQL 19 Trixie image
+with `/opt/axelor/postgres-19` mounted at `/var/lib/postgresql`. Ansible
+requires an existing cluster with the correct major version and checks
+the restored Axelor schema before starting the application. Borg backs up
+the logical dump and Axelor application data and excludes both raw cluster
+directories. The original PostgreSQL 16 cluster is retained at
+`/opt/axelor/postgres`. A return to that cluster after reopening traffic
+requires reconciling new database and application-data writes first.
