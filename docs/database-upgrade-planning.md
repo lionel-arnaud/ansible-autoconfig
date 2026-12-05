@@ -44,7 +44,7 @@ updates. An image bump is not a substitute for these independent migrations:
 | --- | --- | --- | --- |
 | Umami | PostgreSQL 15 | 19 | Migrated on December 5 after a verified managed cutover and rollback rehearsal. |
 | DocuSeal | PostgreSQL 18 | 19 | Migrated on December 5 after a Borg restore, signing test and managed rollback rehearsal. |
-| Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
+| Axelor | PostgreSQL 16 | 19 | Migrated on December 5 after an authenticated restore and managed rollback rehearsal. |
 | Dinnizer | PostgreSQL 17 | 19 | Migrated the Serverannah override on December 5; see the production cutover below. |
 
 PR #71 updates the deployed Dinnizer image override; PR #70 changes its role
@@ -529,3 +529,29 @@ the logical dump and Axelor application data and excludes both raw cluster
 directories. The original PostgreSQL 16 cluster is retained at
 `/opt/axelor/postgres`. A return to that cluster after reopening traffic
 requires reconciling new database and application-data writes first.
+
+### Axelor production cutover to PostgreSQL 19, 2026-12-05
+
+Two preliminary cutovers returned to PostgreSQL 16 before allowing writes
+on PostgreSQL 19: the disposable database mount had incorrect ownership
+in the first, and the isolated sign-in ran before Axelor finished rebuilding
+its metadata in the second. The successful cutover first completed an
+authenticated rehearsal on a fresh PostgreSQL 19 copy while production
+was still online.
+
+Writes were paused at 12:33:42 UTC. The final dump checksum passed, and the
+restored data, sequence state, locale, and application files matched the
+authenticated copy. All 1,175 table fingerprints matched on the production
+PostgreSQL 19 cluster before writes reopened. The public frontend and
+application-info endpoint returned HTTP 200 by 12:35:11 UTC.
+
+Ansible deployed commit `082f770` and resumed the pull, Borg backup, and
+data-backup timers. Local Borg archive `serverannah-2026-12-05T12-35-50`
+excluded both raw clusters and restored the PostgreSQL 19.0 dump and
+application data. The restored database had all 1,175 public tables, and an
+isolated administrator session opened the accounting-move listing.
+
+The original `/opt/axelor/postgres` cluster and
+`axelor-db-pg16-retained` container remain stopped. The final dump,
+checksum, and validation records are in the root-only
+`/var/lib/autoconfig-migration/axelor-pg16-to-19-20261205/production.RUW84p`.
