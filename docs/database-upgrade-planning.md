@@ -42,7 +42,7 @@ updates. An image bump is not a substitute for these independent migrations:
 
 | Service | Deployed source | Proposed target | Current decision |
 | --- | --- | --- | --- |
-| Umami | PostgreSQL 15 | 19 | Isolated restore, application, and persistence checks passed. Managed cutover and rollback still need rehearsal. |
+| Umami | PostgreSQL 15 | 19 | Migrated on December 5 after a verified managed cutover and rollback rehearsal. |
 | DocuSeal | PostgreSQL 18 | 19 | Verify application support, restore a Borg dump and rehearse signing/document flows in isolation first. |
 | Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
 | Dinnizer | PostgreSQL 17 | 19 | Migrated the Serverannah override on December 5; see the production cutover below. |
@@ -428,6 +428,26 @@ available for rollback. Restore to `/opt/umami/postgres-19`, mounted at
 container name before making it reachable through the public proxy.
 Once the public app can accept writes, a return to PostgreSQL 15 requires
 reconciling new analytics data first.
+
+### Umami production cutover to PostgreSQL 19, 2026-12-05
+
+The cutover paused analytics at 11:16:49 UTC and began reopening public
+traffic at 11:17:28 UTC. Before traffic reopened, the final PostgreSQL 15
+dump passed its checksum and all 30 table fingerprints matched both the
+PostgreSQL 19 restore and the database serving the validation app. The
+public tracker, administrator sign-in, and authenticated website listing
+returned HTTP 200; Umami's internal heartbeat also passed. Production
+uses commit `b7101b8` for the pinned PostgreSQL 19.0 image, bind mount,
+and backup exclusion. The pull, Borg backup, and data-backup timers
+resumed after that commit was applied. A fresh Umami dump from Borg archive
+`serverannah-2026-12-05T11-18-56` restored into isolated PostgreSQL 19.0
+with all 30 tables, 27 completed Prisma migrations, and analytics events.
+
+The stopped `umami-db-pg15-retained` container still mounts the original
+`/opt/umami/postgres` cluster. The final dump, checksum, and comparisons
+are in the root-only
+`/var/lib/autoconfig-migration/umami-pg15-to-19-20261205/production.Wiqquu`
+directory.
 
 ## DocuSeal 3.4 rehearsal, 2026-11-29
 
