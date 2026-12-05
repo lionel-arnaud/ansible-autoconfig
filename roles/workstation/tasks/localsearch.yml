@@ -31,6 +31,7 @@
     XDG_RUNTIME_DIR: "/run/user/{{ (lookup('pipe', 'id -u ' ~ workstation_user)) }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ (lookup('pipe', 'id -u ' ~ workstation_user)) }}/bus"
   register: workstation_localsearch_current_ignored_files
+  check_mode: false
   changed_when: false
 
 - name: Combine LocalSearch ignored file patterns
@@ -65,6 +66,7 @@
     XDG_RUNTIME_DIR: "/run/user/{{ (lookup('pipe', 'id -u ' ~ workstation_user)) }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ (lookup('pipe', 'id -u ' ~ workstation_user)) }}/bus"
   register: workstation_localsearch_indexed_locations
+  check_mode: false
   changed_when: false
 
 - name: Remove obsolete persistent LocalSearch locations
