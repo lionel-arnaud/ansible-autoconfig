@@ -12,6 +12,11 @@ Panel {
   ipcTarget: "omarchy.agents"
   manageIpc: false
 
+  Commons.Translations {
+    id: strings
+    directory: Qt.resolvedUrl("i18n")
+  }
+
   // Items inside the panel's lazily built content, null until it first
   // opens. Code inside the content reaches its own ids directly.
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
@@ -719,9 +724,8 @@ Panel {
     if (!b || !(b.funded > 0)) return ""
     var spent = formatMoney(b.spent, b.currency)
     var funded = formatMoney(b.funded, b.currency)
-    return b.estimated
-      ? Commons.I18n.t("agents.balanceSpentEstimated").arg(spent).arg(funded)
-      : Commons.I18n.t("agents.balanceSpent").arg(spent).arg(funded)
+    return strings.t(b.estimated ? "balanceSpentEstimated" : "balanceSpent")
+      .arg(spent).arg(funded)
   }
 
   // ---------------------------------------------------------------- summary
