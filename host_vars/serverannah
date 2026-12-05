@@ -173,6 +173,10 @@ backup_database_dumps:
     password_file: /etc/ansible/secrets/axelor-db-password
 server_homepage_enabled: true
 server_umami_enabled: true
+umami_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+umami_db_data_dir: "{{ umami_root_dir }}/postgres-19"
+umami_db_container_data_dir: /var/lib/postgresql
+umami_require_existing_database: true
 server_renovate_enabled: true
 umami_websites:
   - name: Dinnizer Website

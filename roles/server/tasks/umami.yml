@@ -44,16 +44,88 @@
     name: "{{ umami_network_name }}"
     state: present
 
+- name: Check whether the selected Umami PostgreSQL image exists locally
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - inspect
+      - --format
+      - "{{ '{{.Id}}' }}"
+      - "{{ umami_db_image }}"
+  register: umami_db_local_image
+  changed_when: false
+  failed_when: false
+
+- name: Pull the selected Umami PostgreSQL image if missing
+  community.docker.docker_image:
+    name: "{{ umami_db_image }}"
+    source: pull
+  when: umami_db_local_image.rc != 0
+
+- name: Inspect the selected Umami PostgreSQL image environment
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - inspect
+      - --format
+      - "{{ '{{range .Config.Env}}{{println .}}{{end}}' }}"
+      - "{{ umami_db_image }}"
+  register: umami_db_image_environment
+  changed_when: false
+
+- name: Locate PGDATA in the selected Umami PostgreSQL image
+  ansible.builtin.set_fact:
+    umami_image_pgdata: >-
+      {{ (umami_db_image_environment.stdout_lines
+          | select('match', '^PGDATA=') | first | default('PGDATA=')).split('=', 1)[1] }}
+
+- name: Require Umami PGDATA to live inside the managed mount
+  ansible.builtin.assert:
+    that:
+      - >-
+        umami_image_pgdata == umami_db_container_data_dir
+        or umami_image_pgdata.startswith(umami_db_container_data_dir ~ '/')
+    fail_msg: "The Umami database bind mount does not cover the image's PGDATA."
+
+- name: Locate the existing Umami cluster version file
+  ansible.builtin.stat:
+    path: "{{ umami_db_data_dir ~ umami_image_pgdata[umami_db_container_data_dir | length:] ~ '/PG_VERSION' }}"
+  register: umami_pg_version_file
+
+- name: Require a restored cluster before replacing the Umami database
+  ansible.builtin.assert:
+    that: umami_pg_version_file.stat.isreg | default(false)
+    fail_msg: "Restore the Umami database to the managed data directory before starting PostgreSQL."
+  when: umami_require_existing_database | bool
+
+- name: Check the major version of the existing Umami cluster
+  when: umami_pg_version_file.stat.exists
+  block:
+    - name: Read the existing Umami PostgreSQL major version
+      ansible.builtin.slurp:
+        src: "{{ umami_pg_version_file.stat.path }}"
+      register: umami_existing_pg_version
+
+    - name: Refuse an Umami PostgreSQL image and cluster version mismatch
+      ansible.builtin.assert:
+        that:
+          - >-
+            ('PG_MAJOR=' ~ (umami_existing_pg_version.content | b64decode | trim))
+            in umami_db_image_environment.stdout_lines
+        fail_msg: "The Umami cluster major version does not match the selected PostgreSQL image."
+
 - name: Run Umami PostgreSQL
   community.docker.docker_container:
-    name: umami-db
+    name: "{{ umami_db_container_name }}"
     image: "{{ umami_db_image }}"
     state: started
     restart_policy: unless-stopped
     networks:
       - name: "{{ umami_network_name }}"
     volumes:
-      - "{{ umami_root_dir }}/postgres:/var/lib/postgresql/data"
+      - "{{ umami_db_data_dir }}:{{ umami_db_container_data_dir }}"
     env:
       POSTGRES_DB: umami
       POSTGRES_USER: umami
@@ -61,16 +133,51 @@
   no_log: true
 
 - name: Wait for Umami PostgreSQL
-  ansible.builtin.command: docker exec umami-db pg_isready -U umami -d umami
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ umami_db_container_name }}"
+      - pg_isready
+      - -h
+      - "127.0.0.1"
+      - -U
+      - umami
+      - -d
+      - umami
   changed_when: false
   register: umami_db_ready
   retries: 30
   delay: 2
   until: umami_db_ready.rc == 0
 
+- name: Verify the restored Umami schema before starting the application
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ umami_db_container_name }}"
+      - psql
+      - -XAt
+      - -v
+      - ON_ERROR_STOP=1
+      - -U
+      - umami
+      - -d
+      - umami
+      - -c
+      - >-
+        SELECT to_regclass('public._prisma_migrations') IS NOT NULL
+          AND to_regclass('public.website_event') IS NOT NULL
+          AND to_regclass('public."user"') IS NOT NULL;
+  register: umami_db_schema
+  changed_when: false
+  failed_when: umami_db_schema.rc != 0 or umami_db_schema.stdout | trim != 't'
+  when: umami_require_existing_database | bool
+
 - name: Run Umami
   community.docker.docker_container:
-    name: umami
+    name: "{{ umami_container_name }}"
     image: "{{ umami_image }}"
     state: started
     init: true
@@ -78,7 +185,7 @@
     networks:
       - name: "{{ umami_network_name }}"
     env:
-      DATABASE_URL: "postgresql://umami:{{ umami_secrets.results[0].content | b64decode | trim }}@umami-db:5432/umami"
+      DATABASE_URL: "postgresql://umami:{{ umami_secrets.results[0].content | b64decode | trim }}@{{ umami_db_container_name }}:5432/umami"
       APP_SECRET: "{{ umami_secrets.results[1].content | b64decode | trim }}"
       TWO_FACTOR_ENCRYPTION_KEY: "{{ umami_secrets.results[2].content | b64decode | trim }}"
       DISABLE_TELEMETRY: "1"
@@ -86,7 +193,7 @@
 
 - name: Read Umami container address
   community.docker.docker_container_info:
-    name: umami
+    name: "{{ umami_container_name }}"
   register: umami_container_info
   no_log: true
 
@@ -106,7 +213,7 @@
 - name: Install Umami bootstrap helper
   ansible.builtin.copy:
     src: umami-bootstrap.py
-    dest: /usr/local/sbin/autoconfig-umami-bootstrap
+    dest: "{{ umami_bootstrap_path }}"
     owner: root
     group: root
     mode: "0700"
@@ -122,10 +229,11 @@
 - name: Initialize admin password and register websites
   ansible.builtin.command:
     argv:
-      - /usr/local/sbin/autoconfig-umami-bootstrap
+      - "{{ umami_bootstrap_path }}"
       - "{{ umami_internal_url }}"
       - "{{ umami_admin_password_file }}"
       - "{{ umami_root_dir }}/websites.json"
+      - "{{ umami_db_container_name }}"
   register: umami_bootstrap
   changed_when: "'changed' in umami_bootstrap.stdout"
   no_log: true

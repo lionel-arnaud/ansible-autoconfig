@@ -411,11 +411,23 @@ reopened the cluster at `19/docker` under the `/var/lib/postgresql` bind
 mount. The root-only verification records are in
 `/var/lib/autoconfig-migration/umami-pg15-to-19-20261205/trial.7eAsrG`.
 
-Production remains on 15.19. The rehearsal did not exercise the production
-proxy, existing credentials or two-factor authentication, or the Ansible
-cutover and rollback. Before a production migration, rehearse the managed
-image and mount changes with a separate target directory and verify
-rollback to the retained PostgreSQL 15 cluster before resuming writes.
+Production stayed on 15.19 during this test. The rehearsal did not exercise
+the production proxy, existing credentials, or two-factor authentication.
+
+The subsequent Ansible rehearsal used the same Borg dump on an internal
+Docker network. Ansible refused a missing cluster, a bind mount that did
+not cover `PGDATA`, and a mismatched `PG_VERSION` before replacing the
+running PostgreSQL 15 container. The managed 15 → 19 → 15 cutover and
+rollback preserved all 30 table fingerprints. Umami passed its heartbeat
+on each side and a repeat deployment on 19 reported zero changes.
+
+For the managed cutover, pause analytics writes and take a fresh logical
+dump. Keep `/opt/umami/postgres` and the stopped PostgreSQL 15 container
+available for rollback. Restore to `/opt/umami/postgres-19`, mounted at
+`/var/lib/postgresql`, and validate the application under a separate
+container name before making it reachable through the public proxy.
+Once the public app can accept writes, a return to PostgreSQL 15 requires
+reconciling new analytics data first.
 
 ## DocuSeal 3.4 rehearsal, 2026-11-29
 

@@ -152,10 +152,16 @@ server_renovate_calendar: "*-*-* 03:30:00"
 umami_image: ghcr.io/umami-software/umami:3.5.0
 umami_db_image: postgres:15-alpine
 umami_root_dir: /opt/umami
+umami_db_data_dir: "{{ umami_root_dir }}/postgres"
+umami_db_container_data_dir: /var/lib/postgresql/data
+umami_db_container_name: umami-db
+umami_container_name: umami
+umami_require_existing_database: false
 umami_network_name: autoconfig-services
 umami_hostname: umami.dinnizer.com
 umami_secret_dir: /etc/ansible/secrets
 umami_admin_password_file: "{{ umami_secret_dir }}/caddy-shared-password"
+umami_bootstrap_path: /usr/local/sbin/autoconfig-umami-bootstrap
 # Each entry has name/domain; static sites also supply container and site_dir.
 umami_websites: []
 
@@ -740,6 +746,7 @@ backup_paths:
 backup_exclude_paths:
   - "{{ nextcloud_db_data_dir }}"
   - "{{ aumenuilya_db_data_dir }}"
+  - "{{ umami_db_data_dir }}"
   - "{{ dinnizer_db_data_dir }}"
   - "{{ docuseal_db_data_dir }}"
   - "{{ axelor_db_data_dir }}"

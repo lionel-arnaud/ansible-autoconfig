@@ -16,7 +16,7 @@ import bcrypt
 NAMESPACE = UUID("361e6d51-faec-444a-9079-341386da8e2e")
 
 
-def bootstrap(base_url, password_file, websites_file):
+def bootstrap(base_url, password_file, websites_file, db_container="umami-db"):
     password = Path(password_file).read_text().strip()
     if not password:
         raise ValueError("Admin password file is empty")
@@ -53,7 +53,7 @@ def bootstrap(base_url, password_file, websites_file):
             raise RuntimeError("Generated an invalid bcrypt password hash")
         updated = subprocess.run(
             [
-                "docker", "exec", "-i", "umami-db",
+                "docker", "exec", "-i", db_container,
                 "psql", "-v", "ON_ERROR_STOP=1",
                 "-U", "umami", "-d", "umami",
                 "-tAc",
