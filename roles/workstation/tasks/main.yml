@@ -52,10 +52,21 @@
       tags:
         - workstation_espanso
 
-    - name: Deploy Chromium managed policies
-      ansible.builtin.import_tasks: chromium_policies.yml
+    - name: Configure Chrome and Chromium managed policies
       tags:
         - workstation_chromium
+      block:
+        - name: Deploy Chrome managed policies
+          ansible.builtin.import_tasks: browser_policies.yml
+          vars:
+            workstation_browser_policy_file: "{{ workstation_chrome_policy_file }}"
+            workstation_browser_managed_policies: "{{ workstation_chrome_managed_policies }}"
+
+        - name: Deploy Chromium managed policies
+          ansible.builtin.import_tasks: browser_policies.yml
+          vars:
+            workstation_browser_policy_file: "{{ workstation_chromium_policy_file }}"
+            workstation_browser_managed_policies: "{{ workstation_chromium_managed_policies }}"
 
     - name: Configure the rclone Google Drive mount
       ansible.builtin.import_tasks: rclone_gdrive.yml

@@ -1,0 +1,25 @@
+---
+# Each browser merges its managed JSON files, including policies from Omarchy.
+- name: Ensure the managed browser policy directory exists
+  ansible.builtin.file:
+    path: "{{ workstation_browser_policy_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: workstation_browser_managed_policies | length > 0
+
+- name: Deploy the managed browser policies
+  ansible.builtin.copy:
+    content: "{{ workstation_browser_managed_policies | to_nice_json }}\n"
+    dest: "{{ workstation_browser_policy_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: workstation_browser_managed_policies | length > 0
+
+- name: Remove the managed browser policies when none are configured
+  ansible.builtin.file:
+    path: "{{ workstation_browser_policy_file }}"
+    state: absent
+  when: workstation_browser_managed_policies | length == 0

@@ -1,3 +1,2 @@
-# Omarchy upgrades migrate this file in place. It must be copied by Ansible,
-# not symlinked by Stow, or a migration can recreate it during --restow.
+# Seed this as a regular file so Omarchy can own and migrate it in place.
 ^/\.config/omarchy/shell\.json$

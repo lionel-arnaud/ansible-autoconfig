@@ -69,7 +69,7 @@ disk_monitor_enabled: true
 disk_monitor_mounts:
   - /
 
-# Chromium new tab opens the homelab dashboard.
+# Chrome new tab opens the homelab dashboard.
 #
 # Deliberately the LAN URL and not https://homepage.dinnizer.com: the public
 # route sits behind Caddy basic auth, which would raise a browser-native
@@ -79,7 +79,7 @@ disk_monitor_mounts:
 #
 # Off the home network the new tab will fail to load; that is the trade for not
 # being prompted for a password every time a tab opens.
-workstation_chromium_managed_policies:
+workstation_chrome_managed_policies:
   NewTabPageLocation: http://serverannah.lan:3000
 omarchy_allow_ansible_package_installs: true
 

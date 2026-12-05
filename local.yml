@@ -9,13 +9,23 @@
   tags: always
   become: true
   pre_tasks:
-    - name: Update repositories (Arch)
+    - name: Detect Omarchy before refreshing Arch repositories
+      ansible.builtin.stat:
+        path: /usr/bin/omarchy
+      register: autoconfig_omarchy_binary
+      when: ansible_facts['distribution'] == 'Archlinux'
+
+    # Omarchy refreshes its repositories as part of a full system update.
+    # Ansible can install its baseline packages using those existing databases.
+    - name: Update repositories (standalone Arch)
       tags: always
       become: true
       community.general.pacman:
         update_cache: true
       changed_when: false
-      when: ansible_facts['distribution'] == 'Archlinux'
+      when:
+        - ansible_facts['distribution'] == 'Archlinux'
+        - not autoconfig_omarchy_binary.stat.exists
 
     - name: Update repositories and apply distribution upgrades
       tags: always

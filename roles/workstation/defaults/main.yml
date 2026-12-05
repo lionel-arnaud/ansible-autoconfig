@@ -140,10 +140,8 @@ workstation_chromium_seeded_preferences:
   homepage: "{{ workstation_chromium_new_tab_url }}"
   homepage_is_newtab: false
 
-# Chromium enterprise policies, written to /etc/chromium/policies/managed/.
-# Chromium reads every *.json in that directory and merges them, so this writes
-# its own file rather than one shared blob — the directory already contains a
-# color.json managed elsewhere, and clobbering it would be rude.
+# Chromium and Google Chrome read separate managed-policy directories.
+# Own only autoconfig.json in each so Omarchy's policies are preserved.
 #
 # NewTabPageLocation is what actually redirects Ctrl+T; it is compiled into
 # Chromium on Linux (verified against the installed binary, not assumed).
@@ -151,3 +149,5 @@ workstation_chromium_seeded_preferences:
 # change.
 workstation_chromium_managed_policies: {}
 workstation_chromium_policy_file: /etc/chromium/policies/managed/autoconfig.json
+workstation_chrome_managed_policies: {}
+workstation_chrome_policy_file: /etc/opt/chrome/policies/managed/autoconfig.json

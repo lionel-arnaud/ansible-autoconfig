@@ -409,7 +409,7 @@
 # Some applications migrate their configuration by atomically replacing the
 # file. A Stow symlink cannot survive that write safely: the application turns
 # it into a regular file while Stow is rebuilding links, producing a conflict
-# on the next pull. Keep these files out of Stow and copy them after each run.
+# on the next pull. Keep these files out of Stow and copy or seed them instead.
 - name: Ensure parent directories for copied dotfiles exist
   ansible.builtin.file:
     path: "{{ (dotfiles_home ~ '/' ~ item.dest) | dirname }}"
@@ -427,6 +427,7 @@
     owner: "{{ dotfiles_user }}"
     group: "{{ dotfiles_user }}"
     mode: "{{ item.mode | default('0600') }}"
+    force: "{{ item.force | default(true) }}"
   loop: "{{ dotfiles_copied_files | default([]) }}"
   when: "item.package in dotfiles_stow_packages"
 

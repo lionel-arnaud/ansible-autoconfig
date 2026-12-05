@@ -215,7 +215,7 @@ dotfiles_secret_source_dir: "{{ playbook_dir }}/files/dotfiles-secret"
 dotfiles_secret_files: []
 
 # Programs that rewrite their own configuration must receive a regular file,
-# not a Stow symlink. Omarchy migrates shell.json during upgrades.
+# not a Stow symlink. Set force: false to seed a file the application owns.
 dotfiles_copied_files:
   # OpenCode rewrites its V2 terminal-client config in place. A regular copied
   # file survives that behavior; the source is excluded from Stow.
@@ -227,6 +227,8 @@ dotfiles_copied_files:
     src: .config/omarchy/shell.json
     dest: .config/omarchy/shell.json
     mode: '0600'
+    # Preserve shell UI changes and Omarchy's own upgrade migrations.
+    force: false
   # Voxtype's supported config CLI rewrites config.toml in place.
   - package: voxtype
     src: .config/voxtype/config.toml

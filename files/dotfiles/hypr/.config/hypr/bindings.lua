@@ -17,8 +17,7 @@ hl.unbind("ALT + SPACE")
 hl.unbind("SUPER + SHIFT + F")
 o.rebind("SUPER + SHIFT + E", "File manager", { omarchy = "files" })
 
-hl.unbind("SUPER + SHIFT + W")
-o.bind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
+o.rebind("SUPER + SHIFT + W", "Editor", { omarchy = "editor" })
 
 -- omacalc has a reproducible bug where the numpad stops sending digits after
 -- it opens (floating or tiled, focus forced or not) -- switched to

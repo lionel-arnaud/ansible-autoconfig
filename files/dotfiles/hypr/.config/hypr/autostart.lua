@@ -12,7 +12,9 @@ hl.on("hyprland.start", function()
 	end
 
 	launch_on_slot(1, "thunderbird")
-	launch_on_slot(2, "chromium")
+	-- Pass the selected desktop entry directly to UWSM so Hyprland can
+	-- associate the browser window with this workspace at startup.
+	launch_on_slot(2, '"$(omarchy-cmd-default-browser)"')
 	launch_on_slot(3, "beeper")
 	-- `attach` without a name restores and attaches the most recently used
 	-- session. Session names are case-sensitive (the saved one is `Default`).
