@@ -135,6 +135,7 @@ backup_paths:
 # list continues to protect live database directories and Caddy's active log.
 backup_exclude_paths_extra:
   - /opt/docuseal/postgres
+  - /opt/axelor/postgres
   - /home/lion/Obsidian/Lion/.stversions
   - /home/lion/Obsidian/Biomemory/.stversions
 backup_database_dumps:
@@ -229,6 +230,10 @@ docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
 server_axelor_enabled: true
+axelor_db_image: postgres:19-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+axelor_db_data_dir: "{{ axelor_root_dir }}/postgres-19"
+axelor_db_container_data_dir: /var/lib/postgresql
+axelor_require_existing_database: true
 server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true

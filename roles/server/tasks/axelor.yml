@@ -38,30 +38,58 @@
     name: "{{ item }}"
     state: present
   loop:
-    - axelor-private
+    - "{{ axelor_db_network_name }}"
     - "{{ server_reverse_proxy_network_name }}"
 
-- name: Pull Axelor images
+- name: Check whether the pinned Axelor PostgreSQL image exists locally
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - inspect
+      - --format
+      - "{{ '{{.Id}}' }}"
+      - "{{ axelor_db_image }}"
+  register: axelor_db_local_image
+  changed_when: false
+  failed_when: false
+  when: "'@' in axelor_db_image"
+
+- name: Pull the selected Axelor PostgreSQL image
   community.docker.docker_image:
-    name: "{{ item }}"
+    name: "{{ axelor_db_image }}"
+    source: pull
+    force_source: "{{ '@' not in axelor_db_image }}"
+  register: axelor_db_image_pull
+  when: "'@' not in axelor_db_image or axelor_db_local_image.rc != 0"
+
+- name: Validate the Axelor PostgreSQL bind mount and cluster
+  ansible.builtin.import_tasks: postgres-cluster-guard.yml
+  vars:
+    postgres_guard_service: Axelor
+    postgres_guard_image: "{{ axelor_db_image }}"
+    postgres_guard_mount: "{{ axelor_db_container_data_dir }}"
+    postgres_guard_directory: "{{ axelor_db_data_dir }}"
+    postgres_guard_require_existing: "{{ axelor_require_existing_database }}"
+
+- name: Pull Axelor Open Suite
+  community.docker.docker_image:
+    name: "{{ axelor_image }}"
     source: pull
     force_source: true
-  loop:
-    - "{{ axelor_db_image }}"
-    - "{{ axelor_image }}"
-  register: axelor_images
+  register: axelor_image_pull
 
 - name: Run Axelor PostgreSQL
   community.docker.docker_container:
-    name: axelor-db
+    name: "{{ axelor_db_container_name }}"
     image: "{{ axelor_db_image }}"
     state: started
-    recreate: "{{ axelor_images.results[0].changed }}"
+    recreate: "{{ axelor_db_image_pull.changed }}"
     restart_policy: unless-stopped
     networks:
-      - name: axelor-private
+      - name: "{{ axelor_db_network_name }}"
     volumes:
-      - "{{ axelor_db_data_dir }}:/var/lib/postgresql/data"
+      - "{{ axelor_db_data_dir }}:{{ axelor_db_container_data_dir }}"
     env:
       POSTGRES_DB: axelor
       POSTGRES_USER: axelor
@@ -69,27 +97,62 @@
   no_log: true
 
 - name: Wait for Axelor PostgreSQL
-  ansible.builtin.command: docker exec axelor-db pg_isready -U axelor -d axelor
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ axelor_db_container_name }}"
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - axelor
+      - -d
+      - axelor
   register: axelor_db_ready
   changed_when: false
   retries: 30
   delay: 2
   until: axelor_db_ready.rc == 0
 
+- name: Verify the restored Axelor schema before starting the application
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ axelor_db_container_name }}"
+      - psql
+      - -XAt
+      - -v
+      - ON_ERROR_STOP=1
+      - -U
+      - axelor
+      - -d
+      - axelor
+      - -c
+      - >-
+        SELECT to_regclass('public.auth_user') IS NOT NULL
+          AND to_regclass('public.meta_model') IS NOT NULL
+          AND to_regclass('public.account_move') IS NOT NULL;
+  register: axelor_db_schema
+  changed_when: false
+  failed_when: axelor_db_schema.rc != 0 or axelor_db_schema.stdout | trim != 't'
+  when: axelor_require_existing_database | bool
+
 - name: Run Axelor Open Suite
   community.docker.docker_container:
-    name: axelor
+    name: "{{ axelor_container_name }}"
     image: "{{ axelor_image }}"
     state: started
-    recreate: "{{ axelor_images.results[1].changed }}"
+    recreate: "{{ axelor_image_pull.changed }}"
     restart_policy: unless-stopped
     networks:
-      - name: axelor-private
+      - name: "{{ axelor_db_network_name }}"
       - name: "{{ server_reverse_proxy_network_name }}"
     volumes:
       - "{{ axelor_data_dir }}:/data"
     env:
-      PGHOST: axelor-db
+      PGHOST: "{{ axelor_db_container_name }}"
       PGUSER: axelor
       PGPASSWORD: "{{ axelor_secrets.results[0].content | b64decode | trim }}"
       PGDATABASE: axelor
