@@ -262,6 +262,10 @@ advanced Nextcloud's last-run timestamp. After recreating both application and
 MariaDB 12.3 containers, the test signed in again and read back a file uploaded
 before recreation with its contents intact.
 
+A separate headless Chromium check signed in on MariaDB 12.3.4 and loaded the
+authenticated Files page. Its root-only records are in
+`/var/lib/autoconfig-migration/nextcloud-chromium-20261205.JfywfR`.
+
 Rollback stopped MariaDB 12.3 and restarted the retained rehearsal MariaDB
 11.8.6 container. Its database fingerprint still matched the original restore.
 With the corresponding app and data copies put back, sign-in, WebDAV and
