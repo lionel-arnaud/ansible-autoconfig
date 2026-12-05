@@ -65,3 +65,7 @@
   yourself.
 - Always report concisely but precisely at the end of your work. Explain what
   you did succinctly and what's next.
+- With regards to any update or maintenance on the websites that are hosted on
+  my homelab, you do not need my authorization to create access interruptions
+  and downtime if required between 7pm and 8.00am or any time during the
+  weekends.
