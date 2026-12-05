@@ -6,15 +6,15 @@ hl.on("hyprland.start", function()
 	-- slot mapping so these apps follow the number-row workspace shortcuts.
 	local monitor = hl.get_active_monitor()
 	local workspaces = require("default.hypr.monitor-workspaces")
-	local function launch_on_slot(slot, command)
+	local function launch_on_slot(slot, command, launcher)
 		local id = monitor and workspaces.workspace_id(monitor, slot) or slot
-		hl.exec_cmd("[workspace " .. id .. " silent] " .. o.launch(command))
+		hl.exec_cmd(launcher and launcher .. command or o.launch(command), { workspace = id .. " silent" })
 	end
 
 	launch_on_slot(1, "thunderbird")
-	-- Pass the selected desktop entry directly to UWSM so Hyprland can
-	-- associate the browser window with this workspace at startup.
-	launch_on_slot(2, '"$(omarchy-cmd-default-browser)"')
+	-- Launch the selected desktop entry in an in-place UWSM scope so Chrome
+	-- stays a descendant of Hyprland's workspace-tagged process at login.
+	launch_on_slot(2, '"$(omarchy-cmd-default-browser)"', "uwsm app -t scope -- ")
 	launch_on_slot(3, "beeper")
 	-- `attach` without a name restores and attaches the most recently used
 	-- session. Session names are case-sensitive (the saved one is `Default`).
