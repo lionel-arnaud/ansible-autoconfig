@@ -42,7 +42,7 @@
       "description": "Database image overrides in host variables",
       "managerFilePatterns": ["/^host_vars/[^/]+$/"],
       "matchStrings": [
-        "(?m)^(?<depType>[a-zA-Z0-9_]+)_image:[ \\t]*(?<depName>postgres|mariadb):(?<currentValue>v?[0-9][a-zA-Z0-9._-]*)"
+        "(?m)^(?<depType>[a-zA-Z0-9_]+)_image:[ \\t]*(?<depName>postgres|mariadb):(?<currentValue>v?[0-9][a-zA-Z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
