@@ -45,7 +45,7 @@ updates. An image bump is not a substitute for these independent migrations:
 | Umami | PostgreSQL 15 | 19 | Verify application support, restore a Borg dump and rehearse the application against an isolated target first. |
 | DocuSeal | PostgreSQL 18 | 19 | Verify application support, restore a Borg dump and rehearse signing/document flows in isolation first. |
 | Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
-| Dinnizer | PostgreSQL 17 | 19 | Serverannah overrides the default; changing that default alone does not migrate the deployed database. Plan it separately. |
+| Dinnizer | PostgreSQL 17 | 19 | Migrated the Serverannah override on December 5; see the production cutover below. |
 
 PR #71 updates the deployed Dinnizer image override; PR #70 changes its role
 default only and does not by itself affect Serverannah.
@@ -74,13 +74,12 @@ users-table count matched. It used a small test play, not the complete server
 role or a production cutover. Neither test authorizes changing the managed
 image, host data path, or mount path.
 
-When Dinnizer's existing-database guard is enabled, Ansible also compares the
-cluster's `PG_VERSION` with the selected image's `PG_MAJOR` before starting
-the database container; missing image metadata or a mismatch fails closed.
-The exact guard tasks were tested with a temporary PostgreSQL 17 version marker
-and PostgreSQL 17 and 19 images: the matching case passed and the mismatch was
-rejected. This prevents a class of accidental image-only upgrades, not an
-incorrect mount choice or an unsafe migration.
+When Dinnizer's existing-database guard is enabled, Ansible requires the image's
+`PGDATA` to be covered by the managed bind mount. It reads `PG_VERSION` at the
+corresponding location on the host and requires it to match the image's
+`PG_MAJOR` before starting the database container. This covers both the
+PostgreSQL 17 mount at `/var/lib/postgresql/data` and the PostgreSQL 19 parent
+mount at `/var/lib/postgresql`, where the marker is in `19/docker/PG_VERSION`.
 
 These are observed major versions, not a claim that every patch tag is immutable.
 On 2026-12-04 the official [Umami installation requirements](https://docs.umami.is/docs/install)
@@ -154,7 +153,16 @@ form, and used the returned session to open the protected account-edit page;
 the page returned HTTP 200 and contained the test user's email. This does not
 test existing credentials, application workflows, or external integrations.
 
-For a future Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
+On 2026-12-05, the Dinnizer role switched an isolated PostgreSQL 17 restore
+to a separate PostgreSQL 19.0 bind-mounted cluster and then back to the
+retained PostgreSQL 17 cluster. Dinnizer's homepage and sign-in page returned
+HTTP 200 on each switch. Ordered row-content hashes and row counts matched
+for every public table, and sequence values and `is_called` flags matched.
+On PostgreSQL 19, Rails had no pending migrations and successfully created
+and verified a disposable user inside a rolled-back transaction. Separately,
+the latest pre-cutover Borg SQL dump restored into PostgreSQL 17.
+
+For a Dinnizer cutover, prepare a separate PostgreSQL 19 directory and
 change the Serverannah image **and** data-directory overrides together; #71
 alone does not do this. Before any live change, verify the target image's data
 directory layout and ownership, free space and application support. Rehearse
@@ -344,6 +352,28 @@ The post-cutover Borg job succeeded and archive
 PostgreSQL 17 container. The restored database contained three users and nine
 public tables. This confirms that the archived dump loads, not that every row
 or the off-site copy has been verified.
+
+### Dinnizer production cutover to PostgreSQL 19, 2026-12-05
+
+Serverannah runs PostgreSQL 19.0 from a pinned Alpine image. Ansible mounts
+`/opt/dinnizer/postgres-19` at `/var/lib/postgresql`; the cluster is in
+`19/docker` below that mount. With Dinnizer stopped, a fresh PostgreSQL 17
+logical dump was checksummed and restored separately into PostgreSQL 17 and
+19. Public table row counts and content hashes, sequence state, and database
+encoding and locale matched. Before reopening writes, the Ansible guards
+passed, the PostgreSQL 19 container restarted successfully and the data still
+matched, and Rails had no pending migrations. Both public pages returned
+HTTP 200 after reopening. The successful maintenance attempt took about
+30 seconds; an earlier attempt returned to PostgreSQL 17 before any target
+writes.
+
+The original `/opt/dinnizer/postgres-17` cluster and its stopped container,
+`dinnizer-db-pg17-retained`, remain available. The final dump, checksum,
+stopped-cluster copy, and comparison results are in the root-only
+`/var/lib/autoconfig-migration/dinnizer-pg17-to-19-20261205` directory.
+Recovering back to 17 after reopening writes requires reconciling changes
+made on 19. End-to-end production account and external integration flows
+were not part of the cutover checks.
 
 ## Umami 3.5 rehearsal, 2026-11-29
 

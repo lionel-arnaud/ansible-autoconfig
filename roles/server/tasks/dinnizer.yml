@@ -131,26 +131,7 @@
       path: "{{ dinnizer_repo_dir }}"
   register: dinnizer_image_build
 
-- name: Inspect the required existing Dinnizer database cluster
-  ansible.builtin.stat:
-    path: "{{ dinnizer_db_data_dir }}/PG_VERSION"
-  register: dinnizer_existing_cluster
-  when: dinnizer_require_existing_database | bool
-
-- name: Refuse to initialize a missing Dinnizer database cluster
-  ansible.builtin.assert:
-    that:
-      - dinnizer_existing_cluster.stat.exists
-    fail_msg: "Dinnizer requires a pre-restored database cluster; refusing to initialize an empty one."
-  when: dinnizer_require_existing_database | bool
-
-- name: Read the existing Dinnizer PostgreSQL major version
-  ansible.builtin.slurp:
-    src: "{{ dinnizer_db_data_dir }}/PG_VERSION"
-  register: dinnizer_existing_pg_version
-  when: dinnizer_require_existing_database | bool
-
-- name: Inspect the selected Dinnizer PostgreSQL image version
+- name: Inspect the selected Dinnizer PostgreSQL image environment
   ansible.builtin.command:
     argv:
       - docker
@@ -161,6 +142,28 @@
       - "{{ dinnizer_db_image }}"
   register: dinnizer_db_image_environment
   changed_when: false
+  when: dinnizer_require_existing_database | bool
+
+- name: Locate PGDATA in the selected Dinnizer PostgreSQL image
+  ansible.builtin.set_fact:
+    dinnizer_image_pgdata: >-
+      {{ (dinnizer_db_image_environment.stdout_lines
+          | select('match', '^PGDATA=') | first | default('PGDATA=')).split('=', 1)[1] }}
+  when: dinnizer_require_existing_database | bool
+
+- name: Require Dinnizer PGDATA to live inside the managed mount
+  ansible.builtin.assert:
+    that:
+      - >-
+        dinnizer_image_pgdata == dinnizer_db_container_data_dir
+        or dinnizer_image_pgdata.startswith(dinnizer_db_container_data_dir ~ '/')
+    fail_msg: "The Dinnizer database bind mount does not cover the image's PGDATA."
+  when: dinnizer_require_existing_database | bool
+
+- name: Read the existing Dinnizer PostgreSQL major version
+  ansible.builtin.slurp:
+    src: "{{ dinnizer_db_data_dir ~ dinnizer_image_pgdata[dinnizer_db_container_data_dir | length:] ~ '/PG_VERSION' }}"
+  register: dinnizer_existing_pg_version
   when: dinnizer_require_existing_database | bool
 
 - name: Refuse a Dinnizer PostgreSQL image and cluster version mismatch

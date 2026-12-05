@@ -224,8 +224,9 @@ server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true
 server_dinnizer_enabled: true
-dinnizer_db_image: postgres:17-alpine
-dinnizer_db_data_dir: "{{ dinnizer_root_dir }}/postgres-17"
+dinnizer_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+dinnizer_db_data_dir: "{{ dinnizer_root_dir }}/postgres-19"
+dinnizer_db_container_data_dir: /var/lib/postgresql
 dinnizer_require_existing_database: true
 server_nextcloud_enabled: true
 server_frigate_enabled: true
