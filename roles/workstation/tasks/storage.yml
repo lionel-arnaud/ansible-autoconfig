@@ -1,0 +1,23 @@
+---
+- name: Remove the stale Serverannah data mount block from workstations
+  ansible.builtin.blockinfile:
+    path: /etc/fstab
+    marker: "# {mark} ANSIBLE MANAGED SERVER DATA MOUNTS"
+    state: absent
+    backup: true
+  when:
+    - inventory_hostname != "serverannah"
+    - ansible_facts['hostname'] != "serverannah"
+  notify: Reload systemd after workstation fstab changes
+
+# VFAT derives file and directory permissions from mount options. Update the
+# installer entry in place, preserving the device and other options.
+- name: Make the workstation EFI partition private at the next mount
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([ \t]*[^#\s]\S*[ \t]+/boot[ \t]+vfat[ \t]+(?:\S*,)?)fmask=0022,dmask=0022(?=[,\s]|$)'
+    replace: '\g<1>fmask=0177,dmask=0077'
+    backup: true
+    validate: 'findmnt --verify --tab-file %s'
+  when: workstation_private_efi_mount_enabled | default(false) | bool
+  notify: Reload systemd after workstation fstab changes

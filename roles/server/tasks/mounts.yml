@@ -1,4 +1,14 @@
 ---
+- name: Verify Serverannah is the machine receiving the data mounts
+  ansible.builtin.assert:
+    that:
+      - inventory_hostname == "serverannah"
+      - ansible_facts['hostname'] == "serverannah"
+    fail_msg: >-
+      Serverannah data mounts must be applied on Serverannah itself.
+      The inventory host is {{ inventory_hostname }} and the machine is
+      {{ ansible_facts['hostname'] | default('unknown') }}.
+
 - name: Require a versioned fstab source when fstab management is enabled
   ansible.builtin.assert:
     that:
