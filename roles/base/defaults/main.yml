@@ -165,10 +165,13 @@ dotfiles_managed_paths:
     path: .config/hypr
   - package: omarchy
     path: .config/omarchy/plugins/lion.agents
+    backup_dir: .config/omarchy/backups
   - package: omarchy
     path: .config/omarchy/plugins/lion.lock
+    backup_dir: .config/omarchy/backups
   - package: omarchy
     path: .config/omarchy/plugins/lion.workspaces
+    backup_dir: .config/omarchy/backups
   # The selected/custom screensaver artwork is a user-owned branding file.
   - package: omarchy
     path: .config/omarchy/branding/screensaver.txt

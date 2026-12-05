@@ -211,8 +211,8 @@
 # Stow refuses to create a symlink when a real file already exists. This loop:
 #   1. Skips if the path doesn't exist (fresh machine — nothing to rescue).
 #   2. Skips if the path is already our Stow symlink (idempotent re-runs).
-#   3. Otherwise: saves a one-time backup as <path>.pre-stow-backup, then removes
-#      the original so Stow can place its symlink. The backup is never overwritten.
+#   3. Otherwise: saves a backup, then removes the original so Stow can place
+#      its symlink. A designated backup directory keeps additional copies.
 # The bashrc/starship-specific tasks above are kept for readable git history;
 # this generic loop covers all other managed paths, including newer files in
 # legacy packages such as bash/.inputrc.
@@ -225,6 +225,12 @@
     set -eu
     target='{{ dotfiles_home }}/{{ item.path }}'
     backup="$target.pre-stow-backup"
+    backup_dir={{ (dotfiles_home ~ '/' ~ item.backup_dir) | quote if item.backup_dir is defined else "''" }}
+    # Omarchy discovers any manifest below its plugins directory, so plugin
+    # backups must live outside that tree.
+    if [ -n "$backup_dir" ]; then
+      backup="$backup_dir/${target##*/}.pre-stow-backup"
+    fi
 
     # CASE 1: nothing at the target -> Stow can create it freely.
     if [ ! -e "$target" ] && [ ! -L "$target" ]; then echo NOOP; exit 0; fi
@@ -261,8 +267,18 @@
       fi
     fi
 
-    # CASE 4: an unmanaged file/dir is in the way: back it up once, then remove it
+    # CASE 4: an unmanaged file/dir is in the way: back it up, then remove it
     # so Stow can place its links. Emit CHANGED so Ansible reports this honestly.
+    if [ -n "$backup_dir" ]; then
+      if [ ! -d "$backup_dir" ]; then
+        install -d -m 0700 -o '{{ dotfiles_user }}' -g '{{ dotfiles_user }}' -- "$backup_dir"
+      fi
+      if [ -e "$backup" ] || [ -L "$backup" ]; then
+        snapshot=$(mktemp -d -- "$backup.XXXXXXXX")
+        chown '{{ dotfiles_user }}:{{ dotfiles_user }}' "$snapshot"
+        backup="$snapshot/${target##*/}"
+      fi
+    fi
     if [ ! -e "$backup" ] && [ ! -L "$backup" ]; then
       cp -a "$target" "$backup"
       chown -h '{{ dotfiles_user }}:{{ dotfiles_user }}' "$backup"

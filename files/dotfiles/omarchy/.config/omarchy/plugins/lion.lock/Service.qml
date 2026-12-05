@@ -686,7 +686,9 @@ Item {
 
   Process {
     id: readlinkProc
-    command: ["bash", "-c", "path=$(readlink -f -- \"$1\") && printf '%s\\n%s\\n' \"$path\" \"$(stat -Lc %Y:%s -- \"$path\" 2>/dev/null)\"", "_", root.currentBackgroundLink]
+    // Theme refreshes can leave a link to a wallpaper that has been renamed.
+    // An empty result lets the lock use its plain background until repaired.
+    command: ["bash", "-c", "path=$(readlink -e -- \"$1\") && signature=$(stat -Lc '%y:%s:%i' -- \"$path\" 2>/dev/null) && printf '%s\\n%s\\n' \"$path\" \"$signature\" || printf '\\n'", "_", root.currentBackgroundLink]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
