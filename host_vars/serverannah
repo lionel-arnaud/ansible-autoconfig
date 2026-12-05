@@ -134,6 +134,7 @@ backup_paths:
 # These are only Serverannah-specific additions. The role's main exclusion
 # list continues to protect live database directories and Caddy's active log.
 backup_exclude_paths_extra:
+  - /opt/docuseal/postgres
   - /home/lion/Obsidian/Lion/.stversions
   - /home/lion/Obsidian/Biomemory/.stversions
 backup_database_dumps:
@@ -223,6 +224,10 @@ homepage_published_ports:
   - "192.168.1.100:3000:3000"
 server_bentopdf_enabled: true
 server_docuseal_enabled: true
+docuseal_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
+docuseal_db_container_data_dir: /var/lib/postgresql
+docuseal_require_existing_database: true
 server_axelor_enabled: true
 server_game_timer_enabled: true
 server_parental_broadcast_enabled: true

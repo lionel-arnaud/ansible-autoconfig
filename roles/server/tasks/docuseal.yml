@@ -15,7 +15,7 @@
     # The official image runs as uid/gid 2000 and persists uploads, completed
     # documents, and local app state below /data/docuseal.
     - {path: "{{ docuseal_data_dir }}", owner: "2000", group: "2000", mode: "0750"}
-    # postgres:18-alpine runs its server as uid/gid 70. The parent must be
+    # Alpine PostgreSQL runs its server as uid/gid 70. The parent must be
     # traversable by that user as well as the cluster contents it creates.
     - {path: "{{ docuseal_db_data_dir }}", owner: "70", group: "70", mode: "0700"}
     - {path: "{{ docuseal_secret_dir }}", mode: "0700"}
@@ -41,12 +41,36 @@
     name: "{{ docuseal_network_name }}"
     state: present
 
-- name: Pull DocuSeal PostgreSQL image
+- name: Check whether the pinned DocuSeal PostgreSQL image exists locally
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - inspect
+      - --format
+      - "{{ '{{.Id}}' }}"
+      - "{{ docuseal_db_image }}"
+  register: docuseal_db_local_image
+  changed_when: false
+  failed_when: false
+  when: "'@' in docuseal_db_image"
+
+- name: Pull the selected DocuSeal PostgreSQL image
   community.docker.docker_image:
     name: "{{ docuseal_db_image }}"
     source: pull
-    force_source: true
+    force_source: "{{ '@' not in docuseal_db_image }}"
   register: docuseal_db_image_pull
+  when: "'@' not in docuseal_db_image or docuseal_db_local_image.rc != 0"
+
+- name: Validate the DocuSeal PostgreSQL bind mount and cluster
+  ansible.builtin.import_tasks: postgres-cluster-guard.yml
+  vars:
+    postgres_guard_service: DocuSeal
+    postgres_guard_image: "{{ docuseal_db_image }}"
+    postgres_guard_mount: "{{ docuseal_db_container_data_dir }}"
+    postgres_guard_directory: "{{ docuseal_db_data_dir }}"
+    postgres_guard_require_existing: "{{ docuseal_require_existing_database }}"
 
 - name: Run DocuSeal PostgreSQL
   community.docker.docker_container:
@@ -58,9 +82,8 @@
     restart_policy: unless-stopped
     networks:
       - name: "{{ docuseal_network_name }}"
-    # PostgreSQL 18 images store clusters under this versioned directory.
     volumes:
-      - "{{ docuseal_db_data_dir }}:/var/lib/postgresql/18/docker"
+      - "{{ docuseal_db_data_dir }}:{{ docuseal_db_container_data_dir }}"
     env:
       POSTGRES_DB: "{{ docuseal_db_name }}"
       POSTGRES_USER: "{{ docuseal_db_user }}"
@@ -74,6 +97,8 @@
       - exec
       - "{{ docuseal_db_container_name }}"
       - pg_isready
+      - -h
+      - 127.0.0.1
       - -U
       - "{{ docuseal_db_user }}"
       - -d
@@ -83,6 +108,31 @@
   retries: 30
   delay: 2
   until: docuseal_db_ready.rc == 0
+
+- name: Verify the restored DocuSeal schema before starting the application
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ docuseal_db_container_name }}"
+      - psql
+      - -XAt
+      - -v
+      - ON_ERROR_STOP=1
+      - -U
+      - "{{ docuseal_db_user }}"
+      - -d
+      - "{{ docuseal_db_name }}"
+      - -c
+      - >-
+        SELECT to_regclass('public.schema_migrations') IS NOT NULL
+          AND to_regclass('public.users') IS NOT NULL
+          AND to_regclass('public.submissions') IS NOT NULL
+          AND to_regclass('public.active_storage_blobs') IS NOT NULL;
+  register: docuseal_db_schema
+  changed_when: false
+  failed_when: docuseal_db_schema.rc != 0 or docuseal_db_schema.stdout | trim != 't'
+  when: docuseal_require_existing_database | bool
 
 - name: Pull DocuSeal image
   community.docker.docker_image:

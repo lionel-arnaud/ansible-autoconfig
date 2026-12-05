@@ -1,0 +1,53 @@
+---
+- name: Inspect the selected PostgreSQL image environment
+  ansible.builtin.command:
+    argv:
+      - docker
+      - image
+      - inspect
+      - --format
+      - "{{ '{{range .Config.Env}}{{println .}}{{end}}' }}"
+      - "{{ postgres_guard_image }}"
+  register: postgres_guard_environment
+  changed_when: false
+
+- name: Locate PGDATA in the selected PostgreSQL image
+  ansible.builtin.set_fact:
+    postgres_guard_pgdata: >-
+      {{ (postgres_guard_environment.stdout_lines
+          | select('match', '^PGDATA=') | first | default('PGDATA=')).split('=', 1)[1] }}
+
+- name: Require PGDATA to live inside the managed mount
+  ansible.builtin.assert:
+    that:
+      - >-
+        postgres_guard_pgdata == postgres_guard_mount
+        or postgres_guard_pgdata.startswith(postgres_guard_mount ~ '/')
+    fail_msg: "The {{ postgres_guard_service }} database bind mount does not cover the image's PGDATA."
+
+- name: Locate the PostgreSQL cluster version file
+  ansible.builtin.stat:
+    path: "{{ postgres_guard_directory ~ postgres_guard_pgdata[postgres_guard_mount | length:] ~ '/PG_VERSION' }}"
+  register: postgres_guard_version_file
+
+- name: Require a restored cluster before replacing PostgreSQL
+  ansible.builtin.assert:
+    that: postgres_guard_version_file.stat.isreg | default(false)
+    fail_msg: "Restore the {{ postgres_guard_service }} database to the managed data directory before starting PostgreSQL."
+  when: postgres_guard_require_existing | bool
+
+- name: Verify the existing PostgreSQL cluster major version
+  when: postgres_guard_version_file.stat.exists
+  block:
+    - name: Read the existing PostgreSQL cluster major version
+      ansible.builtin.slurp:
+        src: "{{ postgres_guard_version_file.stat.path }}"
+      register: postgres_guard_cluster_version
+
+    - name: Refuse a PostgreSQL image and cluster version mismatch
+      ansible.builtin.assert:
+        that:
+          - >-
+            ('PG_MAJOR=' ~ (postgres_guard_cluster_version.content | b64decode | trim))
+            in postgres_guard_environment.stdout_lines
+        fail_msg: "The {{ postgres_guard_service }} cluster major version does not match the selected PostgreSQL image."

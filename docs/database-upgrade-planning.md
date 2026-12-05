@@ -43,7 +43,7 @@ updates. An image bump is not a substitute for these independent migrations:
 | Service | Deployed source | Proposed target | Current decision |
 | --- | --- | --- | --- |
 | Umami | PostgreSQL 15 | 19 | Migrated on December 5 after a verified managed cutover and rollback rehearsal. |
-| DocuSeal | PostgreSQL 18 | 19 | Verify application support, restore a Borg dump and rehearse signing/document flows in isolation first. |
+| DocuSeal | PostgreSQL 18 | 19 | Migrated on December 5 after a Borg restore, signing test and managed rollback rehearsal. |
 | Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
 | Dinnizer | PostgreSQL 17 | 19 | Migrated the Serverannah override on December 5; see the production cutover below. |
 
@@ -460,3 +460,32 @@ empty application-data directory returned HTTP 500; copying persisted state
 made the basic readiness test pass. Neither test exercised login, signing,
 email, document recovery, Borg restore or rollback. Production was not
 switched over.
+
+### DocuSeal PostgreSQL 19 rehearsal and production cutover, 2026-12-05
+
+The pre-cutover Borg archive restored into isolated PostgreSQL 18.7 and 19.0
+clusters. All 46 public tables matched by row count and content hash, and
+sequence state and locale matched. DocuSeal 3.4.0 verified checksums and readable
+pages for all nine archived PDFs using the application-data directory from the
+same archive. A temporary administrator signed in; a separate synthetic signer
+opened a capability link, uploaded a signature, completed the form, and
+downloaded the resulting PDF. Recreating both containers preserved all table
+fingerprints and the exact signed PDF. No external email was sent.
+
+Ansible rejected a missing cluster, a mount that did not cover `PGDATA`, and a
+wrong `PG_VERSION` before replacing the running database. A managed
+18 → 19 → 18 rehearsal preserved all 46 table fingerprints. A repeat deployment
+on 19 preserved the database container.
+
+Production paused writes at 12:09:27 UTC. The final dump checksum and all 46
+table fingerprints matched the isolated restore and production PostgreSQL 19.0
+before reopening traffic. The isolated application also passed its Rails
+migration check and verified all nine PDFs. Public health and sign-in returned
+HTTP 200 by 12:10:09 UTC. The PostgreSQL 19 cluster is in `19/docker` under
+`/opt/docuseal/postgres-19`, mounted at `/var/lib/postgresql`.
+
+The original `/opt/docuseal/postgres` cluster and `docuseal-db-pg18-retained`
+container remain stopped. The final dump, checksum and comparisons are under
+`/var/lib/autoconfig-migration/docuseal-pg18-to-19-20261205/production.Bp8i76`.
+After traffic has reopened, reconcile new database and document writes before
+returning to PostgreSQL 18.
