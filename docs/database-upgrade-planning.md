@@ -230,6 +230,23 @@ Do not assume a downgrade can use upgraded data files. Review future
 major-version changes for a supported path and application compatibility before
 merging.
 
+### Nextcloud 11.8 to 12.3 cutover plan
+
+Use a logical dump and a fresh MariaDB 12.3 data directory. Keep the 11.8
+directory and exact image available for rollback. The rehearsed target image
+is `mariadb@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba`.
+
+Before any production cutover, pause Nextcloud requests and cron, then take
+a final logical dump and a consistent copy or snapshot of the application
+and data directories. Restore into 12.3 and compare the schema inventory and
+data fingerprints before starting Nextcloud. Keep public writes and cron
+paused while checking authenticated access, WebDAV, and the production-only
+external storage configuration through controlled access. Roll back before
+reopening writes if those checks fail: stop Nextcloud and 12.3, restore the
+matching app and data snapshot, reconnect to the retained 11.8 cluster, and
+verify service before resuming requests and cron. Reconcile any subsequent
+writes before rolling back after reopening production.
+
 ### AuMenuIlYA 11.4 to 11.8, 2026-11-29
 
 The production upgrade was performed during an agreed maintenance window.
@@ -495,6 +512,11 @@ timers. The local Borg archive `serverannah-2026-12-05T12-12-10` restored into
 isolated PostgreSQL 19.0. All 46 table fingerprints matched the production
 cutover and DocuSeal opened all nine archived PDFs. Borg excluded both raw
 cluster directories.
+
+The same archive was downloaded from the Google Drive Borg mirror and restored
+into a separate PostgreSQL 19.0 instance. All 46 table fingerprints matched
+the production cutover and DocuSeal verified all nine PDFs again using the
+off-site application data.
 
 ### Axelor PostgreSQL 19 rehearsal, 2026-12-05
 
