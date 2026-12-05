@@ -596,6 +596,12 @@ excluded both raw clusters and restored the PostgreSQL 19.0 dump and
 application data. The restored database had all 1,175 public tables, and an
 isolated administrator session opened the accounting-move listing.
 
+After refreshing the Google Drive Borg mirror, the same post-cutover archive
+was restored from the downloaded off-site repository. All 1,175 table
+fingerprints and sequence states matched the local post-cutover restore.
+The isolated app served the frontend and application-info endpoint, and an
+administrator signed in and opened the accounting-move listing.
+
 The original `/opt/axelor/postgres` cluster and
 `axelor-db-pg16-retained` container remain stopped. The final dump,
 checksum, and validation records are in the root-only
