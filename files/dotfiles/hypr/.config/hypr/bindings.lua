@@ -15,8 +15,7 @@ hl.unbind("ALT + SPACE")
 
 -- Personal bindings ported from the pre-quattro Hyprland .conf config.
 hl.unbind("SUPER + SHIFT + F")
-hl.unbind("SUPER + SHIFT + E")
-o.bind("SUPER + SHIFT + E", "File manager", { launch = "nautilus --new-window" })
+o.rebind("SUPER + SHIFT + E", "File manager", { omarchy = "files" })
 
 hl.unbind("SUPER + SHIFT + W")
 o.bind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
@@ -47,11 +46,12 @@ o.bind("SUPER + SHIFT + V", "Speak clipboard", "tts-clip")
 
 hl.unbind("SUPER + SHIFT + S")
 o.bind("SUPER + SHIFT + S", "Hyprmon", { tui = "hyprmon" })
-o.bind("SUPER + SHIFT + CTRL + S", "External only", [[sh -c '[ "$(hyprctl monitors | grep -c Monitor)" -gt 1 ] && hyprctl keyword monitor "eDP-1, disable"']])
-o.bind("SUPER + SHIFT + ALT + S", "Laptop screen on", [[hyprctl keyword monitor "eDP-1, preferred, auto, 1.25"]])
+o.bind("SUPER + SHIFT + CTRL + S", "External only", "omarchy hyprland monitor internal off")
+o.bind("SUPER + SHIFT + ALT + S", "Laptop screen on", "omarchy hyprland monitor internal on")
 
 o.bind("SUPER + SHIFT + ESCAPE", "Suspend", "systemctl suspend")
-o.bind("SUPER + SHIFT + code:49", "Restart Espanso", "espanso restart")
+-- Keep this key for Espanso instead of moving a window to the Quake console.
+o.rebind("SUPER + SHIFT + code:49", "Restart Espanso", "espanso restart")
 
 local numpad_workspaces = {
   KP_End = 1,
@@ -72,9 +72,9 @@ for key, workspace in pairs(numpad_workspaces) do
 end
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
--- Remove these lines to give the keys back to applications.
+-- Replacing Super+Ctrl+X keeps dictation from also opening Omarchy's Agents panel.
 if o.dictation_installed and o.dictation_installed() then
-  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
 

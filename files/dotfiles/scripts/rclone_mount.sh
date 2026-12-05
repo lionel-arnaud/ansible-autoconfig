@@ -7,5 +7,5 @@
 
 # rclone --vfs-cache-mode writes mount Google\ Drive\ Perso: ~/Google\ Drive\ Perso &
 
-#trying new vfs "full" mode....as well as skip drive shortcuts (i can alsways make shortcuts directly into nautilus)
+# Use full VFS caching and skip Google Drive shortcuts.
 rclone --drive-skip-shortcuts --vfs-cache-mode full mount Google\ Drive\ Perso: ~/Google\ Drive\ Perso &

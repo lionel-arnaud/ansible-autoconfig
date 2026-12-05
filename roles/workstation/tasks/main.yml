@@ -63,28 +63,6 @@
       tags:
         - workstation_rclone_gdrive
 
-    - name: Configure persistent Nautilus full-text search locations
-      when: workstation_localsearch_enabled | bool
-      tags:
-        - workstation_localsearch
-      block:
-        - name: Detect installed LocalSearch support
-          ansible.builtin.shell: |
-            command -v localsearch >/dev/null || exit 127
-            gsettings list-schemas
-          become: true
-          become_user: "{{ workstation_user }}"
-          check_mode: false
-          changed_when: false
-          failed_when: workstation_localsearch_schemas.rc not in [0, 127]
-          register: workstation_localsearch_schemas
-
-        - name: Configure LocalSearch when its CLI and settings schema are available
-          ansible.builtin.import_tasks: localsearch.yml
-          when:
-            - workstation_localsearch_schemas.rc == 0
-            - "'org.freedesktop.Tracker3.Miner.Files' in workstation_localsearch_schemas.stdout_lines"
-
     - name: Configure astronomical night light
       ansible.builtin.import_tasks: astronomical_nightlight.yml
       when: workstation_astronomical_nightlight_enabled | bool

@@ -114,43 +114,15 @@ workstation_rclone_gdrive_enabled: false
 workstation_rclone_gdrive_remote: "Google Drive Perso"
 workstation_rclone_gdrive_user: "{{ workstation_user }}"
 workstation_rclone_gdrive_mount_point: "{{ workstation_home }}/Google Drive Perso"
-# An optional stable user-facing link to the mount.  Keeping a FUSE mount
-# outside $HOME lets LocalSearch index it as a distinct root; the link
-# preserves existing shell, Nautilus, and application paths below $HOME.
+# An optional stable user-facing link to the mount for existing bookmarks,
+# applications, and shell commands.
 workstation_rclone_gdrive_compatibility_link: ""
-# When a mount moves, Nautilus bookmarks must point at its real URI rather than
-# the compatibility symlink.  Nautilus passes a bookmark URI to LocalSearch;
-# an alias URI cannot match the indexed URI below the external mount point.
-workstation_rclone_gdrive_bookmark_uri_rewrites: []
 workstation_rclone_gdrive_options:
   - --drive-skip-shortcuts
   - --vfs-cache-mode
   - full
   - --vfs-cache-max-age
   - 72h
-
-# LocalSearch is GNOME/Nautilus' persistent metadata and full-text indexer
-# (formerly Tracker). It includes extractors for PDF and plain text, which
-# covers Markdown and .txt files. Paths listed here are added explicitly so
-# mount points below $HOME are not silently skipped by the normal home-folder
-# crawl. Rebuilding on a large rclone mount downloads every eligible document
-# once, so it is opt-in and guarded by a durable completion marker.
-workstation_localsearch_enabled: false
-workstation_localsearch_recursive_directories: []
-# Locations formerly managed as LocalSearch roots but no longer wanted.  This
-# is primarily useful when relocating a mount so an obsolete nested root does
-# not remain in the persistent Tracker configuration.
-workstation_localsearch_remove_directories: []
-# Directories excluded from the normal recursive crawl by an empty `.nomedia`
-# marker. The marker leaves the files intact, but prevents their metadata and
-# contents from appearing in LocalSearch/Nautilus search results.
-workstation_localsearch_nomedia_directories: []
-# Filename glob patterns excluded from LocalSearch before metadata extraction.
-# Unlike `.nomedia`, these keep the containing directory searchable.
-workstation_localsearch_ignored_files: []
-workstation_localsearch_initialize: false
-workstation_localsearch_initialization_marker: >-
-  {{ workstation_home }}/.local/state/ansible-autoconfig/localsearch-initialized
 
 # Chromium New Tab Page seeding.
 #

@@ -17,7 +17,7 @@ hl.on("hyprland.start", function()
 	-- `attach` without a name restores and attaches the most recently used
 	-- session. Session names are case-sensitive (the saved one is `Default`).
 	launch_on_slot(4, "alacritty -e tuios attach")
-	launch_on_slot(6, "nautilus")
+	launch_on_slot(6, "folio")
 	launch_on_slot(5, "obsidian")
 	-- Google Drive is mounted by the rclone-gdrive-mount systemd user service
 	-- (roles/workstation/tasks/rclone_gdrive.yml), not launched here. Running

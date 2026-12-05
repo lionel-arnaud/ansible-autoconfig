@@ -352,6 +352,30 @@
   register: dotfiles_repoint
   changed_when: "'CHANGED' in dotfiles_repoint.stdout"
 
+# Stow cannot find this retired link after its source directory disappears
+# from the scripts package. Only remove the link owned by this checkout.
+- name: Inspect the retired Nautilus script link
+  ansible.builtin.stat:
+    path: "{{ dotfiles_home }}/.local/share/nautilus/scripts/Run Python in Terminal"
+    follow: false
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  register: base_dotfiles_retired_nautilus_script
+  when: "'scripts' in dotfiles_stow_packages"
+
+- name: Remove the retired Nautilus script link
+  ansible.builtin.file:
+    path: "{{ dotfiles_home }}/.local/share/nautilus/scripts/Run Python in Terminal"
+    state: absent
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  when:
+    - "'scripts' in dotfiles_stow_packages"
+    - base_dotfiles_retired_nautilus_script.stat.islnk | default(false)
+    - >-
+      base_dotfiles_retired_nautilus_script.stat.lnk_source ==
+      dotfiles_source_dir ~ '/scripts/.local/share/nautilus/scripts/Run Python in Terminal'
+
 # Stow remains the symlink engine, while Ansible decides which packages are safe
 # to apply on this host.
 #
