@@ -42,7 +42,7 @@ updates. An image bump is not a substitute for these independent migrations:
 
 | Service | Deployed source | Proposed target | Current decision |
 | --- | --- | --- | --- |
-| Umami | PostgreSQL 15 | 19 | Verify application support, restore a Borg dump and rehearse the application against an isolated target first. |
+| Umami | PostgreSQL 15 | 19 | Isolated restore, application, and persistence checks passed. Managed cutover and rollback still need rehearsal. |
 | DocuSeal | PostgreSQL 18 | 19 | Verify application support, restore a Borg dump and rehearse signing/document flows in isolation first. |
 | Axelor | PostgreSQL 16 | 19 | Verify Axelor support and restore and application-test in isolation first. |
 | Dinnizer | PostgreSQL 17 | 19 | Migrated the Serverannah override on December 5; see the production cutover below. |
@@ -393,6 +393,29 @@ restored database had 27 public tables and 26 completed Prisma migrations.
 The container was removed. This verifies that this archived dump can be loaded,
 not that all data, credentials, other application files, or off-site copies
 are recoverable.
+
+### Umami PostgreSQL 19 restore rehearsal, 2026-12-05
+
+The Umami SQL dump in Borg archive `serverannah-2026-12-05T10-18-14`
+was restored into isolated PostgreSQL 15.19 and 19.0 containers. All 30
+public tables matched by row count and content hash, including the 27
+completed Prisma migrations. Encoding and locale also matched. The
+PostgreSQL 19 image installed `pgcrypto` 1.4 in place of 1.3 and passed a
+SHA-256 digest smoke test.
+
+The app ran the same Umami 3.5.0 image as production, with temporary secrets
+and no published port. Heartbeat, sign-in with a temporary account, website
+creation and retrieval, and analytics ingestion passed. The test pageview
+and all table fingerprints survived recreation of both containers. PostgreSQL
+reopened the cluster at `19/docker` under the `/var/lib/postgresql` bind
+mount. The root-only verification records are in
+`/var/lib/autoconfig-migration/umami-pg15-to-19-20261205/trial.7eAsrG`.
+
+Production remains on 15.19. The rehearsal did not exercise the production
+proxy, existing credentials or two-factor authentication, or the Ansible
+cutover and rollback. Before a production migration, rehearse the managed
+image and mount changes with a separate target directory and verify
+rollback to the retained PostgreSQL 15 cluster before resuming writes.
 
 ## DocuSeal 3.4 rehearsal, 2026-11-29
 
