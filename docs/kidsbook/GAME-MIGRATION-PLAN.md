@@ -15,11 +15,12 @@ Wild Hearts; preserve these existing installations. Overcooked! 2 is still in
 his HDD Steam library. A separate HDD backup at
 `/home/oscar/steam-migration-backups/Overcooked! 2` passed a checksum comparison
 on 2026-12-04; recheck it if the source changes before moving. Romy's SSD
-library directory exists but has not yet been registered in her Steam.
-On 2026-12-06 Romy's Steam instead had an empty `/tmp/SteamLibrary` registered.
-Do not install games there: remove that registration through Steam and register
-the prepared permanent directory before moving games. Her Storage screen was
-active with selections, so it was left untouched.
+library is also registered in her Steam. An empty `/tmp/SteamLibrary` was
+removed from Steam on 2026-12-06 and replaced by the permanent directory.
+Checksum-verified HDD backups of Romy's Guacamelee! 2, Boomerang Fu, TUNIC,
+Sonic Origins and Overcooked! 2 are in `/home/romy/steam-migration-backups/`.
+The original Steam installations remained on HDD when these backups were made;
+the Steam moves are still pending. Recheck backups if the originals change.
 
 The children have matching Steam build IDs for several games including
 Overcooked! 2, Guacamelee! 2, Dicey Dungeons, Boomerang Fu, Alba, TOEM and
@@ -57,8 +58,7 @@ the safe sharing model, with the original HDD trees retained.
   Separate private, user-owned SSD directories have been prepared at
   `/opt/kidsbook-games/steam-libraries/oscar` and
   `/opt/kidsbook-games/steam-libraries/romy` using the opt-in
-  `steam_ssd_libraries` HP tag. Oscar's is registered; Romy's must still be
-  added through her Steam Storage UI before moving her games.
+  `steam_ssd_libraries` HP tag. Both are registered in their owners' Steam.
 - Both children have Boomerang Fu, Dicey Dungeons, Guacamelee! 2, TOEM, Alba
   and A Short Hike. Their size alone does not establish an SSD benefit.
   Boomerang Fu supports local multiplayer and Steam Cloud; do not assume its
