@@ -21,10 +21,12 @@ Checksum-verified HDD backups of Romy's Guacamelee! 2, Boomerang Fu, TUNIC,
 Sonic Origins and Overcooked! 2 are in `/home/romy/steam-migration-backups/`.
 Steam subsequently moved Romy's Overcooked! 2, Sonic Origins, TUNIC,
 Boomerang Fu, Dicey Dungeons, Alba, TOEM and A Short Hike to her SSD library.
-The last four were included unintentionally in the batch; HDD copies are being
-made from their SSD installations. The original five backups were made before
-the move. Steam reported TUNIC as busy despite an installed SSD manifest; verify
-its files and launch before relying on it. Guacamelee! 2's move failed because
+The last four were included unintentionally in the batch; HDD copies made from
+their SSD installations passed checksum comparison. The original five backups
+were made before the move. Checksum comparison of the four moved original
+backups found only directory timestamp differences, not file differences.
+Steam reported TUNIC as busy despite an installed SSD manifest; test its launch
+before relying on it. Guacamelee! 2's move failed because
 Steam could not overwrite a file in its destination Proton prefix; its manifest
 and game directory remain on HDD. Investigate before retrying; do not overwrite
 or remove either prefix. Steam moved some per-user Proton prefixes to the SSD
