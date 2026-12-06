@@ -19,8 +19,17 @@ library is also registered in her Steam. An empty `/tmp/SteamLibrary` was
 removed from Steam on 2026-12-06 and replaced by the permanent directory.
 Checksum-verified HDD backups of Romy's Guacamelee! 2, Boomerang Fu, TUNIC,
 Sonic Origins and Overcooked! 2 are in `/home/romy/steam-migration-backups/`.
-The original Steam installations remained on HDD when these backups were made;
-the Steam moves are still pending. Recheck backups if the originals change.
+Steam subsequently moved Romy's Overcooked! 2, Sonic Origins, TUNIC,
+Boomerang Fu, Dicey Dungeons, Alba, TOEM and A Short Hike to her SSD library.
+The last four were included unintentionally in the batch; HDD copies are being
+made from their SSD installations. The original five backups were made before
+the move. Steam reported TUNIC as busy despite an installed SSD manifest; verify
+its files and launch before relying on it. Guacamelee! 2's move failed because
+Steam could not overwrite a file in its destination Proton prefix; its manifest
+and game directory remain on HDD. Investigate before retrying; do not overwrite
+or remove either prefix. Steam moved some per-user Proton prefixes to the SSD
+along with their games; they remain separate from Oscar's. Launch and save
+continuity remain unverified. SSD free space after the move was about 37 GiB.
 
 The children have matching Steam build IDs for several games including
 Overcooked! 2, Guacamelee! 2, Dicey Dungeons, Boomerang Fu, Alba, TOEM and
