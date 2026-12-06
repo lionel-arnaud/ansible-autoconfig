@@ -25,6 +25,31 @@
         line: "127.0.1.1\tkidsbook"
       tags: [never, hp_hostname]
 
+    - name: Disable automatic screen locking for child accounts
+      ansible.builtin.shell: |
+        set -eu
+        uid=$(id -u {{ item | quote }})
+        if [ -S "/run/user/$uid/bus" ]; then
+          runuser -u {{ item | quote }} -- env XDG_RUNTIME_DIR="/run/user/$uid" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+            gsettings get apps.light-locker lock-after-screensaver | grep -qx 'uint32 0' && exit 0
+          runuser -u {{ item | quote }} -- env XDG_RUNTIME_DIR="/run/user/$uid" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+            gsettings set apps.light-locker lock-after-screensaver 0
+        else
+          runuser -u {{ item | quote }} -- dbus-run-session -- \
+            gsettings get apps.light-locker lock-after-screensaver | grep -qx 'uint32 0' && exit 0
+          runuser -u {{ item | quote }} -- dbus-run-session -- \
+            gsettings set apps.light-locker lock-after-screensaver 0
+        fi
+        echo changed
+      args:
+        executable: /bin/bash
+      loop: [oscar, romy]
+      register: kidsbook_hp_auto_lock
+      changed_when: "'changed' in kidsbook_hp_auto_lock.stdout"
+      tags: [never, child_auto_lock]
+
     - name: Install the supported NVIDIA driver branch
       ansible.builtin.apt:
         name: nvidia-driver-580
