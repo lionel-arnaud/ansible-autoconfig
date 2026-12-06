@@ -13,7 +13,7 @@ savannarchome
 raspi
 
 [kids]
-# Linux Mint 22.3 (XFCE) on an old MacBook, reached as daddy@192.168.1.41.
+# Linux Mint 22.3 on the replacement HP; see host_vars/kidsbook for its address.
 # Strict timekpr parental controls + learning/gaming apps via the kids role.
 kidsbook
 

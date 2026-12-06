@@ -16,6 +16,10 @@ his HDD Steam library. A separate HDD backup at
 `/home/oscar/steam-migration-backups/Overcooked! 2` passed a checksum comparison
 on 2026-12-04; recheck it if the source changes before moving. Romy's SSD
 library directory exists but has not yet been registered in her Steam.
+On 2026-12-06 Romy's Steam instead had an empty `/tmp/SteamLibrary` registered.
+Do not install games there: remove that registration through Steam and register
+the prepared permanent directory before moving games. Her Storage screen was
+active with selections, so it was left untouched.
 
 The children have matching Steam build IDs for several games including
 Overcooked! 2, Guacamelee! 2, Dicey Dungeons, Boomerang Fu, Alba, TOEM and

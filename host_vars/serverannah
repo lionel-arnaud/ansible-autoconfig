@@ -260,11 +260,15 @@ server_tailscale_enabled: true
 # exit node and use the tailnet DNS configuration to receive Pi-hole filtering.
 server_tailscale_advertise_exit_node: true
 pihole_policy_import_enabled: true
-# The restrictive Pi-hole profile applies only to Kidsbook's static DHCP lease.
+# Pi-hole runs in a container that may not see LAN MAC addresses. Keep the
+# replacement HP's current address here until its router DHCP reservation is
+# transferred to 192.168.1.41; the MAC alone did not match in testing.
 # The role removes Pi-hole's implicit Default-group link before assigning rules.
 pihole_kids_profile_enabled: true
 pihole_kids_profile_clients:
   - 192.168.1.41
+  - 192.168.1.31
+  - "e8:9e:b4:05:f2:a1"
 
 # Pi-hole local DNS records — short names every LAN client resolves via
 # 192.168.1.100 (Pi-hole). Lets every device on the homelab refer to the

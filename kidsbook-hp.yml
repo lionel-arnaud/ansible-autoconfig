@@ -13,6 +13,18 @@
         fail_msg: This playbook is only for the replacement HP Pavilion 15-cc5xx.
       tags: [always]
 
+    - name: Set the replacement hostname to kidsbook
+      ansible.builtin.hostname:
+        name: kidsbook
+      tags: [never, hp_hostname]
+
+    - name: Set the local hostname mapping
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s+'
+        line: "127.0.1.1\tkidsbook"
+      tags: [never, hp_hostname]
+
     - name: Install the supported NVIDIA driver branch
       ansible.builtin.apt:
         name: nvidia-driver-580
