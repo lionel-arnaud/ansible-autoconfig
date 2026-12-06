@@ -3,6 +3,30 @@
 Snapshot: 2026-12-04; inspect current state before acting. This is a plan, not
 permission to overwrite progress, remove installations or modify the MacBook.
 
+## Capacity and priorities update (2026-12-06)
+
+The preference is to fit as many games as practical on the SSD and share game
+files where safe, while retaining per-user saves and rollback copies. The SSD
+had approximately 59 GiB free. Reserve space for system updates and normal
+operation rather than filling it completely.
+
+Oscar's Steam SSD library is registered and already contains TUNIC and Sayonara
+Wild Hearts; preserve these existing installations. Overcooked! 2 is still in
+his HDD Steam library. A separate HDD backup at
+`/home/oscar/steam-migration-backups/Overcooked! 2` passed a checksum comparison
+on 2026-12-04; recheck it if the source changes before moving. Romy's SSD
+library directory exists but has not yet been registered in her Steam.
+
+The children have matching Steam build IDs for several games including
+Overcooked! 2, Guacamelee! 2, Dicey Dungeons, Boomerang Fu, Alba, TOEM and
+A Short Hike. Matching build IDs alone do not prove identical files or safe
+multi-user operation. Steam-managed games should remain in independently
+owned libraries and be moved with Steam's Storage UI; do not replace them with
+a shared writable library or unsupported links merely to deduplicate them.
+Prioritize games both children play, balancing the benefit of individual SSD
+copies against remaining capacity. Existing shared imported game copies are
+the safe sharing model, with the original HDD trees retained.
+
 ## Findings and priorities
 
 - Platypus, LEGO Party!, Nickelodeon All-Star Brawl 2 and Rivals of Aether II
@@ -26,12 +50,11 @@ permission to overwrite progress, remove installations or modify the MacBook.
   Steam's own Storage move is preferable to a shared writable Steam library.
   Steam manifest last-played timestamps identify Romy's Sonic Origins and
   Oscar's Overcooked! 2 as stronger candidates than the other accounts' copies.
-  Each user's Steam currently lists only their existing home library.
   Separate private, user-owned SSD directories have been prepared at
   `/opt/kidsbook-games/steam-libraries/oscar` and
   `/opt/kidsbook-games/steam-libraries/romy` using the opt-in
-  `steam_ssd_libraries` HP tag. Each must be added by its owner through Steam's
-  Storage UI before using Steam to move that user's games.
+  `steam_ssd_libraries` HP tag. Oscar's is registered; Romy's must still be
+  added through her Steam Storage UI before moving her games.
 - Both children have Boomerang Fu, Dicey Dungeons, Guacamelee! 2, TOEM, Alba
   and A Short Hike. Their size alone does not establish an SSD benefit.
   Boomerang Fu supports local multiplayer and Steam Cloud; do not assume its
