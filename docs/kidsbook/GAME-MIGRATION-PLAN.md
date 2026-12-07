@@ -5,6 +5,16 @@ permission to overwrite progress, remove installations or modify the MacBook.
 
 ## Capacity and priorities update (2026-12-06)
 
+Update 2026-12-07: Steam moved Oscar's Overcooked! 2, TOEM, A Short Hike,
+Alba, Dicey Dungeons and Boomerang Fu to his SSD library. Approximately 25 GiB
+remained free. Game and prefix backups are in each child's
+`~/steam-migration-backups/pre-move-20261207-150922/`; game launch and save
+continuity still need checking. Steam canceled both children's Guacamelee! 2
+moves with a conflicting `igd10iumd64.dll` in the destination Proton prefix.
+Both remain registered on HDD; preserve the prefixes and backups while
+investigating. The temporary 48-hour sleep inhibitor expires automatically or
+on reboot.
+
 The preference is to fit as many games as practical on the SSD and share game
 files where safe, while retaining per-user saves and rollback copies. The SSD
 had approximately 59 GiB free. Reserve space for system updates and normal
