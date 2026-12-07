@@ -133,6 +133,7 @@ backup_paths:
 # These are only Serverannah-specific additions. The role's main exclusion
 # list continues to protect live database directories and Caddy's active log.
 backup_exclude_paths_extra:
+  - /opt/nextcloud/db
   - /opt/docuseal/postgres
   - /opt/axelor/postgres
   - /home/lion/Obsidian/Lion/.stversions
@@ -447,6 +448,10 @@ server_reverse_proxy_sites:
     # a LAN device that reaches 4096 directly still hits basic auth.
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
+# Keep the 11.8 data directory available for rollback.
+nextcloud_db_image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+nextcloud_db_data_dir: "{{ nextcloud_root_dir }}/db-12.3"
+nextcloud_db_require_existing: true
 nextcloud_managed_users:
   - uid: lion
     display_name: lion

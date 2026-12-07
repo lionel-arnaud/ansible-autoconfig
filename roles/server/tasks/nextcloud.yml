@@ -1,4 +1,16 @@
 ---
+- name: Check for an initialized Nextcloud database directory
+  ansible.builtin.stat:
+    path: "{{ nextcloud_db_data_dir }}/mysql"
+  register: nextcloud_db_system_directory
+  when: nextcloud_db_require_existing | bool
+
+- name: Refuse to initialize an empty Nextcloud database during a cutover
+  ansible.builtin.assert:
+    that: nextcloud_db_system_directory.stat.isdir | default(false)
+    fail_msg: "Restore the Nextcloud database into {{ nextcloud_db_data_dir }} before starting the managed container."
+  when: nextcloud_db_require_existing | bool
+
 - name: Ensure Nextcloud root-managed directories exist
   ansible.builtin.file:
     path: "{{ item }}"
@@ -285,6 +297,20 @@
   delay: "{{ nextcloud_wait_delay }}"
   until: nextcloud_db_ping.rc == 0
   no_log: true
+
+- name: Verify the restored Nextcloud schema with the application database account
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ nextcloud_db_container_name }}"
+      - sh
+      - -c
+      - 'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mariadb -h127.0.0.1 -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "$1"'
+      - sh
+      - "SELECT 1 FROM {{ nextcloud_db_table_prefix }}appconfig LIMIT 0; SELECT 1 FROM {{ nextcloud_db_table_prefix }}filecache LIMIT 0;"
+  changed_when: false
+  when: nextcloud_db_require_existing | bool
 
 # The official image bootstraps the app and data layout for us, while Ansible
 # keeps the persistent paths and secret material under control.
