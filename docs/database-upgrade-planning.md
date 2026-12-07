@@ -305,6 +305,12 @@ verified the mount. The public route reopened at 13:55:34 UTC. The public
 status endpoint reported 35.0.3, the authenticated SSD listing returned
 HTTP 207 through the public route, and cron ran after reopening.
 
+The first post-cutover Borg job succeeded. Archive
+`serverannah-2026-12-07T14-01-36` excluded both raw MariaDB directories.
+Its MariaDB 12.3.4 logical dump restored in isolation, all 162 tables
+passed `mariadb-check`, and Nextcloud 35.0.3 started from the archived
+application and data.
+
 The original `/opt/nextcloud/db` cluster and `nextcloud-db-mariadb11-retained`
 container remain stopped. The final dump, checksum, app/data snapshot and
 validation records are under
