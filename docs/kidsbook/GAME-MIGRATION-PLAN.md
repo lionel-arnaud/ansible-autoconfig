@@ -5,6 +5,13 @@ permission to overwrite progress, remove installations or modify the MacBook.
 
 ## Capacity and priorities update (2026-12-06)
 
+Update 2026-12-07 evening: With Steam stopped and parent approval, both
+Guacamelee! 2 installations, prefixes, shader caches and manifests were copied
+to their owners' SSD libraries, and the HDD manifests renamed out of Steam's
+scan. HDD game data and backups remain. This works around the open Proton
+DriverStore case-collision issue; check Steam recognition, launch and save
+continuity in each child's session. SSD free space was approximately 20 GiB.
+
 Update 2026-12-07: Steam moved Oscar's Overcooked! 2, TOEM, A Short Hike,
 Alba, Dicey Dungeons and Boomerang Fu to his SSD library. Approximately 25 GiB
 remained free. Game and prefix backups are in each child's
