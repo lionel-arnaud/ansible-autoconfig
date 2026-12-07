@@ -247,6 +247,23 @@ matching app and data snapshot, reconnect to the retained 11.8 cluster, and
 verify service before resuming requests and cron. Reconcile any subsequent
 writes before rolling back after reopening production.
 
+Serverannah's cutover configuration pins 12.3.4 and mounts
+`/opt/nextcloud/db-12.3`; the original `/opt/nextcloud/db` remains excluded
+from Borg alongside the active raw database. Ansible checks for an initialized
+data directory and verifies the Nextcloud schema using the application database
+account before starting the app.
+
+For the cutover, suspend and verify that the Nextcloud cron, Ansible pull,
+and Borg backup jobs are inactive. With the production app stopped, take the
+final dump and copy the app and data. Validate the final state with a private
+application instance and the same pinned images. Mount the external SSD
+read-only for the private check and verify that an existing permitted user can
+list it. Keep the public app stopped while restoring the final dump into the
+production 12.3 directory; compare it before allowing app startup. Retain the
+original 11.8.6 container and image. Apply the Nextcloud role only after the
+private checks pass and verify public health, then resume managed jobs and
+verify that Borg can restore the new logical dump.
+
 ### Nextcloud MariaDB 12.3 rehearsal, 2026-12-05
 
 Local Borg archive `serverannah-2026-12-05T12-35-50` supplied the logical

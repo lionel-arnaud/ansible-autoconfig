@@ -467,6 +467,7 @@ nextcloud_data_dir: "{{ nextcloud_root_dir }}/data"
 nextcloud_secret_dir: /etc/ansible/secrets
 nextcloud_db_container_name: nextcloud-db
 nextcloud_db_image: mariadb:11
+nextcloud_db_require_existing: false
 # Nextcloud's database checker recommends at least 128 MB. A 256 MB redo log
 # reduces checkpoint pressure during file syncs and upgrades without consuming
 # meaningful space on the server.
