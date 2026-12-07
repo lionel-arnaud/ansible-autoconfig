@@ -69,8 +69,8 @@ screenguard_adjustment_step_minutes: 1
 # logout immediate when the allowance reaches zero.
 screenguard_preserve_tasks_on_lock: false
 screenguard_lockout_grace_minutes: 0
-# Primary child-time controller. ScreenGuard enforces the narrow 15/30-minute
-# limits and permitted hours; Timekpr remains the looser fallback.
+# ScreenGuard is the time-limit controller. These schedules and limits seed new
+# profiles only; subsequent changes belong to the ScreenGuard dashboard.
 screenguard_profiles:
   - {username: oscar, display_name: Oscar}
   - {username: romy, display_name: Romy}
