@@ -255,14 +255,13 @@ account before starting the app.
 
 For the cutover, suspend and verify that the Nextcloud cron, Ansible pull,
 and Borg backup jobs are inactive. With the production app stopped, take the
-final dump and copy the app and data. Validate the final state with a private
-application instance and the same pinned images. Mount the external SSD
-read-only for the private check and verify that an existing permitted user can
-list it. Keep the public app stopped while restoring the final dump into the
-production 12.3 directory; compare it before allowing app startup. Retain the
-original 11.8.6 container and image. Apply the Nextcloud role only after the
-private checks pass and verify public health, then resume managed jobs and
-verify that Borg can restore the new logical dump.
+final dump and copy the app and data. Restore the final dump into the
+production 12.3 directory and compare it before starting the managed app under
+a private container name with cron disabled. Verify that an existing permitted
+user can list the external SSD without writing to it. Retain the original
+11.8.6 container and image. Give the app its public container name only after
+the private checks pass. Verify public health, resume managed jobs, and verify
+that Borg can restore the new logical dump.
 
 ### Nextcloud MariaDB 12.3 rehearsal, 2026-12-05
 
@@ -290,6 +289,27 @@ cron passed again. Production remained on MariaDB 11.8.6 throughout. The
 external SSD storage was neither mounted nor tested. Root-only rehearsal
 records are in
 `/var/lib/autoconfig-migration/nextcloud-mariadb12-20261205.ManFt9`.
+
+### Nextcloud production cutover to MariaDB 12.3.4, 2026-12-07
+
+The first attempt returned to 11.8.6 before permitting writes on 12.3.4: the
+targeted Ansible invocation omitted host facts. The original instance
+reported healthy afterwards. The corrected run paused writes at 13:53:23 UTC
+and took a new logical dump and app/data snapshot. The dump checksum passed;
+all 162 table names, engines and the logical row-data hash matched on 12.3.4.
+
+Ansible deployed Nextcloud 35.0.3 against the restored database under a
+private container name. Authenticated WebDAV upload, download, update and
+deletion passed; an existing permitted user listed `/SSD_1TO`; and Nextcloud
+verified the mount. The public route reopened at 13:55:34 UTC. The public
+status endpoint reported 35.0.3, the authenticated SSD listing returned
+HTTP 207 through the public route, and cron ran after reopening.
+
+The original `/opt/nextcloud/db` cluster and `nextcloud-db-mariadb11-retained`
+container remain stopped. The final dump, checksum, app/data snapshot and
+validation records are under
+`/var/lib/autoconfig-migration/nextcloud-production-20261207.XD6rEw`.
+Rolling back after writes were reopened requires reconciling later changes.
 
 ### AuMenuIlYA 11.4 to 11.8, 2026-11-29
 
