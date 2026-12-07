@@ -41,6 +41,9 @@ http://{{ site.hostname }} {
     # Redirect non-canonical hosts in the proxy itself so applications can keep
     # a single public URL and avoid duplicate host handling.
     redir {{ site.redirect_to }}{{ '{uri}' }} {{ site.redirect_status | default(308) }}
+{% elif site.hostname == excaliself_hostname and (excaliself_proxy_owner.stdout | default('') | trim != 't') %}
+    # Protect first-run setup until the owner account exists.
+    respond "Whiteboard setup in progress" 503
 {% else %}
 {% if server_reverse_proxy_hsts_enabled and server_reverse_proxy_auto_https %}
     # Tell browsers to stick to HTTPS for this host (HSTS).

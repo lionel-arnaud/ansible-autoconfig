@@ -92,14 +92,14 @@
         server: local-docker
         container: frigate
         showStats: true
-    - Excalidraw:
+    - Excaliself:
         icon: mdi-draw
         href: https://draw.dinnizer.com/
-        description: Collaborative whiteboard (shared login)
+        description: Collaborative whiteboard with guest board links
         server: local-docker
-        container: excalidraw
+        container: excaliself
         showStats: true
-        siteMonitor: http://excalidraw/
+        siteMonitor: http://excaliself:3000/api/health
     - BentoPDF:
         icon: mdi-file-pdf-box
         href: https://pdf.dinnizer.com/

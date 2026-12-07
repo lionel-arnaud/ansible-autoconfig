@@ -255,12 +255,12 @@
     - server
     - dinnizer
 
-- name: Deploy Excalidraw
-  ansible.builtin.import_tasks: excalidraw.yml
-  when: server_excalidraw_enabled | default(false)
+- name: Deploy Excaliself
+  ansible.builtin.import_tasks: excaliself.yml
+  when: server_excaliself_enabled | bool
   tags:
     - server
-    - excalidraw
+    - excaliself
 
 - name: Deploy Jellyfin
   ansible.builtin.import_tasks: jellyfin.yml

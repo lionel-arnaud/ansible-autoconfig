@@ -112,7 +112,6 @@ backup_paths:
   # Recovery source for the ESP32 parental interphone. The ESP32 itself serves
   # the LAN UI, never this server.
   - /opt/parental-broadcast
-  - /opt/excalidraw
   - /opt/docuseal
   - /opt/axelor
   - /opt/uptime-kuma
@@ -244,8 +243,7 @@ dinnizer_db_container_data_dir: /var/lib/postgresql
 dinnizer_require_existing_database: true
 server_nextcloud_enabled: true
 server_frigate_enabled: true
-server_excalidraw_enabled: true
-excalidraw_guest_accounts: [guest-01, guest-02, guest-03, guest-04, guest-05]
+server_excaliself_enabled: true
 server_jellyfin_enabled: true
 # Keep Pi-hole on the LAN address so systemd-resolved can continue to own the
 # host loopback resolver while household clients use serverannah directly.
@@ -414,18 +412,9 @@ server_reverse_proxy_sites:
     upstream_tls_insecure_skip_verify: true
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
-  - hostname: "{{ excalidraw_hostname }}"
-    # Authelia grants guest accounts access to this host only.
-    basic_auth: true
-    auth_provider: authelia
-    basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
-    upstream: "{{ excalidraw_container_name }}:80"
-    routes:
-      - path: /socket.io/*
-        upstream: "{{ excalidraw_room_container_name }}:80"
-      - path: /storage/api/v2/*
-        strip_prefix: /storage
-        upstream: "{{ excalidraw_storage_container_name }}:8080"
+  - hostname: "{{ excaliself_hostname }}"
+    # Excaliself authenticates the owner and authorizes guests by board link.
+    upstream: "{{ excaliself_container_name }}:3000"
   - hostname: trader.dinnizer.com
     upstream: trader-dashboard:80
     # A static page, rendered on the Pi and pushed nightly. Behind the shared

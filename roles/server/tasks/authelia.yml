@@ -87,28 +87,20 @@
   changed_when: false
   no_log: true
 
-- name: Install the Excalidraw guest account manager
-  ansible.builtin.template:
-    src: excalidraw-guests.py.j2
-    dest: /usr/local/sbin/excalidraw-guests
+- name: Write the Authelia user database
+  ansible.builtin.copy:
+    dest: "{{ authelia_root_dir }}/config/users_database.yml"
     owner: root
     group: root
-    mode: "0700"
-
-- name: Write the Authelia user database
-  ansible.builtin.command:
-    argv:
-      - /usr/local/sbin/excalidraw-guests
-      - sync
-    stdin: >-
-      {{ {authelia_username: {
+    mode: "0600"
+    content: >-
+      {{ {'users': {authelia_username: {
         'displayname': authelia_display_name,
         'password': authelia_password_hash.stdout | trim,
         'email': authelia_email,
         'groups': ['admins']
-      }} | to_json }}
+      }}} | to_nice_yaml }}
   register: authelia_users_config
-  changed_when: authelia_users_config.stdout == 'updated'
   no_log: true
 
 - name: Write Authelia configuration
@@ -173,3 +165,12 @@
   until: authelia_health.rc == 0
   retries: 30
   delay: 2
+
+- name: Remove retired Excalidraw guest account files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /usr/local/sbin/excalidraw-guests
+    - "{{ authelia_secret_dir }}/excalidraw-guests.json"
+    - "{{ authelia_secret_dir }}/excalidraw-guests.lock"

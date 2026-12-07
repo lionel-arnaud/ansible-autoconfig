@@ -1,0 +1,113 @@
+---
+- name: Create the Excaliself secrets directory
+  ansible.builtin.file:
+    path: "{{ excaliself_secret_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Generate persistent Excaliself secrets
+  ansible.builtin.shell: |
+    umask 077
+    openssl rand -hex 32 > {{ (excaliself_secret_dir ~ '/' ~ item) | quote }}
+  args:
+    creates: "{{ excaliself_secret_dir }}/{{ item }}"
+  loop:
+    - postgres-password
+    - auth-secret
+  no_log: true
+
+- name: Read Excaliself secrets
+  ansible.builtin.slurp:
+    src: "{{ excaliself_secret_dir }}/{{ item }}"
+  loop:
+    - postgres-password
+    - auth-secret
+  register: excaliself_secrets
+  no_log: true
+
+- name: Pull replacement images before retiring Excalidraw
+  community.docker.docker_image:
+    name: "{{ item }}"
+    source: pull
+    force_source: true
+  loop:
+    - "{{ excaliself_image }}"
+    - "{{ excaliself_db_image }}"
+
+- name: Remove the retired Excalidraw containers
+  community.docker.docker_container:
+    name: "{{ item }}"
+    state: absent
+  loop:
+    - excalidraw
+    - excalidraw-room
+    - excalidraw-storage
+    - excalidraw-redis
+
+- name: Remove the retired Excalidraw private network
+  community.docker.docker_network:
+    name: excalidraw-storage
+    state: absent
+
+- name: Remove the retired Excalidraw data directory
+  ansible.builtin.file:
+    path: /opt/excalidraw
+    state: absent
+
+- name: Ensure the Excaliself proxy network exists
+  community.docker.docker_network:
+    name: "{{ server_reverse_proxy_network_name }}"
+    state: present
+
+- name: Ensure the Excaliself database network is private
+  community.docker.docker_network:
+    name: "{{ excaliself_db_network }}"
+    internal: true
+    state: present
+
+- name: Create the Excaliself PostgreSQL volume
+  community.docker.docker_volume:
+    name: "{{ excaliself_db_volume }}"
+    state: present
+
+- name: Run Excaliself PostgreSQL
+  community.docker.docker_container:
+    name: "{{ excaliself_db_container_name }}"
+    image: "{{ excaliself_db_image }}"
+    state: healthy
+    healthy_wait_timeout: 120
+    restart_policy: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "excaliself", "-d", "excaliself"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - "{{ excaliself_db_volume }}:/var/lib/postgresql/data"
+    networks:
+      - name: "{{ excaliself_db_network }}"
+    env:
+      POSTGRES_DB: excaliself
+      POSTGRES_USER: excaliself
+      POSTGRES_PASSWORD: "{{ excaliself_secrets.results[0].content | b64decode | trim }}"
+  no_log: true
+
+- name: Run the single Excaliself collaboration server
+  community.docker.docker_container:
+    name: "{{ excaliself_container_name }}"
+    image: "{{ excaliself_image }}"
+    state: healthy
+    healthy_wait_timeout: 120
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ server_reverse_proxy_network_name }}"
+      - name: "{{ excaliself_db_network }}"
+    env:
+      DATABASE_URL: >-
+        {{ 'postgresql://excaliself:' ~ (excaliself_secrets.results[0].content | b64decode | trim)
+           ~ '@' ~ excaliself_db_container_name ~ ':5432/excaliself' }}
+      BETTER_AUTH_SECRET: "{{ excaliself_secrets.results[1].content | b64decode | trim }}"
+      BASE_URL: "https://{{ excaliself_hostname }}"
+  no_log: true

@@ -354,22 +354,15 @@ dinnizer_wait_retries: 30
 dinnizer_wait_delay: 5
 dinnizer_cloudinary_url: ""
 
-server_excalidraw_enabled: false
-excalidraw_guest_accounts: []
-# The stock image points at Excalidraw's hosted collaboration services. This
-# fork supports a self-hosted relay and storage via runtime configuration.
-excalidraw_hostname: draw.dinnizer.com
-excalidraw_container_name: excalidraw
-excalidraw_image: alswl/excalidraw:v0.18.1-fork-b2
-excalidraw_room_container_name: excalidraw-room
-excalidraw_room_image: alswl/excalidraw-room-go:v0.1.0
-excalidraw_storage_container_name: excalidraw-storage
-excalidraw_storage_image: alswl/excalidraw-storage-backend:v2023.11.11
-excalidraw_redis_container_name: excalidraw-redis
-excalidraw_redis_image: redis:7.4-alpine
-excalidraw_redis_data_dir: /opt/excalidraw/redis
-excalidraw_network_name: autoconfig-services
-excalidraw_storage_network_name: excalidraw-storage
+server_excaliself_enabled: false
+excaliself_hostname: draw.dinnizer.com
+excaliself_container_name: excaliself
+excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.1
+excaliself_db_container_name: excaliself-db
+excaliself_db_image: postgres:17-alpine
+excaliself_db_volume: excaliself-postgres
+excaliself_db_network: excaliself-private
+excaliself_secret_dir: /etc/ansible/secrets/excaliself
 
 server_jellyfin_enabled: false
 # Jellyfin is a fully free, open-source media server. It replaces what Plex

@@ -435,7 +435,7 @@ storage), and Watchtower (fights the role's deliberate ownership of image pulls)
     - [x] Jellyfin reading media from SSD_1TO (Plex removed)
     - [ ] Dictation app/server (voxtype, whisper, etc.) ? Need to be discussed
           before.
-    - [x] Excalidraw at draw.dinnizer.com ([Authelia guest logins](docs/excalidraw-guests.md), invite-link collaboration, encrypted room storage)
+    - [x] Excaliself at draw.dinnizer.com (private whiteboards and [revocable guest links](https://excaliself.com/docs/sharing/))
     - [ ] have docker-compose to try new dockers easily (Tryton, ERPNext, Hermes
           agent, Odysseus by PewDiePie, etc.)
 - [x] **aumenuilya**:
