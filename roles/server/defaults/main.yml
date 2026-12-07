@@ -508,7 +508,7 @@ nextcloud_acl_packages_by_family:
 # the "transactional file locking uses the database" and "no memory cache"
 # setup warnings and genuinely speeds Nextcloud up. Off by default; hosts opt in.
 nextcloud_redis_enabled: false
-nextcloud_redis_image: redis:7-alpine
+nextcloud_redis_image: redis:8-alpine
 nextcloud_redis_container_name: nextcloud-redis
 nextcloud_redis_data_dir: "{{ nextcloud_root_dir }}/redis"
 nextcloud_redis_port: 6379
@@ -949,7 +949,7 @@ aumenuilya_import_dir: "{{ aumenuilya_root_dir }}/import"
 aumenuilya_secret_dir: /etc/ansible/secrets
 aumenuilya_db_container_name: aumenuilya-db
 aumenuilya_app_container_name: aumenuilya
-aumenuilya_db_image: mariadb:13.0
+aumenuilya_db_image: mariadb:13.1
 # The live Pi site has been updated beyond the old 2022 backup. Track the modern
 # PHP line explicitly instead of pinning the restored container to old WP/PHP.
 aumenuilya_wordpress_image: wordpress:php8.2-apache
