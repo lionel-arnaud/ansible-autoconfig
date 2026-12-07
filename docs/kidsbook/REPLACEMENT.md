@@ -6,15 +6,14 @@ hand.
 
 ## Before Replacing
 
-Status on 2026-12-06: the HP is named `kidsbook` and is reachable at its current
-DHCP address, `192.168.1.31`. Its Wi-Fi MAC is `e8:9e:b4:05:f2:a1`. The Pi-hole
-restricted profile includes that address and its MAC, but testing showed that
-the container could not identify the client by MAC alone. The address must be
-reserved on the router (preferably transfer the old `192.168.1.41` reservation
-while the MacBook is offline), and the inventory and Pi-hole client list updated
-to match. Until then, a lease change can remove the HP's restriction and an
-address reassignment could incorrectly restrict another device. Avoid running
-the old machine under the same hostname while both are on the network.
+Status on 2026-12-07: the HP is named `kidsbook` and is reachable at
+`192.168.1.31`; its Wi-Fi MAC is `e8:9e:b4:05:f2:a1`. The parent reports
+reserving its DHCP address on the router; the reservation itself was not
+independently inspected. Pi-hole's restricted profile covers `192.168.1.31`
+and the MAC, but testing showed that the container could not identify the
+client by MAC alone. Verify the reservation is for `192.168.1.31`, especially
+after a renewal; if it differs, update the inventory and Pi-hole client list.
+Avoid running the old machine under the same hostname while both are online.
 
 1. Ensure the backup job has completed successfully and restore a sample file.
 2. Record the new machine's Wi-Fi MAC address and update its DHCP reservation to

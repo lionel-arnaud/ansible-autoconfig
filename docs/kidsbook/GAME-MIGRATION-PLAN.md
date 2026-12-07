@@ -58,8 +58,9 @@ the safe sharing model, with the original HDD trees retained.
   Existing scores were found in all three users' prefixes, including multiple
   Oscar prefixes and Romy profiles. The approved experimental score-only sync
   combines entries across the populated profiles while leaving other fields
-  alone; the initial run merged 39 distinct records. The game has not yet been
-  checked visually and cloud conflict behavior remains unverified.
+  alone; the initial run merged 39 distinct records. On 2026-12-07 the parent
+  reported the shared scoreboard was confirmed in Oscar's session the previous
+  day; cloud conflict behavior remains unverified.
 - Sonic Origins is installed for daddy and Romy, about 8 GB per manifest;
   Overcooked! 2 is installed for both children, about 8 GB each. Measure load
   times and play frequency before selecting either for an individual SSD move.
