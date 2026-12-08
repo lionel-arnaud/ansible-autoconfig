@@ -1,0 +1,46 @@
+---
+- name: Create Share Note data directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - /opt/share-note
+    - /opt/share-note/db
+    - /opt/share-note/userfiles
+    - /etc/ansible/secrets
+
+- name: Generate Share Note server salt once
+  ansible.builtin.shell: |
+    umask 077
+    openssl rand -hex 32 > /etc/ansible/secrets/share-note-salt
+  args:
+    creates: /etc/ansible/secrets/share-note-salt
+  no_log: true
+
+- name: Read Share Note server salt
+  ansible.builtin.slurp:
+    src: /etc/ansible/secrets/share-note-salt
+  register: share_note_salt
+  no_log: true
+
+- name: Run Share Note server
+  community.docker.docker_container:
+    name: share-note
+    image: ghcr.io/note-sx/server@sha256:da2931f40c4079687e78b09d66104ba60bcc5b899d962a3c32ad55c8ed26eaad
+    state: started
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ server_reverse_proxy_network_name }}"
+    env:
+      BASE_WEB_URL: https://share.dinnizer.com
+      HASH_SALT: "{{ share_note_salt.content | b64decode | trim }}"
+      FOLDER_PREFIX: "0"
+      MAXIMUM_UPLOAD_SIZE_MB: "5"
+      ALLOW_NEW_USERS: "true"
+    volumes:
+      - /opt/share-note/db:/notesx/db
+      - /opt/share-note/userfiles:/notesx/userfiles
+  no_log: true

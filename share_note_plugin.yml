@@ -1,0 +1,34 @@
+---
+- name: Install Share Note in the synced Obsidian vault
+  hosts: savannarchome
+  become: false
+  vars:
+    share_note_plugin_dir: /home/lion/Documents/Obsidian/Perso/.obsidian/plugins/share-note
+    share_note_version: "1.6.2"
+  tasks:
+    - name: Create plugin directory
+      ansible.builtin.file:
+        path: "{{ share_note_plugin_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Download official Share Note release
+      ansible.builtin.command:
+        argv:
+          - curl
+          - -fsSL
+          - -o
+          - "{{ share_note_plugin_dir }}/{{ item }}"
+          - "https://github.com/alangrainger/share-note/releases/download/{{ share_note_version }}/{{ item }}"
+        creates: "{{ share_note_plugin_dir }}/{{ item }}"
+      loop:
+        - main.js
+        - manifest.json
+        - styles.css
+
+    - name: Set the self-hosted server for a new installation
+      ansible.builtin.copy:
+        dest: "{{ share_note_plugin_dir }}/data.json"
+        content: '{"server":"https://share.dinnizer.com"}'
+        mode: "0600"
+        force: false

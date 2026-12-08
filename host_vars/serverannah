@@ -88,6 +88,7 @@ disk_monitor_mounts:
   - /mnt/SSD_512
   - /mnt/verbatim
 backup_paths:
+  - /opt/share-note
   - /opt/aumenuilya
   - /opt/nextcloud
   - /opt/pihole
@@ -324,6 +325,7 @@ server_netplan_config: |
             - 1.1.1.1
 server_reverse_proxy_enabled: true
 server_notes_publish_enabled: true
+server_share_note_enabled: true
 server_authelia_enabled: true
 # Generation 1 is the original persistent session secret. Bumping to 2 revokes
 # every existing Authelia session after the November 2026 password rotation.
@@ -355,6 +357,12 @@ server_reverse_proxy_published_ports:
   - 80:80
   - 443:443
 server_reverse_proxy_sites:
+  - hostname: share.dinnizer.com
+    upstream: share-note:3000
+    basic_auth: true
+    auth_provider: basic
+    basic_auth_only_paths: [/v1/account/*]
+    basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: notes.dinnizer.com
     upstream: notes-publish:80
   - hostname: auth.dinnizer.com

@@ -1050,6 +1050,20 @@ notes are filtered out. A failed build leaves the previous public site in place,
 so a failed unpublish must be retried. The builder is pinned to Quartz 5.5.0 and
 has no network access at publication time.
 
+### Sharing a single Obsidian note
+
+The self-hosted Share Note service at `share.dinnizer.com` is separate from the
+public Quartz site. Install its Obsidian plugin with
+`ansible-playbook -i hosts share_note_plugin.yml`, enable it in the Perso vault,
+then connect it from its settings. The connection page requires the existing
+shared Caddy credentials; shared note pages do not require a login.
+
+Use **Share current note** in Obsidian's command palette to publish and copy a
+link. Re-share after editing; use **Delete this shared note** to remove a share.
+Anyone holding the link can forward it or save a copy. Encrypted note content
+does not imply encrypted attachments. The plugin adds share metadata to the
+source note. Service data and its generated salt are included in server backups.
+
 ### Seeding Uptime Kuma Monitors
 
 Uptime Kuma 1.x has **no REST API for monitors** — `/api/monitors` returns the

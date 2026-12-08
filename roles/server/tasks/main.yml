@@ -146,6 +146,12 @@
   tags:
     - notes_publish
 
+- name: Deploy Share Note
+  ansible.builtin.import_tasks: share_note.yml
+  when: server_share_note_enabled | default(false)
+  tags:
+    - share_note
+
 - name: Configure Timeshift system snapshots
   ansible.builtin.import_tasks: timeshift.yml
   when: server_timeshift_enabled | default(false)
