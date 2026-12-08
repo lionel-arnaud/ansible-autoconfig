@@ -1,0 +1,21 @@
+---
+extends: default
+configuration:
+  pageTitle: Notes
+  baseUrl: notes.dinnizer.com
+  analytics: null
+  publishAssets: referenced
+  ignorePatterns:
+    - "Templates/**"
+    - "**/.obsidian/**"
+    - "**/.stversions/**"
+    - "**/*.canvas"
+    - "**/*.base"
+    - "**/*.excalidraw"
+plugins:
+  - source: "@quartz-community/explicit-publish"
+    enabled: true
+  - source: "@quartz-community/canvas-page"
+    enabled: false
+  - source: "@quartz-community/bases-page"
+    enabled: false

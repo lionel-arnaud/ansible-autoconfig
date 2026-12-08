@@ -323,6 +323,7 @@ server_netplan_config: |
             - 127.0.0.1
             - 1.1.1.1
 server_reverse_proxy_enabled: true
+server_notes_publish_enabled: true
 server_authelia_enabled: true
 # Generation 1 is the original persistent session secret. Bumping to 2 revokes
 # every existing Authelia session after the November 2026 password rotation.
@@ -354,6 +355,8 @@ server_reverse_proxy_published_ports:
   - 80:80
   - 443:443
 server_reverse_proxy_sites:
+  - hostname: notes.dinnizer.com
+    upstream: notes-publish:80
   - hostname: auth.dinnizer.com
     upstream: authelia:9091
   - hostname: aumenuilya.fr

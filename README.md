@@ -1019,6 +1019,37 @@ restarting the container does:
 docker restart pihole
 ```
 
+### Publishing Obsidian notes
+
+`https://notes.dinnizer.com` is a public static site. It uses the server's
+Syncthing copy of the `Lion — Obsidian` vault; it never serves the vault itself.
+Quartz publishes only notes explicitly marked with `publish: true` in their
+frontmatter. Markdown, headings, links, callouts and Mermaid are rendered by
+Quartz, not by Obsidian itself. Canvas and Bases are deliberately excluded.
+
+To publish a note, add a property in Obsidian:
+
+```yaml
+---
+publish: true
+---
+```
+
+Wait for Syncthing to finish, then run `ssh serverannah publish-notes`. Review
+the public result at `https://notes.dinnizer.com`. Re-run that command after
+edits; publishing is **manual**, not a background job. To unpublish, remove the
+property (or set it to `false`), synchronize, and run the command again. Existing
+URLs and copies already retrieved by visitors or search engines cannot be
+recalled.
+
+**Review before publishing:** the note and files it links to or embeds can be
+public, including PDFs or images. Names and links in a published note may reveal
+information even when the linked note itself is private. Do not mark sensitive
+notes for publication. Only referenced attachments are copied; unpublished
+notes are filtered out. A failed build leaves the previous public site in place,
+so a failed unpublish must be retried. The builder is pinned to Quartz 5.5.0 and
+has no network access at publication time.
+
 ### Seeding Uptime Kuma Monitors
 
 Uptime Kuma 1.x has **no REST API for monitors** — `/api/monitors` returns the

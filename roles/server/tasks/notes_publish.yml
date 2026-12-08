@@ -1,0 +1,93 @@
+---
+- name: Create notes publication directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "0755"
+  loop:
+    - {path: /opt/notes-publish, owner: root}
+    - {path: /opt/notes-publish/site, owner: lion}
+
+- name: Check out pinned Quartz release
+  ansible.builtin.git:
+    repo: https://github.com/jackyzha0/quartz.git
+    dest: /opt/notes-publish/quartz
+    version: ec55051880c91264d6fa1627448aee2d827b83e8
+  register: notes_quartz_checkout
+
+- name: Install Quartz build configuration
+  ansible.builtin.copy:
+    src: "notes-publish/{{ item.src }}"
+    dest: "/opt/notes-publish/quartz/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - {src: Dockerfile, dest: Dockerfile.notes}
+    - {src: quartz.config.yaml, dest: quartz.config.yaml}
+  register: notes_quartz_config
+
+- name: Check for the Quartz builder image
+  ansible.builtin.command: docker image inspect notes-quartz:5.5.0
+  register: notes_quartz_image
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Build the pinned Quartz builder
+  community.docker.docker_image:
+    name: notes-quartz:5.5.0
+    source: build
+    build:
+      path: /opt/notes-publish/quartz
+      dockerfile: Dockerfile.notes
+    force_source: true
+  when: notes_quartz_checkout.changed or notes_quartz_config.changed or notes_quartz_image.rc != 0
+
+- name: Install notes web server configuration
+  ansible.builtin.copy:
+    src: notes-publish/nginx.conf
+    dest: /opt/notes-publish/nginx.conf
+    owner: root
+    group: root
+    mode: "0644"
+  register: notes_nginx_config
+
+- name: Install manual notes publication command
+  ansible.builtin.copy:
+    src: notes-publish/publish-notes
+    dest: /usr/local/bin/publish-notes
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install empty initial homepage without overwriting published content
+  ansible.builtin.copy:
+    dest: /opt/notes-publish/site/index.html
+    content: |
+      <!doctype html><html><meta charset="utf-8"><title>Notes</title>
+      <h1>Notes</h1><p>No notes published yet.</p></html>
+    owner: lion
+    group: lion
+    mode: "0644"
+    force: false
+
+- name: Ensure notes web server network exists
+  community.docker.docker_network:
+    name: "{{ server_reverse_proxy_network_name }}"
+    state: present
+
+- name: Run notes web server
+  community.docker.docker_container:
+    name: notes-publish
+    image: nginx:alpine
+    state: started
+    restart_policy: unless-stopped
+    restart: "{{ notes_nginx_config.changed }}"
+    networks:
+      - name: "{{ server_reverse_proxy_network_name }}"
+    volumes:
+      - /opt/notes-publish/site:/usr/share/nginx/html:ro
+      - /opt/notes-publish/nginx.conf:/etc/nginx/conf.d/default.conf:ro

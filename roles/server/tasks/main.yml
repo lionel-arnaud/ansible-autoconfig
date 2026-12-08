@@ -140,6 +140,12 @@
     - server
     - trader_dashboard
 
+- name: Deploy opt-in Obsidian note publishing
+  ansible.builtin.import_tasks: notes_publish.yml
+  when: server_notes_publish_enabled | default(false)
+  tags:
+    - notes_publish
+
 - name: Configure Timeshift system snapshots
   ansible.builtin.import_tasks: timeshift.yml
   when: server_timeshift_enabled | default(false)
