@@ -59,6 +59,15 @@
   implemented and validated in that project before deployment. Direct changes
   are only for explicitly approved emergency/bootstrap work and must be
   reconciled into the playbook immediately afterward.
+- After completing meaningful homelab, Ansible, or household IT work, update
+  `~/Documents/Obsidian/Perso/✅ ToDo/🤖 Homelab.md` if the vault is available.
+  Add a short French entry under `Historique` in the note body: describe the
+  feature or outcome in one or two sentences, using the actual date or an
+  approximate week or month when supported. Group related changes and leave
+  implementation details in the repo. Distinguish committed changes from
+  deployments or tests actually verified. Remove completed items from `SubTask`
+  and preserve unrelated backlog items there. Keep this note as the single
+  place for the work history.
 - Always diagnose as exhaustively as possible with the tools at your disposition
   and the rights you have over files etc. in order to understand as precisely as
   possible the situation before proposing and eventually implementing a fix

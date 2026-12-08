@@ -22,12 +22,12 @@ two small businesses.
 | | Service | What it does |
 |---|---|---|
 | ☁️ | **Nextcloud** | Private Google-Drive replacement. Family photos, documents and calendars, on hardware we own. |
-| 📝 | **Obsidian vault sync** | Private Markdown knowledge vault, synchronized between laptop, server and phone with Syncthing. |
+| 📝 | **Obsidian** | Private vault sync across laptop, server and phone, with [opt-in publication](#publishing-obsidian-notes) and [single-note sharing](#sharing-a-single-obsidian-note). |
 | 🎬 | **Jellyfin** | The household's own Netflix — films, series and music streamed to any TV, tablet or phone. |
-| 📹 | **Frigate** | Security camera recording with on-device AI person detection. No footage ever leaves the house. |
-| 🛡️ | **Pi-hole** | Network-wide ad and tracker blocking. Every device on the WiFi is protected automatically. |
+| 📹 | **Frigate** | Local camera feeds and on-device detection. Recording and snapshots are currently disabled. |
+| 🛡️ | **Pi-hole** | DNS filtering on the home network and over Tailscale, with a stricter policy for Kidsbook. |
 | 🎲 | **Tabletop Timer** | A board-game turn timer, live at [tabletop-timer.com](https://tabletop-timer.com). |
-| 👧 | **Parental controls** | Screen-time limits and a curated app set on the kids' laptop. |
+| 👧 | **ScreenGuard** | Parent-managed screen-time limits, alongside a curated app set on Kidsbook. |
 | 📣 | **Parental interphone** | ESP32 speaker in the kids' room, controlled directly over home Wi-Fi; its recovery source is mirrored to the server. |
 
 ### 💼 For the businesses
@@ -37,7 +37,7 @@ two small businesses.
 | 🍽️ | **Au Menu Il Y A** | A live customer-facing site at [aumenuilya.fr](https://www.aumenuilya.fr). |
 | 🥗 | **Dinnizer** | A meal-planning web app — my own product, running in production. |
 | ✍️ | **DocuSeal** | Self-hosted document signing with HTTPS and a backed-up database. |
-| 🎨 | **Excalidraw** | Self-hosted collaborative whiteboard for sketching ideas. |
+| 🎨 | **Excaliself** | Private self-hosted whiteboards with revocable guest links. |
 | 📄 | **BentoPDF** | Private PDF toolkit — merge, split and convert without uploading confidential files to a random website. |
 | 🧾 | **Axelor trial** | An experimental, protected ERP setup and an idempotent Odoo-to-Axelor accounting importer — a migration tool, not a claim of a completed accounting migration. |
 
@@ -56,11 +56,11 @@ two small businesses.
 | 🔐 | **Caddy** | Front door for every site. Obtains and renews HTTPS certificates automatically. |
 | 🪪 | **Authelia + Tailscale** | Authentication for protected services and private access to the home network. |
 | 📊 | **Homepage** | One dashboard showing the health of everything at a glance. |
-| 💾 | **Borg + Timeshift** | Encrypted, deduplicated backups — *with a restore that has actually been tested on a clean machine.* |
+| 💾 | **Backups** | Encrypted Borg backups, a Drive copy of the server repository, a local data mirror, and a separate AWS Deep Archive workflow for selected data. [Coverage and restore tests](docs/serverannah-storage-backups.md). |
 | 🚨 | **Failure alerts** | If anything breaks, my phone knows before I do. |
 | 📈 | **Uptime Kuma** | Checks every public site from the outside, and warns before a certificate expires. |
 | 🚫 | **fail2ban** | Automatically bans hosts that try to brute-force their way in. |
-| 🔄 | **Dependency updates** | Scheduled Renovate updates are configured to automerge; ScreenGuard and TUIOS updates use verified PRs and phone notifications for manual merge. [Coverage, risks and limitations](docs/renovate.md). |
+| 🔄 | **Dependency updates** | Renovate is configured to merge eligible updates automatically. PostgreSQL and MariaDB images and Redis major updates require manual review, as do the separate verified ScreenGuard and TUIOS PRs. [Update policy](docs/renovate.md). |
 | 🕹️ | **Fleet pull** | One laptop command triggers updates across the fleet in parallel and reports each machine's actual result. |
 
 ---
@@ -69,10 +69,10 @@ two small businesses.
 
 | Machine | Role |
 |---|---|
-| 🗄️ **Server** | Headless Ubuntu box. Runs every service above in Docker. |
-| 💻 **Laptop** | Arch Linux / Hyprland daily driver — desktop, dotfiles and dev tooling. |
+| 🗄️ **Server** | Headless Ubuntu box for household and business services, networking, monitoring and backups. |
+| 💻 **Laptop** | Omarchy (Arch Linux / Hyprland) daily driver — desktop, dotfiles and dev tooling. |
 | 🍓 **Raspberry Pi** | Always-on bench, and home of the biotech research assistant. |
-| 👧 **Kids' laptop** | Old MacBook given a second life with Linux Mint and strict screen-time limits. |
+| 👧 **Kids' computer** | HP replacement for the old MacBook, with ScreenGuard, filtered DNS and separate Steam accounts. [Replacement runbook](docs/kidsbook/REPLACEMENT.md). |
 | 📱 **Pixel** | Debian Linux Terminal with the shared shell and CLI tools. |
 
 The machines check this repository **every night** and reconfigure themselves
@@ -101,8 +101,8 @@ to match. Config drift fixes itself while I sleep. The phone updates on demand.
   deliberate settings. Over 250 automated tests keep those promises in place.
 - **✅ Testing & automation** — linting and a custom test harness run on every
   commit, catching the class of bug that generic linters miss.
-- **🪟 Safe migration** — read-only Windows health checks and application
-  inventories help plan a replacement PC without changing the original.
+- **🪟 Safe migration** — read-only Windows checks inventory the original PC;
+  opt-in migration phases copy selected data and install apps on its replacement.
 - **📝 Documentation** — every non-obvious decision is written down with the
   reasoning behind it, so the *why* survives longer than my memory.
 
@@ -213,7 +213,14 @@ access. Its forced command starts only the target's pull service.
 Starship and zoxide. `ssh debian` connects from the laptop over Tailscale.
 See [Android Linux Terminal](docs/android-terminal.md) for setup and updates.
 
-### Friend’s Windows PC: read-only health and migration inventory
+### Kidsbook
+
+The HP took over the Kidsbook hostname and DNS policy. ScreenGuard settings
+are managed by parents, and Steam profiles and saves remain separate. See the
+[replacement runbook](docs/kidsbook/REPLACEMENT.md) and
+[game migration notes](docs/kidsbook/GAME-MIGRATION-PLAN.md).
+
+### Windows health checks and opt-in migration
 
 `windows_health.yml` is deliberately separate from `local.yml`: the latter
 contains Linux-only roles. The Windows play connects over the PC’s Tailscale IP
@@ -247,6 +254,11 @@ For read-only Thunderbird and Chrome profile-location discovery, run
 `ansible-playbook windows_migration_audit.yml` with the same log override.
 See [the Lenovo migration checklist](docs/windows-lenovo-migration.md) before
 copying profiles or installing software on the replacement PC.
+
+For the replacement PC, `windows_lenovo_migration.yml` runs preflight first.
+File restores, app installs and profile staging require explicit inputs.
+See the [migration runbook](docs/windows-lenovo-runbook.md) and
+[application setup notes](docs/windows-lenovo-applications.md).
 
 Install the declared control-node collections first when needed:
 
@@ -372,17 +384,19 @@ tells me when one of them stops".
 
 - [x] **Portable Kidsbook baseline.** Linux Mint (XFCE or Cinnamon) and Ubuntu
       GNOME are accepted explicitly; NetworkManager profiles are discovered at
-      runtime; Timekpr, Firefox policy, and Steam delivery are platform-mapped.
+      runtime; Firefox policy and Steam delivery are platform-mapped.
+- [x] **ScreenGuard is the primary screen-time control.** The active Kidsbook
+      uses parent-managed settings; legacy Timekpr was removed.
 - [x] **Remote failure reporting.** Kidsbook's automatic pull and personal-file
       backup failures publish to the shared ntfy channel through a root-only
       local topic file.
 - [x] **Personal file backup.** Standard user folders are mirrored to the
       server's restricted inbox and included in its encrypted Borg/off-site copy.
 - [ ] **Test the full role in a Mint Cinnamon VM.** Validate login/session,
-      Timekpr enforcement, Firefox policy, DNS policy, learning apps, Steam,
+      ScreenGuard enforcement, Firefox policy, DNS policy, learning apps, Steam,
       and one restore before changing the real laptop.
-- [ ] **Test the Ubuntu GNOME adapter in a VM.** Confirm Flatpak Steam, Timekpr
-      availability, and the Snap Firefox policy path for the selected release.
+- [ ] **Test the Ubuntu GNOME adapter in a VM.** Confirm Flatpak Steam,
+      ScreenGuard enforcement, and the Snap Firefox policy path.
 
 - [ ] **Trading agent: act on a changed call.** Changing an answer from yes to
       no stops new purchases, but does not yet sell a position already held:
@@ -894,8 +908,14 @@ Backups are Borg (see `roles/server/tasks/backup.yml`): a daily systemd timer
 dumps the databases and creates an archive of the `/opt/*` service dirs into an
 encrypted repo on the backup disk.
 
-For the wider homelab inventory, current coverage gaps, and the paused large
-data backup, see [Serverannah storage and backup inventory](docs/serverannah-storage-backups.md).
+The main data SSD has a separate local Borg repository and a mirror that runs
+after a successful data backup. For coverage, gaps, and recovery steps, see the
+[Serverannah storage and backup inventory](docs/serverannah-storage-backups.md).
+
+Recent database migrations moved Dinnizer, Umami, DocuSeal and the Axelor trial
+to PostgreSQL 19, and Nextcloud to MariaDB 12.3. See the
+[database migration and recovery notes](docs/database-upgrade-planning.md)
+for service-specific cutovers, restore results and remaining checks.
 
 - **Repo:** `/mnt/back-up/borg/serverannah` (encryption `repokey` — the key
   lives _in_ the repo, unlocked by the passphrase, so the repo + passphrase are
@@ -931,7 +951,11 @@ the binary's major version to the one that wrote the repo (currently `1.4.x`).
 
 Every local copy of the data lives in one room — the main SSD, the backup disk,
 the Timeshift disk. A fire, a theft or a flood takes all three at once, so the
-Borg repository is mirrored to Google Drive after every run.
+server Borg repository is mirrored to Google Drive after every server backup.
+Selected data can also be exported through the
+[AWS Deep Archive workflow](docs/serverannah-storage-backups.md#annual-aws-cold-archive).
+The first collection was uploaded and checksummed; the production restore
+spot check was still pending at the last verification.
 
 **How it works.** The backup runner does its normal `borg create` → `borg prune`
 → `borg compact`, then:
