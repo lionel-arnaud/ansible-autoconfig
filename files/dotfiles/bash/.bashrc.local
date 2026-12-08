@@ -109,10 +109,12 @@ alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo
 alias ap='sudo ansible-pull -U https://github.com/lionel-arnaud/ansible-autoconfig.git --vault-password-file ~/secret.txt -C main -d /opt/ansible-pull local.yml'
 
 # opencode shortcuts.
-# `c`  — left to Omarchy's default `opencode --auto` on Omarchy hosts. On
-#        non-Omarchy hosts (serverannah, etc.) this file is sourced last so
-#        it would shadow the default, which is why we deliberately do NOT
-#        redefine `c` here.
+# `c`  — keep an existing shortcut (including Omarchy's), otherwise provide
+#        the same `opencode --auto` shortcut on servers and other Bash hosts.
+if ! type -t c >/dev/null 2>&1; then
+  alias c='opencode --auto'
+fi
+
 # `ox` — drive the homelab opencode server from anywhere with LAN reach:
 #        the phone on the home Wi-Fi, savannarchome on the LAN, or any host
 #        pointed at the homelab DNS resolver. Uses serverannah.lan (Pi-hole
