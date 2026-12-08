@@ -41,7 +41,9 @@
 - name: Apply the DNS fallback without reconnecting the interface
   ansible.builtin.command:
     argv: [nmcli, device, reapply, "{{ ansible_facts.default_ipv4.interface }}"]
-  when: tailscale_router_live_dns.stdout_lines[:2] != [tailscale_router_pihole_dns, tailscale_router_address]
+  when: >-
+    (tailscale_router_live_dns.stdout.split('|') | map('trim') | list)[:2]
+    != [tailscale_router_pihole_dns, tailscale_router_address]
 
 - name: Set up Tailscale
   ansible.builtin.import_role:
