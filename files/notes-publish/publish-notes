@@ -46,5 +46,5 @@ fi
 
 # A failed build never touches the served directory. Removed notes disappear
 # from the public site on the next successful manual publication.
-rsync -r --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r "$work/output/" "$site/"
+rsync -r --perms --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r "$work/output/" "$site/"
 echo "Published to https://notes.dinnizer.com/"
