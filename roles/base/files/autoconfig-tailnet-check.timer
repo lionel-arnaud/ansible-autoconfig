@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Serverannah's private services every five minutes
+
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,143 @@
+---
+- name: Verify that the configured router is this host's IPv4 gateway
+  ansible.builtin.assert:
+    that: ansible_facts.get('default_ipv4', {}).get('gateway') == tailscale_router_address
+    fail_msg: "The active IPv4 gateway is not {{ tailscale_router_address }}; refusing to configure router forwarding."
+
+- name: Read the active NetworkManager connection
+  ansible.builtin.command:
+    argv: [nmcli, -g, GENERAL.CONNECTION, device, show, "{{ ansible_facts.default_ipv4.interface }}"]
+  register: tailscale_router_connection
+  changed_when: false
+  check_mode: false
+
+- name: Read the saved IPv4 DNS servers
+  ansible.builtin.command:
+    argv: [nmcli, -g, ipv4.dns, connection, show, "{{ tailscale_router_connection.stdout }}"]
+  register: tailscale_router_saved_dns
+  changed_when: false
+  check_mode: false
+
+- name: Keep Pi-hole first and add the router as a DNS fallback
+  ansible.builtin.command:
+    argv:
+      - nmcli
+      - connection
+      - modify
+      - "{{ tailscale_router_connection.stdout }}"
+      - ipv4.dns
+      - "{{ tailscale_router_pihole_dns }},{{ tailscale_router_address }}"
+  when: >-
+    (tailscale_router_saved_dns.stdout.split(',') | map('trim') | list)
+    != [tailscale_router_pihole_dns, tailscale_router_address]
+
+- name: Read the live IPv4 DNS servers
+  ansible.builtin.command:
+    argv: [nmcli, -g, IP4.DNS, device, show, "{{ ansible_facts.default_ipv4.interface }}"]
+  register: tailscale_router_live_dns
+  changed_when: false
+  check_mode: false
+
+- name: Apply the DNS fallback without reconnecting the interface
+  ansible.builtin.command:
+    argv: [nmcli, device, reapply, "{{ ansible_facts.default_ipv4.interface }}"]
+  when: tailscale_router_live_dns.stdout_lines[:2] != [tailscale_router_pihole_dns, tailscale_router_address]
+
+- name: Set up Tailscale
+  ansible.builtin.import_role:
+    name: tailscale_client
+
+- name: Install nftables for the router forwarding rules
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: Install the dedicated router forwarding rules
+  ansible.builtin.template:
+    src: autoconfig-router-forward.nft.j2
+    dest: /etc/autoconfig-router-forward.nft
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/nft --check --file %s
+  register: tailscale_router_rules
+
+- name: Install the router forwarding unit
+  ansible.builtin.copy:
+    src: autoconfig-router-forward.service
+    dest: /etc/systemd/system/autoconfig-router-forward.service
+    owner: root
+    group: root
+    mode: "0644"
+  register: tailscale_router_unit
+
+- name: Enable IPv4 forwarding behind the dedicated firewall
+  ansible.builtin.systemd_service:
+    name: autoconfig-router-forward.service
+    daemon_reload: "{{ tailscale_router_unit.changed }}"
+    enabled: true
+    state: "{{ 'restarted' if tailscale_router_rules.changed or tailscale_router_unit.changed else 'started' }}"
+
+- name: Check whether Tailscale has been enrolled
+  ansible.builtin.command: tailscale status --json
+  register: tailscale_router_status
+  changed_when: false
+  failed_when: false
+
+- name: Configure the enrolled Tailscale node
+  when:
+    - tailscale_router_status.rc | default(1) == 0
+    - (tailscale_router_status.stdout | from_json).BackendState == 'Running'
+  block:
+    - name: Read current Tailscale preferences
+      ansible.builtin.command: tailscale debug prefs
+      register: tailscale_router_prefs
+      changed_when: false
+      no_log: true
+
+    - name: Advertise only the router and keep the Pi's local DNS configuration
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - set
+          - "--advertise-routes={{ tailscale_router_address }}/32"
+          - --advertise-exit-node=false
+          - --accept-routes=false
+          - --accept-dns=false
+          - --snat-subnet-routes=true
+      vars:
+        prefs: "{{ tailscale_router_prefs.stdout | from_json }}"
+      when: >-
+        prefs.AdvertiseRoutes != [tailscale_router_address ~ '/32']
+        or prefs.RouteAll or prefs.CorpDNS or prefs.NoSNAT
+
+    - name: Install the private service probe
+      ansible.builtin.template:
+        src: autoconfig-tailnet-check.sh.j2
+        dest: /usr/local/sbin/autoconfig-tailnet-check
+        owner: root
+        group: root
+        mode: "0755"
+        validate: /bin/sh -n %s
+      when: notify_enabled | default(false) | bool
+
+    - name: Install the private service check units
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - autoconfig-tailnet-check.service
+        - autoconfig-tailnet-check.timer
+      register: tailscale_monitor_units
+      when: notify_enabled | default(false) | bool
+
+    - name: Schedule the private service checks
+      ansible.builtin.systemd_service:
+        name: autoconfig-tailnet-check.timer
+        daemon_reload: "{{ tailscale_monitor_units.changed }}"
+        enabled: true
+        state: started
+      when: notify_enabled | default(false) | bool

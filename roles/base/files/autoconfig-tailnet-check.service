@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Serverannah's private ScreenGuard endpoints over Tailscale
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=autoconfig-tailnet-check
+StateDirectoryMode=0700
+ExecStart=/usr/local/sbin/autoconfig-tailnet-check

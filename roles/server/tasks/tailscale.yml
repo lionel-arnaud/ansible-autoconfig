@@ -2,31 +2,9 @@
 # Tailscale is deliberately additive: it neither changes sshd nor opens a
 # public listener.  `tailscale up` is intentionally left to the administrator,
 # because enrollment requires an account-specific, short-lived authorization.
-- name: Install the Tailscale archive signing key
-  ansible.builtin.get_url:
-    url: "https://pkgs.tailscale.com/stable/{{ ansible_distribution | lower }}/{{ ansible_distribution_release }}.noarmor.gpg"
-    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
-    owner: root
-    group: root
-    mode: '0644'
-
-- name: Configure the Tailscale package archive
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/{{ ansible_distribution | lower }} {{ ansible_distribution_release }} main"
-    filename: tailscale
-    state: present
-
-- name: Install Tailscale
-  ansible.builtin.apt:
-    name: tailscale
-    state: present
-    update_cache: true
-
-- name: Enable the Tailscale daemon
-  ansible.builtin.systemd_service:
-    name: tailscaled
-    enabled: true
-    state: started
+- name: Set up Tailscale
+  ansible.builtin.import_role:
+    name: tailscale_client
 
 - name: Check whether Tailscale has been enrolled
   ansible.builtin.command: tailscale status --json

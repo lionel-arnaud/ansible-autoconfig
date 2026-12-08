@@ -67,6 +67,12 @@
     - monitoring
     - disk
 
+- name: Configure Tailscale router recovery and private service monitoring
+  ansible.builtin.import_tasks: tailscale_router.yml
+  when: tailscale_router_enabled | default(false) | bool
+  tags:
+    - tailscale_router
+
 - name: Install the self-managing ansible-pull timer
   ansible.builtin.import_tasks: autopull.yml
 

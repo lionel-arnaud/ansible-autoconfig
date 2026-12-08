@@ -7,6 +7,21 @@ ansible_python_interpreter: /usr/bin/python3
 # Failure notifications. Its own topic, separate from serverannah's, so one
 # leaked topic does not expose both machines.
 notify_enabled: true
+tailscale_router_enabled: true
+tailscale_router_address: 192.168.1.254
+tailscale_router_pihole_dns: 192.168.1.100
+tailscale_monitor_host: serverannah.tail05362d.ts.net
+tailscale_monitor_address: 100.106.6.125
+tailscale_monitor_checks:
+  - name: ScreenGuard dashboard
+    port: 8444
+    path: /login
+    status: 200
+  - name: ScreenGuard API
+    port: 8443
+    path: /api/v1/agents
+    # This protected endpoint should reject the unauthenticated probe.
+    status: 401
 disk_monitor_enabled: true
 disk_monitor_mounts:
   - /

@@ -1321,6 +1321,34 @@ to use filtering remotely without routing all traffic through the exit node,
 configure that Tailscale address as the tailnet DNS resolver in the Tailscale
 admin console. Tailnet ACLs must allow the relevant clients to reach it.
 
+### Freebox Recovery Through `raspi`
+
+The Pi advertises only `192.168.1.254/32`, with forwarding limited to the
+Freebox web UI (TCP 80 and 443). The Pi keeps Pi-hole as its primary DNS
+resolver, with the Freebox as fallback so it can still reach Tailscale and
+ntfy during a Serverannah outage. The Pi and home internet must still be up.
+
+1. After the Pi has pulled the configuration, log into `raspi` and enroll it:
+   `sudo tailscale up --accept-dns=false`. Open the URL it prints and sign in
+   to the same tailnet as Serverannah.
+2. Run another pull on the Pi (`sudo systemctl start autoconfig-pull.service`).
+   In [tailnet access controls](https://login.tailscale.com/admin/acls), confirm
+   that only intended admins can reach `192.168.1.254` on TCP 80/443, including
+   checking for wildcard rules. Allow the Pi to reach Serverannah on TCP
+   8443/8444. In [Machines](https://login.tailscale.com/admin/machines),
+   approve the Pi's `192.168.1.254/32` route.
+3. On your phone, turn off Wi-Fi and any selected exit node, leave Tailscale
+   connected, and open `http://192.168.1.254/`. Using cellular data confirms
+   that you are testing the Pi's route rather than local Wi-Fi access.
+
+After enrollment the Pi checks ScreenGuard's private dashboard and API every
+five minutes. Two consecutive failures trigger one ntfy alert on the Pi's
+existing topic; the next successful check sends a recovery notice. The probes
+use TLS over `tailscale0` and expect HTTP 200 on the dashboard login page and
+HTTP 401 on a protected API endpoint. To verify the first run, inspect
+`journalctl -u autoconfig-tailnet-check.service` on the Pi. The API probe
+verifies that the authentication gate responds without storing credentials.
+
 ### Parental Interphone
 
 The kids' interphone is an ESP32 appliance, not a service hosted by

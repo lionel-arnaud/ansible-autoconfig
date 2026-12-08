@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+host={{ tailscale_monitor_host | quote }}
+address={{ tailscale_monitor_address | quote }}
+
+check() {
+    name=$1 port=$2 path=$3 expected=$4
+    state_file="$STATE_DIRECTORY/$port.state"
+    previous=$(cat "$state_file" 2>/dev/null || printf 'unknown')
+
+    # Pin the destination to the tailnet IP but keep TLS name verification.
+    result=$(curl --noproxy '*' --interface 'if!tailscale0' \
+        --resolve "$host:$port:$address" --max-time 10 --silent --show-error \
+        --output /dev/null --write-out '%{http_code}' "https://$host:$port$path") || result=unreachable
+
+    if [ "$result" = "$expected" ]; then
+        state=up
+    else
+        printf '%s: expected HTTP %s, got %s\n' "$name" "$expected" "$result"
+        case "$previous" in
+            pending|down) state=down ;;
+            *) state=pending ;;
+        esac
+    fi
+
+    case "$previous:$state" in
+        pending:down)
+            /usr/local/sbin/autoconfig-notify "$name unavailable over Tailscale" default \
+                "Two consecutive checks failed at $host:$port$path (expected HTTP $expected, got $result)." ;;
+        down:up)
+            /usr/local/sbin/autoconfig-notify "$name reachable over Tailscale again" default \
+                "$host:$port$path returned HTTP $result." ;;
+        unknown:up) printf '%s: initial check passed (HTTP %s)\n' "$name" "$result" ;;
+    esac
+
+    printf '%s\n' "$state" > "$state_file.tmp"
+    mv -f "$state_file.tmp" "$state_file"
+}
+
+{% for probe in tailscale_monitor_checks %}
+check {{ probe.name | quote }} {{ probe.port }} {{ probe.path | quote }} {{ probe.status }}
+{% endfor %}
