@@ -209,8 +209,8 @@ These are not yet completed:
 
 - Repeat the successful isolated AuMenuIlYA rehearsal using independently
   recovered offsite credentials and backup on separate recovery hardware.
-- Finish the production cold-restore spot check and independently restore
-  the first collection on separate hardware using the AWS workflow below.
+- Independently restore the first production collection on separate hardware
+  using the AWS workflow below.
 - Plan beneficiary access with the chosen password manager and trusted contact.
   Never email vault credentials or backup keys in plaintext. Request-based
   emergency access is not the same as an automatic non-response notification.
@@ -249,10 +249,11 @@ from `data-2026-12-05T02-00-03`, was published at
 inventory matched the journal, and the downloaded Standard manifest decrypted
 and matched the local manifest. Storage for this collection is about
 US$0.18/month before tax. A Bulk restore of `part-000102.tar.zst.gpg` was
-requested at 15:57 UTC for a seven-day temporary copy; the request was in
-progress at verification. Verify this part against the downloaded manifest
-before marking the spot check complete. A full restore with credentials
-retrieved independently remains outstanding.
+requested at 15:57 UTC. On 2026-12-09 the object was downloaded, decrypted,
+and decompressed; both ciphertext and plaintext SHA-256 matched the downloaded
+manifest. This spot check verified one 1 GiB segment of the original tar
+stream. A full restore with credentials retrieved independently remains
+outstanding.
 
 ### Coverage and staging
 
