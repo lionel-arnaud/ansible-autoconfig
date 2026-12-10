@@ -52,7 +52,7 @@ def collect(root: Path, *, broker_summary: dict, limits: dict,
     agent = {"kill_switch": False, "trades_today": 0, "loss_breaker": False}
     open_question = None
     titles: dict[str, str] = {}
-    db = _read_only(root / "state.db")
+    db = _read_only(root / ("state-live.db" if limits.get("live") else "state.db"))
     if db is not None:
         try:
             row = db.execute("SELECT value FROM flags WHERE key='kill_switch'").fetchone()
@@ -211,7 +211,11 @@ el.textContent+=' (older than expected: the nightly push may have failed)';}})()
 
 def render(data: dict) -> str:
     agent, broker, limits = data["agent"], data["broker"], data["limits"]
-    mode = ("LIVE MONEY" if limits.get("live") else "PAPER") if limits else "UNKNOWN"
+    mode = "UNKNOWN"
+    if limits:
+        mode = "PAPER"
+        if limits.get("live"):
+            mode = "LIVE ACCOUNT · READ ONLY" if limits.get("read_only") else "LIVE MONEY"
     parts = []
 
     parts.append(
@@ -380,6 +384,7 @@ def main(argv=None) -> int:
         config = Config.from_env()
         limits = {
             "live": config.is_live,
+            "read_only": config.is_live and config.live_read_only,
             "max_position_usd": config.max_position_usd,
             "max_deployed_usd": config.max_deployed_usd,
             "max_trades_per_day": config.max_trades_per_day,

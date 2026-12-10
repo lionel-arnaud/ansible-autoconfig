@@ -67,7 +67,8 @@ class Decision:
     intent: OrderIntent | None = None
 
 
-def evaluate(intent: OrderIntent, *, state, config, now: dt.datetime) -> Decision:
+def evaluate(intent: OrderIntent, *, state, config, now: dt.datetime,
+             exposure: dict[str, float] | None = None) -> Decision:
     """Approve or reject an order. Checks run in order of severity."""
 
     # 1. Kill switch first, before anything that could raise. If the operator
@@ -117,14 +118,16 @@ def evaluate(intent: OrderIntent, *, state, config, now: dt.datetime) -> Decisio
 
     # 5. Position size. The boundary belongs to the allowed side — a limit you
     #    cannot reach is a different limit than the one configured.
-    if not selling and n > config.max_position_usd:
+    position = n + (exposure or {}).get(intent.symbol, 0)
+    if not selling and position > config.max_position_usd:
         return Decision(
-            False, f"max_position: {n:.2f} exceeds {config.max_position_usd:.2f}"
+            False, f"max_position: {position:.2f} exceeds {config.max_position_usd:.2f}"
         )
 
     # 6. Total capital deployed.
     if intent.side == "buy":
-        projected = state.deployed_usd() + n
+        deployed = state.deployed_usd() if exposure is None else sum(exposure.values())
+        projected = deployed + n
         if projected > config.max_deployed_usd:
             return Decision(
                 False,

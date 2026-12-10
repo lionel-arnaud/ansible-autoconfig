@@ -48,6 +48,7 @@ class Config:
     # change without a trading-agent deployment.
     opencode_model_provider: str = ""
     opencode_model_id: str = ""
+    live_read_only: bool = True
 
     @property
     def is_live(self) -> bool:
@@ -88,6 +89,7 @@ class Config:
             opencode_password=os.environ.get("OPENCODE_PASSWORD", ""),
             opencode_model_provider=os.environ.get("OPENCODE_MODEL_PROVIDER", ""),
             opencode_model_id=os.environ.get("OPENCODE_MODEL_ID", ""),
+            live_read_only=os.environ.get("LIVE_READ_ONLY", "yes").strip().lower() != "no",
         )
 
     @classmethod
@@ -96,6 +98,7 @@ class Config:
             endpoint=PAPER_ENDPOINT,
             alpaca_key_id="test",
             alpaca_secret_key="test",
+            live_read_only=False,
         )
         base.update(overrides)
         return cls(**base)

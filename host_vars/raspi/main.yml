@@ -73,10 +73,12 @@ dotfiles_stow_packages:
   - gh
   - lazygit
 
-# Trading agent. Paper endpoint only: trading_agent_mode and
-# trading_agent_live_confirmed both default to their paper values in the role,
-# and reaching live takes changing both here deliberately.
+# Stage the live account with broker writes disabled. Removing read-only mode
+# still leaves the durable kill switch set until a fresh Telegram /resume.
 trading_agent_enabled: true
+trading_agent_mode: live
+trading_agent_live_confirmed: "yes"
+trading_agent_live_read_only: "yes"
 # opencode over the LAN. serverannah binds 4096 to 192.168.1.100 only, so this
 # never leaves the house and needs no second password through Caddy.
 trading_agent_opencode_url: http://192.168.1.100:4096

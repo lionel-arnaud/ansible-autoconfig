@@ -20,7 +20,8 @@ class CommandResult:
     handled: bool = True
 
 
-def handle_command(text: str, *, state, on_halt=None, journal=None) -> CommandResult:
+def handle_command(text: str, *, state, on_halt=None, journal=None,
+                   resumable: bool = True) -> CommandResult:
     """Handle one operator command.
 
     `on_halt` runs AFTER the kill switch is set, never before. Cancelling open
@@ -49,6 +50,8 @@ def handle_command(text: str, *, state, on_halt=None, journal=None) -> CommandRe
         )
 
     if cmd == "/resume":
+        if not resumable:
+            return CommandResult("HALTED. This live deployment is configured read-only.")
         # The only thing that clears it. No timeout, no automatic recovery, and
         # no path from the model — if the agent could resume itself the switch
         # would be advisory.

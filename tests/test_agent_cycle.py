@@ -3,11 +3,16 @@ the broker, and any failure stops rather than falling through to a default."""
 from __future__ import annotations
 
 import datetime as dt
+import json
+from types import SimpleNamespace
+
+import pytest
 
 from trading_agent.agent import run_cycle
 from trading_agent.audit import AuditLog
-from trading_agent.broker import Broker
+from trading_agent.broker import Broker, BrokerUnavailableError
 from trading_agent.config import Config, LIVE_ENDPOINT
+from trading_agent.guardrails import OrderIntent, approve_for_test
 from trading_agent.reasoning import ReasoningClient
 from trading_agent.state import State
 
@@ -106,16 +111,99 @@ def test_live_buy_without_a_view_is_rejected(tmp_path):
 
 
 def test_a_positive_view_permits_the_trade(tmp_path):
-    import datetime as dt
+    r = run_cycle(**live_cycle(tmp_path), now=OPEN)
+    assert r.submitted == 1
+
+
+def live_cycle(tmp_path, *, pnl=(0.0, 0.0), age=0, baseline=1000, read_only=False):
     from trading_agent.views import View, ViewStore
 
     kw = mk(tmp_path, BUY)
-    kw["config"] = Config.for_testing(endpoint=LIVE_ENDPOINT)
+    kw["config"] = Config.for_testing(endpoint=LIVE_ENDPOINT, live_read_only=read_only)
     vs = ViewStore(tmp_path / "v.db")
     vs.record(View("MRNA", "MRNA", "positive", 4, "phase 3 looks strong", OPEN))
     kw["views"] = vs
-    r = run_cycle(**kw, now=OPEN)
-    assert r.submitted == 1
+    client = kw["broker"]._client
+    client.get_account = lambda: SimpleNamespace(
+        cash="1000", buying_power="1000", trading_blocked=False,
+        account_blocked=False, shorting_enabled=False,
+    )
+    client.get_clock = lambda: SimpleNamespace(is_open=True)
+    client.get_open_position = lambda symbol: next(
+        p for p in client.positions if p.symbol == symbol
+    )
+    kw["broker"] = Broker(client, paper=False, read_only=read_only,
+                          portfolio_history=lambda now: SimpleNamespace(
+                              base_value=baseline, base_value_asof="2026-09-10",
+                              timestamp=[now.timestamp() - age - 60, now.timestamp() - age],
+                              profit_loss=pnl,
+                          ))
+    return kw
+
+
+def test_live_daily_loss_latches_after_an_intraday_recovery(tmp_path):
+    kw = live_cycle(tmp_path, pnl=(-55, -10))
+    result = run_cycle(**kw, now=OPEN)
+    assert result.submitted == 0
+    assert kw["state"].daily_pnl_usd(OPEN) == -10
+    assert State(tmp_path / "s.db").loss_breaker_tripped(OPEN)
+    assert "daily_loss" in result.rejected[0]
+
+
+@pytest.mark.parametrize("data", [{"age": 181}, {"baseline": 0}])
+def test_unverified_pnl_blocks_live_buys(tmp_path, data):
+    kw = live_cycle(tmp_path, **data)
+    assert run_cycle(**kw, now=OPEN).submitted == 0
+    assert not kw["broker"]._client.submitted
+
+
+@pytest.mark.parametrize(("pending_symbol", "pending_notional", "reason"), [
+    ("MRNA", "20", "max_position"),
+    ("OTHER", "620", "max_deployed"),
+    ("OTHER", None, "unverified live buy risk"),
+])
+def test_live_exposure_includes_positions_and_pending_buys(tmp_path, pending_symbol,
+                                                          pending_notional, reason):
+    kw = live_cycle(tmp_path)
+    client = kw["broker"]._client
+    client.positions = [_held("MRNA", 35)]
+    client.open_orders = [SimpleNamespace(
+        symbol=pending_symbol, side="buy", notional=pending_notional, legs=None,
+    )]
+    result = run_cycle(**kw, now=OPEN)
+    assert result.submitted == 0
+    assert reason in result.rejected[0]
+
+
+def test_live_reserves_a_new_buy_before_the_broker_reads_reflect_it(tmp_path):
+    kw = live_cycle(tmp_path)
+    first = json.loads(BUY)["proposals"][0]
+    second = {**first, "notional_usd": 60}
+    kw["reasoner"] = ReasoningClient(
+        transport=lambda _: json.dumps({"proposals": [first, second]}),
+    )
+    result = run_cycle(**kw, now=OPEN)
+    assert result.submitted == 1
+    assert "max_position" in result.rejected[0]
+
+
+def test_live_loss_breaker_does_not_block_an_exit(tmp_path):
+    kw = live_cycle(tmp_path)
+    kw["broker"]._client.positions = [_held("MRNA", 130)]
+    kw["state"].trip_loss_breaker(OPEN)
+    kw["reasoner"] = ReasoningClient(transport=lambda _: BUY.replace('"buy"', '"sell"'))
+    assert run_cycle(**kw, now=OPEN).submitted == 1
+
+
+def test_read_only_live_blocks_every_broker_write(tmp_path):
+    kw = live_cycle(tmp_path, read_only=True)
+    broker = kw["broker"]
+    assert run_cycle(**kw, now=OPEN).skipped_reason == "live account is read-only"
+    with pytest.raises(BrokerUnavailableError, match="read-only"):
+        broker.submit(approve_for_test(OrderIntent("MRNA", "buy", 100)))
+    with pytest.raises(BrokerUnavailableError, match="read-only"):
+        broker.close_position(approve_for_test(OrderIntent("MRNA", "sell", 100)))
+    assert "read-only" in broker.cancel_all_orders()["error"]
 
 
 def test_no_opinion_blocks_the_trade(tmp_path):

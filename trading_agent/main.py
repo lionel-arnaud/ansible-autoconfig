@@ -108,6 +108,8 @@ def work_loop(config: Config, paths: dict) -> None:
     cid = new_correlation_id()
     try:
         audit.record("startup_reconcile", cid, broker.reconcile(state))
+        if config.is_live:
+            audit.record("live_preflight", cid, broker.live_preflight())
     except Exception as exc:  # noqa: BLE001
         audit.record("startup_reconcile_failed", cid, {"error": str(exc)})
         log.error("startup reconciliation failed: %s", exc)
@@ -124,7 +126,6 @@ def work_loop(config: Config, paths: dict) -> None:
                     f"${payload['notional_usd']:.0f}\n\n"
                     f"{payload.get('rationale', '')}"
                 ),
-                now=dt.datetime.now(dt.timezone.utc),
             )
             log.info("cycle: ran=%s submitted=%s skipped=%s",
                      result.ran, result.submitted, result.skipped_reason)
@@ -184,13 +185,15 @@ def command_loop(config: Config, paths: dict) -> None:
     # orders that can still fill. Its own broker handle: this loop shares
     # nothing with the work loop, which is what keeps it responsive.
     broker = Broker.from_config(config)
+    resume_after = dt.datetime.now(dt.timezone.utc).timestamp() if config.is_live else 0
     offset = 0
     while not _stop.is_set():
-        texts, offset = tg.messages_from_owner(offset)
+        texts, offset = tg.messages_from_owner(offset, resume_after=resume_after)
         for text in texts:
             result = handle_command(text, state=state,
                                     on_halt=broker.cancel_all_orders,
-                                    journal=audit.day_report)
+                                    journal=audit.day_report,
+                                    resumable=not (config.is_live and config.live_read_only))
             if result.handled:
                 if result.text:
                     tg.send(result.text)
@@ -225,8 +228,9 @@ def main() -> int:
     import os
 
     root = os.environ.get("TRADING_AGENT_ROOT", "/opt/trading-agent")
+    state_name = "state-live.db" if config.is_live else "state.db"
     paths = {
-        "state_db": os.environ.get("STATE_DB", f"{root}/state.db"),
+        "state_db": os.environ.get("STATE_DB", f"{root}/{state_name}"),
         "views_db": f"{root}/views.db",
         "audit_log": f"{os.environ.get('LOG_DIR', root + '/logs')}/audit.log",
         "universe_cache": f"{root}/universe.json",
@@ -235,9 +239,12 @@ def main() -> int:
 
     log.info("starting: endpoint=%s live=%s", config.endpoint, config.is_live)
     if config.is_live:
-        # Loud on purpose. This line in the journal is the last cheap warning
-        # before real money is involved.
-        log.warning("LIVE TRADING ENABLED — real money is at risk")
+        state = State(paths["state_db"])
+        state.initialize_halted()
+        if config.live_read_only:
+            state.set_kill_switch(True)
+        log.warning("live account: read_only=%s halted=%s",
+                    config.live_read_only, state.kill_switch_engaged())
 
     threads = [
         threading.Thread(target=work_loop, args=(config, paths), daemon=True),

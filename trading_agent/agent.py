@@ -44,6 +44,7 @@ def run_cycle(*, state, config, broker, feed, reasoner, audit, views=None,
     operator's explicit yes. It is optional, and its absence does not soften
     the gate: an unanswered request stays unanswered and the order stays
     refused."""
+    fixed_now = now
     now = now or dt.datetime.now(dt.timezone.utc)
     cid = new_correlation_id()
 
@@ -55,6 +56,8 @@ def run_cycle(*, state, config, broker, feed, reasoner, audit, views=None,
     # The kill switch is checked here as well as inside the guardrail. Cheap,
     # and it means a halted agent does no work at all rather than doing the
     # work and discarding it.
+    if config.is_live and config.live_read_only:
+        return CycleResult(skipped_reason="live account is read-only")
     if state.kill_switch_engaged():
         return CycleResult(skipped_reason="kill switch engaged")
 
@@ -100,6 +103,8 @@ def run_cycle(*, state, config, broker, feed, reasoner, audit, views=None,
         return CycleResult(skipped_reason="reasoning unavailable")
 
     result.proposed = len(proposals)
+    reserved_exposure: dict[str, float] = {}
+    remaining_cash = float("inf")
     for p in proposals:
         intent = p.to_intent()
         intent = type(intent)(**{**intent.__dict__, "correlation_id": cid})
@@ -117,8 +122,8 @@ def run_cycle(*, state, config, broker, feed, reasoner, audit, views=None,
         #
         # Selling is exempt: getting out is risk reduction and must not wait on
         # anyone's availability.
-        if config.is_live and views is not None and p.side == "buy":
-            view = views.for_symbol(p.symbol, now=now)
+        if config.is_live and p.side == "buy":
+            view = views.for_symbol(p.symbol, now=now) if views is not None else None
             # Positive only. is_actionable means "the operator holds an
             # opinion", which is true of "no" as well — so this gate used to
             # let a trial the operator had called a failure be bought anyway.
@@ -133,7 +138,31 @@ def run_cycle(*, state, config, broker, feed, reasoner, audit, views=None,
                 "confidence": view.confidence, "note": view.note,
             })
 
-        decision = evaluate(intent, state=state, config=config, now=now)
+        exposure = None
+        if config.is_live and p.side == "buy":
+            try:
+                # The model may take minutes. Read broker risk at order time.
+                risk_at = fixed_now or dt.datetime.now(dt.timezone.utc)
+                exposure, cash, pnl, low = broker.live_buy_snapshot(risk_at)
+            except Exception as exc:
+                audit.record("live_risk_unavailable", cid, {"error": str(exc)})
+                result.rejected.append(f"{p.symbol}: {exc}")
+                continue
+            state.set_daily_pnl_usd(pnl, risk_at)
+            if low <= -abs(config.daily_loss_limit_usd):
+                state.trip_loss_breaker(risk_at)
+            decision_at = risk_at
+            for symbol, amount in reserved_exposure.items():
+                exposure[symbol] = max(exposure.get(symbol, 0), amount)
+            remaining_cash = min(remaining_cash, cash)
+            if p.notional_usd > remaining_cash:
+                audit.record("guardrail", cid, {"allowed": False, "reason": "cash_buying_power"})
+                result.rejected.append(f"{p.symbol}: insufficient cash buying power")
+                continue
+
+        else:
+            decision_at = now
+        decision = evaluate(intent, state=state, config=config, now=decision_at, exposure=exposure)
         audit.record("guardrail", cid, {
             "symbol": p.symbol, "allowed": decision.allowed, "reason": decision.reason,
         })
@@ -159,16 +188,25 @@ def run_cycle(*, state, config, broker, feed, reasoner, audit, views=None,
                                          {"approval_key": key, "error": str(exc)})
             continue
 
+        # A live attempt may have reached Alpaca even if its response is lost.
+        # Charge the budget durably before sending, and re-read on the next cycle.
+        if exposure is not None:
+            state.record_trade(decision_at)
         try:
             order_id = broker.submit(decision.intent)
         except Exception as exc:  # noqa: BLE001 — one bad order must not end the cycle
             audit.record("order_failed", cid, {"symbol": p.symbol, "error": str(exc)})
             result.rejected.append(f"{p.symbol}: submit failed: {exc}")
+            if config.is_live:
+                break
             continue
 
-        # Counted only after the broker accepted it. Counting on intent would
-        # let failed submissions burn the daily trade budget.
-        state.record_trade(now)
+        if exposure is None:
+            state.record_trade(now)
+        else:
+            reserved_exposure = exposure
+            reserved_exposure[p.symbol] = exposure.get(p.symbol, 0) + p.notional_usd
+            remaining_cash -= p.notional_usd
         audit.record("order", cid, {"symbol": p.symbol, "broker_order_id": order_id})
         result.submitted += 1
         result.orders.append(order_id)

@@ -12,9 +12,16 @@ cache, and on any disagreement the cache is wrong.
 """
 from __future__ import annotations
 
+import datetime as dt
+import math
+from collections import defaultdict
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
 
 from trading_agent.guardrails import OrderIntent
+
+_NEW_YORK = ZoneInfo("America/New_York")
+_OPEN_ORDER_LIMIT = 500
 
 
 class UnapprovedOrderError(RuntimeError):
@@ -60,9 +67,13 @@ class _FakeClient:
 
 
 class Broker:
-    def __init__(self, client, *, paper: bool = True, order_request=None) -> None:
+    def __init__(self, client, *, paper: bool = True, read_only: bool = False,
+                 order_request=None, open_orders=None, portfolio_history=None) -> None:
         self._client = client
         self.paper = paper
+        self.read_only = read_only
+        self._open_orders = open_orders or getattr(client, "get_orders", None)
+        self._portfolio_history = portfolio_history
         self._order_request = order_request or (lambda intent: {
             "symbol": intent.symbol,
             "notional": intent.notional_usd,
@@ -80,8 +91,10 @@ class Broker:
         # Imported here, not at module scope, so the test suite can exercise
         # this file without alpaca-py installed.
         from alpaca.trading.client import TradingClient
-        from alpaca.trading.enums import OrderSide, TimeInForce
-        from alpaca.trading.requests import MarketOrderRequest
+        from alpaca.trading.enums import OrderSide, QueryOrderStatus, TimeInForce
+        from alpaca.trading.requests import (
+            GetOrdersRequest, GetPortfolioHistoryRequest, MarketOrderRequest,
+        )
 
         client = TradingClient(
             api_key=config.alpaca_key_id,
@@ -97,7 +110,86 @@ class Broker:
                 client_order_id=intent.idempotency_key,
             )
 
-        return cls(client, paper=not config.is_live, order_request=order_request)
+        def open_orders():
+            return client.get_orders(filter=GetOrdersRequest(
+                status=QueryOrderStatus.OPEN, limit=_OPEN_ORDER_LIMIT, nested=True,
+            ))
+
+        def portfolio_history(now):
+            start = now.astimezone(_NEW_YORK).replace(hour=0, minute=0, second=0, microsecond=0)
+            return client.get_portfolio_history(GetPortfolioHistoryRequest(
+                start=start, end=now, timeframe="1Min", intraday_reporting="continuous",
+                pnl_reset="per_day", cashflow_types="JNLC,CSD,CSW",
+            ))
+
+        return cls(client, paper=not config.is_live,
+                   read_only=config.is_live and config.live_read_only,
+                   order_request=order_request, open_orders=open_orders,
+                   portfolio_history=portfolio_history)
+
+    def _check_writable(self) -> None:
+        if self.read_only:
+            raise BrokerUnavailableError("live account is configured read-only")
+
+    def _check_session(self) -> None:
+        if not self.paper and not self._client.get_clock().is_open:
+            raise BrokerUnavailableError("Alpaca reports the market is closed")
+
+    def live_preflight(self) -> dict:
+        account = self._client.get_account()
+        return {
+            "cash": _finite(account.cash),
+            "buying_power": _finite(account.buying_power),
+            "open_orders": len(self._open_orders()),
+            "trading_blocked": bool(account.trading_blocked or account.account_blocked),
+            "read_only": self.read_only,
+        }
+
+    def live_buy_snapshot(self, now: dt.datetime) -> tuple[dict[str, float], float, float, float]:
+        """Return exposure, cash buying power, latest P&L and session-low P&L."""
+        try:
+            account = self._client.get_account()
+            if account.trading_blocked or account.account_blocked:
+                raise ValueError("Alpaca account is blocked")
+
+            orders = self._open_orders()
+            if len(orders) >= _OPEN_ORDER_LIMIT:
+                raise ValueError("open order list may be truncated")
+            exposure: dict[str, float] = defaultdict(float)
+            # A fill between the order and position reads can count twice,
+            # rather than falling out of both reads.
+            for order in orders:
+                if order.legs or order.side not in ("buy", "sell"):
+                    raise ValueError("unsupported open order")
+                if order.side == "buy":
+                    notional = _finite(order.notional)
+                    if notional <= 0 or not order.symbol:
+                        raise ValueError("open buy has no positive USD notional")
+                    # Reserve the full amount until the order is terminal.
+                    exposure[order.symbol] += notional
+            for position in self._client.get_all_positions():
+                exposure[position.symbol] += abs(_finite(position.market_value))
+
+            history = self._portfolio_history(now)
+            day = now.astimezone(_NEW_YORK).date()
+            if (not history.base_value_asof
+                    or dt.date.fromisoformat(str(history.base_value_asof)) >= day
+                    or _finite(history.base_value) <= 0):
+                raise ValueError("no prior closing equity baseline")
+            if len(history.timestamp) != len(history.profit_loss):
+                raise ValueError("incomplete portfolio history")
+            samples = sorted(
+                (ts, _finite(pnl)) for ts, pnl in zip(history.timestamp, history.profit_loss)
+                if pnl is not None
+                and dt.datetime.fromtimestamp(ts, _NEW_YORK).date() == day
+                and ts <= now.timestamp()
+            )
+            if not samples or now.timestamp() - samples[-1][0] > 180:
+                raise ValueError("daily P&L is unavailable or stale")
+            cash_power = min(_finite(account.cash), _finite(account.buying_power))
+            return dict(exposure), cash_power, samples[-1][1], min(pnl for _, pnl in samples)
+        except Exception as exc:
+            raise BrokerUnavailableError(f"unverified live buy risk: {exc}") from exc
 
     def submit(self, intent: OrderIntent) -> str:
         if not intent.is_approved:
@@ -109,6 +201,13 @@ class Broker:
         # Alpaca's current SDK accepts one OrderRequest object, not order fields
         # as keyword arguments. The request retains the idempotency key, so a
         # restart between submitting and recording cannot double-fill.
+        self._check_writable()
+        if not self.paper and intent.side == "sell":
+            account = self._client.get_account()
+            position = self._client.get_open_position(intent.symbol)
+            if account.shorting_enabled is not False or _finite(position.qty) <= 0:
+                raise BrokerUnavailableError("live notional sell requires a long position and disabled shorting")
+        self._check_session()
         order = self._client.submit_order(order_data=self._order_request(intent))
         return str(order.id)
 
@@ -154,6 +253,10 @@ class Broker:
             )
         if intent.side != "sell":
             raise ValueError(f"close_position is for exits, got {intent.side!r}")
+        self._check_writable()
+        if not self.paper and _finite(self._client.get_open_position(intent.symbol).qty) <= 0:
+            raise BrokerUnavailableError("live exit requires a long position")
+        self._check_session()
         order = self._client.close_position(intent.symbol)
         return str(getattr(order, "id", "") or "")
 
@@ -206,7 +309,8 @@ class Broker:
         they were told about.
         """
         try:
-            orders = self._client.get_orders()
+            self._check_writable()
+            orders = self._open_orders()
         except Exception as exc:  # noqa: BLE001
             return {"cancelled": 0, "failed": 0, "error": str(exc)}
 
@@ -240,3 +344,10 @@ class Broker:
             "deployed_cached": cached,
             "diverged": abs(actual - cached) > 0.01,
         }
+
+
+def _finite(value) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("non-finite broker value")
+    return number

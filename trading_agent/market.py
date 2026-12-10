@@ -10,8 +10,9 @@ to stay long-only in regular hours.
 from __future__ import annotations
 
 import datetime as dt
+from zoneinfo import ZoneInfo
 
-_NY = dt.timezone(dt.timedelta(hours=-5))  # EST; the -4 offset applies in DST
+_NY = ZoneInfo("America/New_York")
 
 OPEN = dt.time(9, 30)
 CLOSE = dt.time(16, 0)
@@ -33,11 +34,7 @@ def _to_market_time(now: dt.datetime) -> dt.datetime:
         # Refusing beats guessing: assuming the wrong zone here means trading at
         # the wrong hour, silently.
         raise ValueError("is_market_open() requires a timezone-aware datetime")
-    # Second Sunday in March to first Sunday in November, approximated by month
-    # boundaries. Off by at most a few days a year, and only ever by one hour,
-    # which cannot move a midday check across the open or the close.
-    offset = -4 if 3 <= now.month <= 11 else -5
-    return now.astimezone(dt.timezone(dt.timedelta(hours=offset)))
+    return now.astimezone(_NY)
 
 
 def is_market_open(now: dt.datetime) -> bool:

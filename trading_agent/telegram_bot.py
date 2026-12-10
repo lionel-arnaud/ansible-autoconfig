@@ -97,7 +97,8 @@ class Telegram:
             return []
         return r.get("result", []) if r.get("ok") else []
 
-    def messages_from_owner(self, offset: int = 0) -> tuple[list[str], int]:
+    def messages_from_owner(self, offset: int = 0, *,
+                            resume_after: float = 0) -> tuple[list[str], int]:
         """Text sent by the configured chat only, plus the next offset.
 
         Filtering on chat id matters: the bot token is a bearer credential, and
@@ -112,5 +113,10 @@ class Telegram:
                 continue
             text = msg.get("text")
             if text:
+                command = text.lower().split(maxsplit=1)[:1]
+                if resume_after and command == ["/resume"] and (
+                    not u.get("message") or msg.get("date", 0) <= resume_after
+                ):
+                    continue
                 texts.append(text)
         return texts, next_offset

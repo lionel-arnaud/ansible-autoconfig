@@ -88,6 +88,9 @@ class State:
 
     # --- kill switch --------------------------------------------------------
 
+    def initialize_halted(self) -> None:
+        self._db.execute("INSERT OR IGNORE INTO flags(key,value) VALUES('kill_switch','1')")
+
     def set_kill_switch(self, engaged: bool) -> None:
         self._db.execute(
             "INSERT INTO flags(key,value) VALUES('kill_switch',?) "

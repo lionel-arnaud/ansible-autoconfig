@@ -1423,12 +1423,13 @@ through them.
 - a Telegram `/stop` halts trading and cancels resting orders, and works while
   the reasoning loop is hung, because commands run on their own thread and write
   straight to SQLite; only `/resume` clears it;
-- live trading needs two independent settings changed; either one alone keeps
-  the paper account;
-- orders carry idempotency keys and the account is reconciled at start-up, with
-  the broker treated as the source of truth, so a restart cannot double-fill;
-- an optional human-approval gate above a dollar threshold is wired but off, and
-  an unanswered request expires as a denial, never an approval;
+- choosing the live account requires two independent settings. Live starts in
+  read-only mode by default; enabling broker writes also requires a fresh
+  Telegram `/resume` after the initial halt;
+- orders carry idempotency keys, and startup reconciliation uses the broker
+  as the source of truth for positions;
+- per-order approval is off. Live buys still require a positive recorded view
+  and pass the broker-backed risk checks;
 - every step from catalyst to order is written to a correlated audit log, with
   credential-shaped values redacted.
 
@@ -1459,8 +1460,8 @@ in a playbook, environment file, commit message, or chat transcript.
    ```
 
    Replace only `vault_alpaca_paper_key_id` and
-   `vault_alpaca_paper_secret_key`. Do not change `TRADING_MODE` or
-   `LIVE_CONFIRMED`: the role keeps both in paper-only values.
+   `vault_alpaca_paper_secret_key`. The role uses these credentials only in
+   paper mode.
 3. Commit and push the encrypted vault file, then deploy it on the Pi:
 
    ```bash
@@ -1487,6 +1488,26 @@ in a playbook, environment file, commit message, or chat transcript.
 
 If a credential was sent in chat, email, or any other untrusted channel, rotate
 it in Alpaca after replacing it. Never place the key or secret in this README.
+
+#### Live account staging
+
+The encrypted Pi vault holds separate `vault_alpaca_live_key_id` and
+`vault_alpaca_live_secret_key` values. On `raspi`, `trading_agent_mode: live`
+and `trading_agent_live_confirmed: "yes"` select the live account. Keep
+`trading_agent_live_read_only: "yes"` while verifying the deployment. Startup
+reconciles positions and records a `live_preflight` audit entry with cash,
+buying power, open order count, and read-only status. The live state is stored
+in `state-live.db`, apart from `state.db` for paper, and both are backed up.
+
+After explicit approval, set `trading_agent_live_read_only: "no"` and deploy.
+The persistent halt remains in effect until a fresh Telegram `/resume`. Live
+buys use Alpaca positions, open buy orders, and cash buying power to enforce
+the exposure limits. At most five entries per day are attempted; ambiguous
+broker responses still consume that day's budget. The $50 loss breaker uses
+Alpaca's intraday portfolio P&L, and new buys fail closed if the P&L is stale
+or a prior closing-equity baseline is missing. The loss breaker does not
+liquidate positions or block exits. `/stop` halts both buys and sells and
+requests cancellation of resting orders.
 
 ### Fail2ban
 

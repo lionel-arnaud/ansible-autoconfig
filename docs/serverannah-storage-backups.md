@@ -143,12 +143,13 @@ done
 ```
 
 For an actual trading recovery, stop `trading-agent.service` on the Pi, preserve
-the current database files and WAL/SHM sidecars separately, restore the three
-snapshots with correct owner and mode into the configured trading root, and
-restore audit logs to its configured log directory. Start in paper mode, check
-the service logs and operator views/history, and reconcile with the broker
-before allowing trading. Do not overwrite or mix old WAL/SHM files with
-restored snapshots. `universe.json` is a cache, and the dashboard is generated.
+the current database files and WAL/SHM sidecars separately, and restore the
+snapshots with correct owner and mode into the configured trading root. Keep
+paper `state.db` and live `state-live.db` under their respective names and
+restore the audit logs. If recovering live, deploy with `trading_agent_live_read_only`
+set to `"yes"` and reconcile the account before allowing trading. Do not overwrite
+or mix old WAL/SHM files with restored snapshots. `universe.json` is a cache, and
+the dashboard is generated.
 
 For Nextcloud, restore the matching secrets, `/opt/nextcloud` files and SQL
 dump to an isolated instance with compatible versions; import the dump into an
