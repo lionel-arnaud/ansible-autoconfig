@@ -1,0 +1,155 @@
+---
+- name: Read the active NetworkManager connection
+  ansible.builtin.command:
+    argv: [nmcli, -g, GENERAL.CONNECTION, device, show, "{{ ansible_facts.default_ipv4.interface }}"]
+  register: tailscale_monitor_connection
+  changed_when: false
+  check_mode: false
+
+- name: Read the saved IPv4 DNS servers
+  ansible.builtin.command:
+    argv: [nmcli, -g, ipv4.dns, connection, show, "{{ tailscale_monitor_connection.stdout }}"]
+  register: tailscale_monitor_saved_dns
+  changed_when: false
+  check_mode: false
+
+- name: Keep Pi-hole first and add the router as a DNS fallback
+  ansible.builtin.command:
+    argv:
+      - nmcli
+      - connection
+      - modify
+      - "{{ tailscale_monitor_connection.stdout }}"
+      - ipv4.dns
+      - "{{ tailscale_monitor_dns_servers | join(',') }}"
+  when: >-
+    (tailscale_monitor_saved_dns.stdout.split(',') | map('trim') | list)
+    != tailscale_monitor_dns_servers
+
+- name: Read the live IPv4 DNS servers
+  ansible.builtin.command:
+    argv: [nmcli, -g, IP4.DNS, device, show, "{{ ansible_facts.default_ipv4.interface }}"]
+  register: tailscale_monitor_live_dns
+  changed_when: false
+  check_mode: false
+
+- name: Apply the DNS fallback without reconnecting the interface
+  ansible.builtin.command:
+    argv: [nmcli, device, reapply, "{{ ansible_facts.default_ipv4.interface }}"]
+  when: >-
+    (tailscale_monitor_live_dns.stdout.split('|') | map('trim') | list)[:tailscale_monitor_dns_servers | length]
+    != tailscale_monitor_dns_servers
+
+- name: Set up Tailscale
+  ansible.builtin.import_role:
+    name: tailscale_client
+
+- name: Check whether Tailscale has been enrolled
+  ansible.builtin.command: tailscale status --json
+  register: tailscale_monitor_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Limit the enrolled Tailscale node to outbound monitoring
+  when:
+    - tailscale_monitor_status.rc == 0
+    - (tailscale_monitor_status.stdout | from_json).BackendState == 'Running'
+  block:
+    - name: Read current Tailscale preferences
+      ansible.builtin.command: tailscale debug prefs
+      register: tailscale_monitor_prefs
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: Withdraw the retired Freebox route and block incoming tailnet connections
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - set
+          - "--advertise-routes={{ remaining_routes | join(',') }}"
+          - --accept-routes=false
+          - --accept-dns=false
+          - --shields-up=true
+      vars:
+        prefs: "{{ tailscale_monitor_prefs.stdout | from_json }}"
+        advertised_routes: "{{ prefs.AdvertiseRoutes | default([], true) }}"
+        remaining_routes: "{{ advertised_routes | reject('equalto', tailscale_monitor_retired_route) | list }}"
+      when: >-
+        advertised_routes != remaining_routes or prefs.RouteAll or prefs.CorpDNS or not prefs.ShieldsUp
+      changed_when: true
+
+    - name: Find the retired Freebox forwarding files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/autoconfig-router-forward.nft
+        - /etc/systemd/system/autoconfig-router-forward.service
+      register: tailscale_monitor_retired_files
+
+    - name: Remove the retired Freebox forwarding setup
+      when: tailscale_monitor_retired_files.results | selectattr('stat.exists') | list | length > 0
+      block:
+        - name: Stop and disable the Freebox forwarding unit
+          ansible.builtin.systemd_service:
+            name: autoconfig-router-forward.service
+            enabled: false
+            state: stopped
+          when: tailscale_monitor_retired_files.results[1].stat.exists
+
+        - name: List active nftables tables
+          ansible.builtin.command: /usr/sbin/nft list tables
+          register: tailscale_monitor_nft_tables
+          changed_when: false
+          check_mode: false
+
+        - name: Remove the Freebox forwarding table
+          ansible.builtin.command: /usr/sbin/nft delete table inet autoconfig_router_forward
+          when: "'table inet autoconfig_router_forward' in tailscale_monitor_nft_tables.stdout_lines"
+          changed_when: true
+
+        - name: Remove the Freebox forwarding files
+          ansible.builtin.file:
+            path: "{{ item.item }}"
+            state: absent
+          loop: "{{ tailscale_monitor_retired_files.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+          register: tailscale_monitor_removed_files
+
+        - name: Reload systemd after removing the forwarding unit
+          ansible.builtin.systemd_service:
+            daemon_reload: true
+          when: tailscale_monitor_removed_files.changed
+
+    - name: Install the private service probe
+      ansible.builtin.template:
+        src: autoconfig-tailnet-check.sh.j2
+        dest: /usr/local/sbin/autoconfig-tailnet-check
+        owner: root
+        group: root
+        mode: "0755"
+        validate: /bin/sh -n %s
+      when: notify_enabled | default(false) | bool
+
+    - name: Install the private service check units
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - autoconfig-tailnet-check.service
+        - autoconfig-tailnet-check.timer
+      register: tailscale_monitor_units
+      when: notify_enabled | default(false) | bool
+
+    - name: Schedule the private service checks
+      ansible.builtin.systemd_service:
+        name: autoconfig-tailnet-check.timer
+        daemon_reload: "{{ tailscale_monitor_units.changed }}"
+        enabled: true
+        state: started
+      when: notify_enabled | default(false) | bool

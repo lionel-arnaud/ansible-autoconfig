@@ -7,9 +7,11 @@ ansible_python_interpreter: /usr/bin/python3
 # Failure notifications. Its own topic, separate from serverannah's, so one
 # leaked topic does not expose both machines.
 notify_enabled: true
-tailscale_router_enabled: true
-tailscale_router_address: 192.168.1.254
-tailscale_router_pihole_dns: 192.168.1.100
+tailscale_monitor_enabled: true
+tailscale_monitor_dns_servers:
+  - 192.168.1.100  # Pi-hole
+  - 192.168.1.254  # Freebox fallback
+tailscale_monitor_retired_route: 192.168.1.254/32
 tailscale_monitor_host: serverannah.tail05362d.ts.net
 tailscale_monitor_address: 100.106.6.125
 tailscale_monitor_checks:
