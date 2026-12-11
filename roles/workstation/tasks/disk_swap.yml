@@ -9,6 +9,8 @@
 - name: Inspect the managed swap path
   ansible.builtin.stat:
     path: "{{ workstation_disk_swap_file }}"
+    get_checksum: false
+    get_mime: false
   register: workstation_disk_swap_stat
 
 - name: Prepare the swap file in its own subvolume
