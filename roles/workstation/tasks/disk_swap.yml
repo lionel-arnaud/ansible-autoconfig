@@ -1,0 +1,95 @@
+---
+# An active Btrfs swapfile pins its subvolume against snapshotting. Keep it
+# in a dedicated subvolume so the workstation's root snapshots still work.
+- name: Create the dedicated Btrfs swap subvolume
+  ansible.builtin.command:
+    argv: [btrfs, subvolume, create, "{{ workstation_disk_swap_directory }}"]
+    creates: "{{ workstation_disk_swap_directory }}"
+
+- name: Inspect the managed swap path
+  ansible.builtin.stat:
+    path: "{{ workstation_disk_swap_file }}"
+  register: workstation_disk_swap_stat
+
+- name: Prepare the swap file in its own subvolume
+  when: not ansible_check_mode
+  block:
+    - name: Verify that the swap directory is a Btrfs subvolume
+      ansible.builtin.command:
+        argv: [btrfs, subvolume, show, "{{ workstation_disk_swap_directory }}"]
+      changed_when: false
+
+    - name: Keep the swap directory private
+      ansible.builtin.file:
+        path: "{{ workstation_disk_swap_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Refuse to replace an unexpected existing swap path
+      ansible.builtin.assert:
+        that:
+          - workstation_disk_swap_stat.stat.isreg | default(false)
+          - workstation_disk_swap_stat.stat.pw_name | default('') == 'root'
+          - workstation_disk_swap_stat.stat.mode | default('') == '0600'
+          - workstation_disk_swap_stat.stat.size | default(0) == (workstation_disk_swap_size_gib | int * 1024 ** 3)
+        fail_msg: "Unexpected swapfile at {{ workstation_disk_swap_file }}; inspect it before replacing or resizing it."
+      when: workstation_disk_swap_stat.stat.exists
+
+    - name: Create and publish the swap file
+      when: not workstation_disk_swap_stat.stat.exists
+      block:
+        - name: Create a private staging directory on the same subvolume
+          ansible.builtin.tempfile:
+            path: "{{ workstation_disk_swap_directory }}"
+            state: directory
+            prefix: ".swap-"
+          register: workstation_disk_swap_stage
+
+        - name: Allocate and format the Btrfs swap file
+          ansible.builtin.command:
+            argv:
+              - btrfs
+              - filesystem
+              - mkswapfile
+              - --size
+              - "{{ workstation_disk_swap_size_gib }}g"
+              - "{{ workstation_disk_swap_stage.path }}/swapfile"
+            creates: "{{ workstation_disk_swap_stage.path }}/swapfile"
+
+        - name: Publish the completed swap file without overwriting an existing file
+          ansible.builtin.command:
+            argv:
+              - ln
+              - --no-target-directory
+              - "{{ workstation_disk_swap_stage.path }}/swapfile"
+              - "{{ workstation_disk_swap_file }}"
+            creates: "{{ workstation_disk_swap_file }}"
+      always:
+        - name: Remove the private swap staging directory
+          ansible.builtin.file:
+            path: "{{ workstation_disk_swap_stage.path }}"
+            state: absent
+          when: workstation_disk_swap_stage.path is defined
+
+- name: List active swap areas
+  ansible.builtin.command: swapon --show=NAME --noheadings --raw
+  register: workstation_disk_swap_active
+  changed_when: false
+  check_mode: false
+
+- name: Activate SSD swap below zram priority
+  ansible.builtin.command:
+    argv: [swapon, --priority, "0", "{{ workstation_disk_swap_file }}"]
+  when: workstation_disk_swap_file not in workstation_disk_swap_active.stdout_lines
+  changed_when: true
+
+- name: Activate the SSD swap file at boot
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: "^\\s*{{ workstation_disk_swap_file | regex_escape }}\\s+"
+    line: "{{ workstation_disk_swap_file }} none swap defaults,pri=0 0 0"
+    backup: true
+    validate: findmnt --verify --tab-file %s
+  notify: Reload systemd after workstation fstab changes

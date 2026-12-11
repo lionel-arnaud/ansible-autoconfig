@@ -9,6 +9,15 @@
       tags:
         - workstation_storage
 
+    - name: Provide disk-backed overflow swap on Btrfs
+      ansible.builtin.import_tasks: disk_swap.yml
+      when: workstation_disk_swap_size_gib | default(0) | int > 0
+      vars:
+        workstation_disk_swap_directory: /var/lib/autoconfig-swap
+        workstation_disk_swap_file: "{{ workstation_disk_swap_directory }}/swapfile"
+      tags:
+        - workstation_storage
+
     - name: Clean up legacy Ansible package holds
       ansible.builtin.import_tasks: pacman_holds_cleanup.yml
       when: ansible_facts.os_family == "Archlinux"

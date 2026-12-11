@@ -36,6 +36,11 @@
 - Start long-running commands in the background when appropriate. When a
   background job completes, inspect its result and continue the task without
   waiting for another prompt.
+- Keep bulky downloads, dependency trees, archives, and build scratch off
+  RAM-backed `/tmp`. Use a private per-task directory under
+  `~/.cache/opencode-scratch/` on local disk when accessible. Keep small files
+  and paths required by the harness in its approved temporary directory.
+  Remove your own disposable scratch when the task no longer needs it.
 - You may create and manage a systemd **user** service and timer when recurring
   follow-up is useful. Scope it to a concrete project and objective, make it
   idempotent, use a conservative interval, and document how it is disabled.

@@ -16,6 +16,7 @@ base_dotfiles_enabled: true
 base_lazydocker_enabled: true
 workstation_enabled: true
 workstation_private_efi_mount_enabled: true
+workstation_disk_swap_size_gib: 16
 workstation_cli_enabled: true
 base_clamav_freshclam_enabled: true
 workstation_dotfiles_enabled: true
