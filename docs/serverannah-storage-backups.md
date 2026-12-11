@@ -183,12 +183,20 @@ Verbatim mirror completed successfully. One file each under `nextcloud` and
 the SSD and mirror by SHA-256. This checked files directly, without mounting
 the external storage in a recovered Nextcloud instance.
 
-The next AWS collection should cover the Nextcloud application, internal
-data, logical SQL dump and rebuild secrets from the server Borg repository,
-plus the selected Nextcloud-specific paths from data Borg. Nextcloud mounts
-the entire SSD, so those selected paths alone do not cover every file
-reachable through its external mount. `/BackUp` has its own AWS collection.
-Document the source snapshots and remaining external paths separately.
+Two encrypted Nextcloud collections were published on 2026-12-11 under
+`s3://lionel-offsite-archive/annual/2026/`:
+
+| Prefix | Borg snapshot | Contents | Encrypted size |
+| --- | --- | --- | --- |
+| `nextcloud-server/` | `serverannah-2026-12-11T00-00-19` | Nextcloud app and internal data, logical SQL dump, and Nextcloud rebuild secrets | 0.63 GiB, 2 parts |
+| `nextcloud-ssd/` | `data-2026-12-11T02-00-04` | `nextcloud` and `nextcloud-data` on the SSD | 1.72 GiB, 3 parts |
+
+AWS checksums and inventory matched for both, and the downloaded manifests
+decrypted and matched the local records. The Nextcloud collections have not
+been thawed or restored as an application from AWS. The two Borg snapshots
+were taken separately. Nextcloud mounts the entire SSD, so these two
+collections alone do not cover every file reachable through its external
+mount. `/BackUp` has its own AWS collection.
 
 ### AuMenuIlYA verification (2026-12-03)
 
