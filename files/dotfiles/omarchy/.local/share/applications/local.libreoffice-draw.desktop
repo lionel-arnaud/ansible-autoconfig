@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=LibreOffice Draw
+Comment=Create drawings and annotate floor plans
+Exec=libreoffice --draw %U
+TryExec=lodraw
+Icon=libreoffice-draw
+Terminal=false
+StartupNotify=true
+StartupWMClass=libreoffice-draw
+Categories=Office;
+Keywords=drawing;diagram;PDF;
