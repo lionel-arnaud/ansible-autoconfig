@@ -173,6 +173,23 @@ test and result. Keep restored secrets private. A full disaster rehearsal,
 including an actual SQL import, Nextcloud, Pi startup, and independently
 retrieved passphrase and cloud repository, remains outstanding.
 
+### Nextcloud recovery coverage
+
+The [December 7 post-cutover rehearsal](database-upgrade-planning.md#nextcloud-production-cutover-to-mariadb-1234-2026-12-07)
+restored the Nextcloud SQL dump and started the archived application and
+internal data in isolation. On 2026-12-11 both scheduled Borg jobs and the
+Verbatim mirror completed successfully. One file each under `nextcloud` and
+`nextcloud-data` was recovered from `data-2026-12-11T02-00-04`; both matched
+the SSD and mirror by SHA-256. This checked files directly, without mounting
+the external storage in a recovered Nextcloud instance.
+
+The next AWS collection should cover the Nextcloud application, internal
+data, logical SQL dump and rebuild secrets from the server Borg repository,
+plus the selected Nextcloud-specific paths from data Borg. Nextcloud mounts
+the entire SSD, so those selected paths alone do not cover every file
+reachable through its external mount. `/BackUp` has its own AWS collection.
+Document the source snapshots and remaining external paths separately.
+
 ### AuMenuIlYA verification (2026-12-03)
 
 The live site uses `/opt/aumenuilya/wordpress` and a MariaDB container. The
