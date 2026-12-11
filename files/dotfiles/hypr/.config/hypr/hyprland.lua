@@ -15,5 +15,7 @@ require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
 
+o.window([[^org\.gnome\.Papers$]], { tile = true })
+
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
