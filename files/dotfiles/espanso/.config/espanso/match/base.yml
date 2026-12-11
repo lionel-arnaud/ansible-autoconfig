@@ -10,6 +10,22 @@
 # it gets replaced by the "replace" string.
 matches:
   # Simple text replacement
+  - trigger: "pê"
+    replace: "peut-être"
+    word: true
+    propagate_case: true
+  - trigger: "ct"
+    replace: "court terme"
+    word: true
+    propagate_case: true
+  - trigger: "lt"
+    replace: "long terme"
+    word: true
+    propagate_case: true
+  - trigger: "mt"
+    replace: "moyen terme"
+    word: true
+    propagate_case: true
   - trigger: "abo"
     replace: "abonnement"
     word: true
