@@ -357,7 +357,7 @@ dinnizer_cloudinary_url: ""
 server_excaliself_enabled: false
 excaliself_hostname: draw.dinnizer.com
 excaliself_container_name: excaliself
-excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.1
+excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.2
 excaliself_db_container_name: excaliself-db
 excaliself_db_image: postgres:17-alpine
 excaliself_db_volume: excaliself-postgres
