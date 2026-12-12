@@ -281,6 +281,16 @@ manifest. This spot check verified one 1 GiB segment of the original tar
 stream. A full restore with credentials retrieved independently remains
 outstanding.
 
+The following additional SSD collections from `data-2026-12-11T02-00-04`
+passed S3 checksum and final inventory verification:
+
+| Prefix under `annual/2026/` | SSD paths | Encrypted size |
+| --- | --- | --- |
+| `personal-ssd/` | `Voice Mémos`, `Programming`, `frigate`, `Humour` | 3.51 GiB, 4 parts |
+| `documentaries/` | `Docus` | 21.20 GiB, 22 parts |
+| `music/` | `Music` | 31.00 GiB, 34 parts |
+| `tv-shows/` | `TV Shows` | 48.60 GiB, 49 parts |
+
 ### Coverage and staging
 
 Start with all of `BackUp` (226 GiB logical in `data-2026-12-05T02-00-03`),
