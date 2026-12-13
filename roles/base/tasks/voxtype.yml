@@ -89,3 +89,19 @@
 # Apply the change here even when a targeted run skips the implicit always tasks.
 - name: Apply pending Voxtype restart
   ansible.builtin.meta: flush_handlers
+
+- name: Ensure the Voxtype user's local bin directory exists
+  ansible.builtin.file:
+    path: "{{ dotfiles_home }}/.local/bin"
+    state: directory
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: 'u+rwx'
+
+- name: Install the vfix shortcut for Voxtype replacements
+  ansible.builtin.copy:
+    src: vfix
+    dest: "{{ dotfiles_home }}/.local/bin/vfix"
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: '0755'

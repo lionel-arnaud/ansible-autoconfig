@@ -1,0 +1,19 @@
+#!/bin/sh
+# Save a VoxType replacement and apply it without interrupting dictation.
+
+if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
+    printf 'Usage: vfix "misheard word or phrase" "correct spelling"\n' >&2
+    exit 2
+fi
+
+voxtype history rule -- "$1" "$2" >/dev/null || exit "$?"
+printf 'Saved: %s → %s\n' "$1" "$2"
+
+if systemctl --user is-active --quiet voxtype.service; then
+    if voxtype config validate-selection --require-idle >/dev/null; then
+        systemctl --user try-restart voxtype.service || exit "$?"
+        printf 'VoxType restarted.\n'
+    else
+        printf 'Rule saved. When dictation is idle, run: systemctl --user restart voxtype\n' >&2
+    fi
+fi
