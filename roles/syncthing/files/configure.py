@@ -59,9 +59,11 @@ def main():
     if json.dumps(config, sort_keys=True) != before:
         api('config', config, method='PUT')
         print('CHANGED')
-    # Merge ignore rules; don't overwrite user rules. Settings/bookmarks/CSS
-    # sync, while each device retains its own window layout and caches.
+    # Merge ignore rules without overwriting user rules.
     rules = ['/.obsidian/workspace*.json', '/.obsidian/cache', '/.trash', '/.git', '*.refresh-part']
+    if folder_id == 'lion-obsidian':
+        # Keep app and appearance preferences local; CSS snippet files still sync.
+        rules += ['/.obsidian/app.json', '/.obsidian/appearance.json']
     existing = api('db/ignores?folder=' + urllib.parse.quote(folder_id, safe='')).get('ignore') or []
     wanted = existing + [r for r in rules if r not in existing]
     if wanted != existing:
