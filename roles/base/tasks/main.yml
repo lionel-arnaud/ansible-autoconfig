@@ -4,6 +4,7 @@
 # autopull always runs — every host must be self-managing via ansible-pull.
 - name: Install the common package set
   ansible.builtin.import_tasks: common_packages.yml
+  tags: cli_packages
 
 - name: Keep ClamAV signatures current
   ansible.builtin.import_tasks: clamav.yml

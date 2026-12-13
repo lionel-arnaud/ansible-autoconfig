@@ -43,7 +43,7 @@ base_packages_by_family:
       - ffmpeg
       - nethogs
       - fzf
-      - fd-find
+      - fd-find  # Debian packages fd as /usr/bin/fdfind.
       - yq
       - lazygit
       - zoxide
@@ -79,6 +79,7 @@ base_packages_by_family:
       - v4l-utils
       - ffmpeg
       - nethogs
+      - fd
     snaps: []
 
 # Hosts can omit optional packages unavailable in their distribution's enabled

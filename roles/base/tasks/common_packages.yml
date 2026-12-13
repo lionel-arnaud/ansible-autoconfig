@@ -37,6 +37,17 @@
     name: "{{ base_cli_packages }}"
     state: present
 
+- name: Expose fd under its upstream command name on Debian-family hosts
+  ansible.builtin.file:
+    src: /usr/bin/fdfind
+    path: /usr/local/bin/fd
+    state: link
+    # In check mode the preceding package task may only predict installation.
+    force: "{{ ansible_check_mode }}"
+  when:
+    - ansible_facts.os_family == "Debian"
+    - "'fd-find' in base_cli_packages"
+
 - name: Ensure snapd is enabled and running
   ansible.builtin.service:
     name: snapd
