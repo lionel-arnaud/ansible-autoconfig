@@ -239,7 +239,7 @@ server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true
 server_dinnizer_enabled: true
-dinnizer_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+dinnizer_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
 dinnizer_db_data_dir: "{{ dinnizer_root_dir }}/postgres-19"
 dinnizer_db_container_data_dir: /var/lib/postgresql
 dinnizer_require_existing_database: true
