@@ -65,12 +65,12 @@ ANSIBLE_CONFIG="$PWD/files/android-terminal/ansible.cfg" ansible-playbook -i loc
 ```
 
 The checkout must remain in place because the shell configuration links to it.
-There is no background timer. The shared desktop fleet aliases `ap` and `apull`
+There is no background timer. The shared desktop deployment aliases `ap` and `fp`
 are disabled in this environment.
 
 ## Fleet pull
 
-The laptop's `fleet-pull` can trigger `android-terminal-pull.service` through
+The laptop's `fp` (`fleet-pull`) can trigger `android-terminal-pull.service` through
 Tailscale while the VM is awake. Its dedicated key is restricted to that trigger
 and to the laptop's Tailscale address; SSH host keys are pinned. The service runs
 as the terminal user, uses a lock, refuses a dirty checkout, fast-forwards the

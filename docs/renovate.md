@@ -20,7 +20,7 @@ working and before pushing, since Renovate may have merged in the meantime:
 git pull --rebase
 # Edit files in files/dotfiles/, then commit your changes.
 git push
-apull
+ap
 ```
 
 If Git reports a conflict or rejects a push because `main` moved, resolve the
@@ -33,10 +33,10 @@ do not assume GitHub independently enforces the check for Renovate. Confirm
 that an eligible Renovate update waits for the check before trusting automerge.
 
 The live stowed dotfiles may link into `/opt/ansible-pull`, a separate managed
-checkout that `apull` resets. Editing such a live file does not change your
-user-owned working checkout, and an `apull` can discard that edit. Make
+checkout that `ap` resets. Editing such a live file does not change your
+user-owned working checkout, and `ap` can discard that edit. Make
 repository changes in the working checkout, commit and push them, then run
-`apull`; don't edit or commit from `/opt/ansible-pull`.
+`ap`; don't edit or commit from `/opt/ansible-pull`.
 
 Renovate manages its own branches and pull requests; inspect proposals that
 remain blocked or fail checks. Automatic updates can cause outages, affect

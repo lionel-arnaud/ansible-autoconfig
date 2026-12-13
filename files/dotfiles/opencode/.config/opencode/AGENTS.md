@@ -53,10 +53,6 @@
   changes when there is no concrete task.
 - Never overwrite, revert, or discard unrelated user changes. Report the
   outcome, verification, and remaining blockers concisely.
-- For changes to a repository, always commit the files changed for the requested
-  task and push the commit to its configured upstream after verification. Do
-  this proactively; commits and pushes are reversible. Never include unrelated
-  user changes in that commit.
 - Before changing setup on any personal computer, server, Steam Deck, or managed
   user account, first inspect `/opt/ansible-pull` and decide whether the change
   belongs in `ansible-autoconfig`. Durable configuration (packages, services,
@@ -83,3 +79,21 @@
   my homelab, you do not need my authorization to create access interruptions
   and downtime if required between 7pm and 8.00am or any time during the
   weekends.
+
+## Concurrent repository work
+
+- Assume the user, other agents, and automation may be editing and pushing to
+  the same repository while you work. The user's usual checkout is theirs for
+  direct edits and pushes; use it for inspection only.
+- Before editing, fetch the target branch and start from it in a dedicated,
+  user-owned worktree with a uniquely named task branch. Verify the worktree
+  and branch before editing, committing, or pushing. Never develop in
+  `/opt/ansible-pull` or edit its files through live dotfile symlinks.
+- Stage only the task's changes and review the staged diff. Preserve work you
+  did not make. If another task touches the same behavior and the intended
+  integration is unclear, coordinate before resolving the overlap.
+- Commit verified changes and push the task branch proactively. Use the
+  repository's pull request workflow to integrate the changes. Fetch and
+  inspect upstream before integrating; if a push is rejected, reconcile with
+  the new upstream changes and re-run affected checks. Never force-push a
+  shared branch.
