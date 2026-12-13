@@ -108,6 +108,8 @@ dotfiles_stow_packages:
 # Adding a new Stow package: (1) create files/dotfiles/<pkg>/..., (2) add it to
 # dotfiles_stow_packages in the relevant host_vars, (3) add its path(s) here.
 dotfiles_managed_paths:
+  - package: omarchy
+    path: .XCompose
   - package: bash
     path: .bashrc
   - package: bash

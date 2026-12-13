@@ -1,0 +1,9 @@
+include "/usr/share/omarchy/default/xcompose"
+
+# Identification
+<Multi_key> <space> <n> : "Lionel ARNAUD"
+<Multi_key> <space> <e> : "djspatule@wanadoo.fr"
+<Multi_key> <space> <s> : "😅"
+<Multi_key> <space> <f> : "😱"
+<Multi_key> <space> <r> : "🤷"
+
