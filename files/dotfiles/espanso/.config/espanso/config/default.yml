@@ -3,11 +3,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/espanso/espanso/dev/schemas/config.schema.json
 
 # For a complete introduction, visit the official docs at: https://espanso.org/docs/
-# Match Hyprland's Shift+Caps Lock Compose behavior so Espanso does not
-# interpret that shortcut as a Caps Lock toggle.
+# Match Hyprland so Caps Lock is Compose in both detection and injection.
 keyboard_layout:
   layout: "fr"
-  options: "omarchy:shift_caps_compose"
+  options: "compose:caps"
 
 search_shortcut: off
 # You can use this file to define the global configuration options for espanso.
