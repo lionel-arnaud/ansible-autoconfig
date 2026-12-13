@@ -149,7 +149,7 @@ server_renovate_image: renovate/renovate:latest
 server_renovate_repository: lionel-arnaud/ansible-autoconfig
 server_renovate_env_file: /etc/ansible/secrets/renovate.env
 server_renovate_calendar: "*-*-* 03:30:00"
-umami_image: ghcr.io/umami-software/umami:3.5.0
+umami_image: ghcr.io/umami-software/umami:3.5.1
 umami_db_image: postgres:15-alpine
 umami_root_dir: /opt/umami
 umami_db_data_dir: "{{ umami_root_dir }}/postgres"
@@ -175,7 +175,7 @@ bentopdf_port: 8080
 # the version is a deliberate code change rather than an unattended major upgrade.
 server_docuseal_enabled: false
 docuseal_container_name: docuseal
-docuseal_image: docuseal/docuseal:3.4.0
+docuseal_image: docuseal/docuseal:3.4.2
 docuseal_db_container_name: docuseal-db
 docuseal_db_image: postgres:18-alpine
 docuseal_db_name: docuseal
@@ -357,9 +357,9 @@ dinnizer_cloudinary_url: ""
 server_excaliself_enabled: false
 excaliself_hostname: draw.dinnizer.com
 excaliself_container_name: excaliself
-excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.1
+excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.2
 excaliself_db_container_name: excaliself-db
-excaliself_db_image: postgres:17-alpine
+excaliself_db_image: postgres:19-alpine
 excaliself_db_volume: excaliself-postgres
 excaliself_db_mount_path: /var/lib/postgresql/data
 excaliself_db_network: excaliself-private

@@ -177,7 +177,7 @@ backup_database_dumps:
     password_file: /etc/ansible/secrets/axelor-db-password
 server_homepage_enabled: true
 server_umami_enabled: true
-umami_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+umami_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
 umami_db_data_dir: "{{ umami_root_dir }}/postgres-19"
 umami_db_container_data_dir: /var/lib/postgresql
 umami_require_existing_database: true
@@ -227,7 +227,7 @@ homepage_published_ports:
   - "192.168.1.100:3000:3000"
 server_bentopdf_enabled: true
 server_docuseal_enabled: true
-docuseal_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+docuseal_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
 docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
@@ -240,7 +240,7 @@ server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true
 server_dinnizer_enabled: true
-dinnizer_db_image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+dinnizer_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
 dinnizer_db_data_dir: "{{ dinnizer_root_dir }}/postgres-19"
 dinnizer_db_container_data_dir: /var/lib/postgresql
 dinnizer_require_existing_database: true
@@ -463,7 +463,7 @@ server_reverse_proxy_sites:
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
 # Keep the 11.8 and 12.3 data directories available for rollback.
-nextcloud_db_image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+nextcloud_db_image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
 nextcloud_db_data_dir: "{{ nextcloud_root_dir }}/db-13.1"
 nextcloud_db_require_existing: true
 nextcloud_managed_users:
