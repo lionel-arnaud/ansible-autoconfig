@@ -245,7 +245,7 @@ These are not yet completed:
 - Verify an actual Jetpack automatic upgrade. The live WordPress database
   showed recent update checks and no overdue cron jobs on 2026-12-05.
 - Preserve and verify the laptop's `Documents/Mails/WanadooIB` archive; assess
-  other unique home data. Pictures and Calibre are out of scope.
+  other unique home data.
 - Verify the next scheduled data backup and mirror. The 2026-12-03 manual run
   succeeded; April's Drive copy was removed and numbered duplicates added
   afterward. The next mirror must propagate both changes. The Drive export
@@ -281,23 +281,36 @@ manifest. This spot check verified one 1 GiB segment of the original tar
 stream. A full restore with credentials retrieved independently remains
 outstanding.
 
-The following additional SSD collections from `data-2026-12-11T02-00-04`
-passed S3 checksum and final inventory verification:
+The following additional SSD collections passed S3 checksum and final
+inventory verification by 2026-12-13:
 
-| Prefix under `annual/2026/` | SSD paths | Encrypted size |
-| --- | --- | --- |
-| `personal-ssd/` | `Voice Mémos`, `Programming`, `frigate`, `Humour` | 3.51 GiB, 4 parts |
-| `documentaries/` | `Docus` | 21.20 GiB, 22 parts |
-| `music/` | `Music` | 31.00 GiB, 34 parts |
-| `tv-shows/` | `TV Shows` | 48.60 GiB, 49 parts |
+| Prefix under `annual/2026/` | Borg snapshot | SSD paths | Encrypted size |
+| --- | --- | --- | --- |
+| `personal-ssd/` | `data-2026-12-11T02-00-04` | `Voice Mémos`, `Programming`, `frigate`, `Humour` | 3.51 GiB, 4 parts |
+| `documentaries/` | `data-2026-12-11T02-00-04` | `Docus` | 21.20 GiB, 22 parts |
+| `music/` | `data-2026-12-11T02-00-04` | `Music` | 31.00 GiB, 34 parts |
+| `tv-shows/` | `data-2026-12-11T02-00-04` | `TV Shows` | 48.60 GiB, 49 parts |
+| `movies/` | `data-2026-12-11T02-00-04` | `Movies` | 107.28 GiB, 111 parts |
+| `games/` | `data-2026-12-12T02-00-02` | `Games` | 22.88 GiB, 99 parts |
+| `books/` | `data-2026-12-12T02-00-02` | `Books` | 87.46 GiB, 91 parts |
+| `pictures/` | `data-2026-12-12T02-00-02` | `Pictures` | 74.91 GiB, 76 parts |
+
+Including `back-up/` and both Nextcloud collections, the 2026 inventory
+contains **11 collections, 718 Deep Archive parts and 576.12 GiB** of
+encrypted payload. All 11 Standard manifests were downloaded, decrypted,
+and compared with their local journals. The SSD inventory covers the named
+data directories; it excludes `.Trash-1000` and `lost+found`. There is no
+separate Calibre collection. This is coverage of the listed snapshots:
+changes since capture require newer backups. The AWS server collection
+covers Nextcloud rebuild state; use Borg for other server services.
 
 ### Coverage and staging
 
 Start with all of `BackUp` (226 GiB logical in `data-2026-12-05T02-00-03`),
 then cover the other essential SSD paths and service snapshots in separately
-recoverable collections. Pictures and Calibre are lower priority. Record the
-chosen Borg archive and filesystem paths for each collection; if different
-snapshots are used, record their dates rather than treating the result as a
+recoverable collections. Record the chosen Borg archive and filesystem
+paths for each collection. If different snapshots are used, record their
+dates rather than treating the result as a
 single point-in-time image. Keep the daily disk-backed Borg and Drive
 recovery paths. Borg's `export-tar` preserves file contents, ownership, modes,
 links and whole-second modification times, but loses ACLs and xattrs and may
@@ -361,8 +374,12 @@ objects already uploaded.
 
 ### Recover from AWS
 
-On separate hardware, recover the key and sign in independently. Point
-`offsite` at one completed collection prefix. By default, `request` submits
+On separate hardware, retrieve the key from Bitwarden or the offline recovery
+copy and sign in to AWS without the original laptop's cached session. Start
+with `back-up/` for the full-collection rehearsal. Allow space for about
+226 GiB of logical data plus working space, and roughly twice that if keeping
+both the tar and the extracted files. Point `offsite` at one completed
+collection prefix. By default, `request` submits
 Bulk thaws for that collection and reports available or in-progress parts on
 subsequent runs. Allow up to 48 hours for Bulk (Standard generally takes up
 to 12 hours and costs more). The default temporary copy lasts seven days.
@@ -394,8 +411,10 @@ list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3GlacierDee
 listed $0.00099/GB-month and $0.055 per 1,000 PUTs. At 712 billed GB and
 about 712 parts that is about **$0.70/month** and **$0.04 in PUTs** before
 compression, metadata, taxes or overlap. Objects have a 180-day minimum and
-40 KB of extra metadata each. Budget retrieval separately: Bulk is $0.003/GB
-and Standard $0.02/GB, plus request fees and temporary Standard storage.
+40 KB of extra metadata each. At the same rate, the completed 2026 generation
+costs about **$0.60/month** for Deep Archive storage before taxes and overlap.
+Budget retrieval separately: Bulk is $0.003/GB and Standard $0.02/GB, plus
+request fees and temporary Standard storage.
 Internet egress is $0.09/GB at the first paid tier, after the account's
 shared monthly 100 GB allowance. A 712 GB Bulk restore downloaded to the
 laptop with seven days of temporary copies is about **$61** before taxes if
