@@ -1,0 +1,23 @@
+---
+- name: Install the SMB mount helper
+  ansible.builtin.apt:
+    name: cifs-utils
+    state: present
+
+- name: Register the Freebox share as a system automount
+  ansible.posix.mount:
+    path: /mnt/freebox
+    src: "{{ server_freebox_share }}"
+    fstype: cifs
+    # noauto keeps mount -a from contacting the share; systemd still arms the
+    # automount at boot and connects the first time a process uses the path.
+    opts: >-
+      noauto,nofail,_netdev,x-systemd.automount,x-systemd.mount-timeout=10s,x-systemd.idle-timeout=5min,guest,username=guest,uid={{ desktop_user }},gid={{ desktop_user }},forceuid,forcegid,dir_mode=0750,file_mode=0640,nosuid,nodev
+    state: present
+
+- name: Start the Freebox automount
+  ansible.builtin.systemd_service:
+    name: mnt-freebox.automount
+    daemon_reload: true
+    state: started
+  when: not ansible_check_mode

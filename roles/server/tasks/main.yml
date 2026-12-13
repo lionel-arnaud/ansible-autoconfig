@@ -166,6 +166,13 @@
     - server
     - server_mounts
 
+- name: Configure the Freebox share
+  ansible.builtin.import_tasks: freebox.yml
+  when: server_freebox_share | default('') | length > 0
+  tags:
+    - server
+    - server_freebox
+
 - name: Configure fail2ban
   ansible.builtin.import_tasks: fail2ban.yml
   when: server_fail2ban_enabled | default(false)

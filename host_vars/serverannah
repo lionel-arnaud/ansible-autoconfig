@@ -523,6 +523,7 @@ dotfiles_stow_packages:
 # Storage stays simple: ship the target fstab as a normal file and copy it.
 server_manage_fstab: true
 server_fstab_src: "{{ playbook_dir }}/files/serverannah/etc/fstab"
+server_freebox_share: "//192.168.1.254/Disque dur"
 
 # Public URLs and hardware details stay in host_vars because they are truly
 # specific to this machine.
