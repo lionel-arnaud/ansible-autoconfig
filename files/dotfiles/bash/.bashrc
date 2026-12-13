@@ -233,8 +233,8 @@ alias whatismyip="whatsmyip"
 
 # git add . && commit && push, in one go.
 lazyg() {
-  git add .
-  git commit -m "$1"
+  git add . || return
+  git commit -m "$1" || return
   git push
 }
 
@@ -244,6 +244,7 @@ lazyg() {
 # output human-oriented: Bash job-control messages are noise, while a host can
 # have a failed pull or simply be offline.
 if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
+  alias fp='fleet-pull'
   fleet-pull() {
     local host logdir status=0 summary result exit_code local_name=laptop
     local success_count=0 failed_count=0 unreachable_count=0 skipped_count=0 optional
@@ -400,10 +401,10 @@ alias t='tuios start-agent opencode'
 # Run the managed pull synchronously so a desktop notification can report its
 # actual outcome, not merely that systemd accepted the start request. The
 # service's OnFailure path continues to send the remote ntfy alert; this is the
-# local, interactive counterpart for a manually run `apull`.
-# This deliberately replaces Omarchy's inherited apull alias. `&&` shows the
-# desktop notification only after the Type=oneshot pull service succeeds.
-alias apull='sudo systemctl start autoconfig-pull.service && notify-send -a "Ansible" -u normal "Ansible pull complete" "Configuration applied successfully."'
+# local, interactive counterpart for a manually run `ap`.
+# Clear the old alias, including when re-sourcing Bash or inheriting it from Omarchy.
+unalias apull 2>/dev/null || true
+alias ap='sudo systemctl start autoconfig-pull.service && notify-send -a "Ansible" -u normal "Ansible pull complete" "Configuration applied successfully."'
 
 c-later() {
   local duration="${1:-90 minutes}"

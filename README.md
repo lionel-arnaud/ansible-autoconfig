@@ -189,13 +189,16 @@ without implementing anything ('dry run')._
 
 ### Run the home fleet from the laptop
 
-On Savannarchome, `fleet-pull` starts the laptop, Serverannah, Raspberry Pi,
+Run `ap` to deploy to the current managed Linux host through its Ansible pull
+service.
+
+On Savannarchome, `fp` (short for `fleet-pull`) starts the laptop, Serverannah, Raspberry Pi,
 Kidsbook and Pixel Linux Terminal pulls in parallel, waits for their actual
 systemd jobs to finish, then shows a color-coded per-host result and an Omarchy
 desktop notification:
 
 ```bash
-fleet-pull
+fp
 ```
 
 It distinguishes a completed pull, a failed pull, and an unreachable device.
