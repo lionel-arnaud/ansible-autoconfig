@@ -31,6 +31,18 @@
   tags:
     - dotfiles
 
+- name: Provision the Voxtype model and configuration
+  ansible.builtin.import_tasks: voxtype.yml
+  vars:
+    base_voxtype_model_dir: "{{ dotfiles_home }}/.local/share/voxtype/models"
+    base_voxtype_config_dir: "{{ dotfiles_home }}/.config/voxtype"
+  when:
+    - base_dotfiles_enabled | default(false)
+    - "'voxtype' in dotfiles_stow_packages"
+  tags:
+    - dotfiles
+    - voxtype
+
 - name: Create the dedicated fleet-pull controller key
   ansible.builtin.import_tasks: fleet_controller.yml
   when: autoconfig_fleet_controller_enabled | default(false)

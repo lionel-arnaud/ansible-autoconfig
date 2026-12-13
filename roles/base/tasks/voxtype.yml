@@ -1,0 +1,91 @@
+---
+- name: Ensure the Voxtype model directory exists
+  ansible.builtin.file:
+    path: "{{ base_voxtype_model_dir }}"
+    state: directory
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: '0755'
+
+# The bundled config selects the multilingual base checkpoint, not base.en.
+# Install the weights first so a failed download leaves the existing config usable.
+- name: Install the multilingual Whisper base checkpoint
+  ansible.builtin.get_url:
+    url: >-
+      https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin?download=true
+    checksum: sha256:60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe
+    dest: "{{ base_voxtype_model_dir }}/ggml-base.bin"
+    tmp_dest: "{{ base_voxtype_model_dir }}"
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: '0600'
+    timeout: 60
+    use_netrc: false
+  # get_url's check-mode HEAD request does not verify the checkpoint.
+  when: not ansible_check_mode
+  notify: Restart running Voxtype
+
+- name: Ensure the Voxtype config directory exists
+  ansible.builtin.file:
+    path: "{{ base_voxtype_config_dir }}"
+    state: directory
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: '0700'
+
+# Seed a regular file; the app can keep its own settings on existing installations.
+- name: Seed the Voxtype configuration
+  ansible.builtin.copy:
+    src: "{{ dotfiles_source_dir }}/voxtype/.config/voxtype/config.toml"
+    dest: "{{ base_voxtype_config_dir }}/config.toml"
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: '0600'
+    force: false
+  register: base_voxtype_config_seed
+  notify: Restart running Voxtype
+
+- name: Check whether the packaged Voxtype CLI is installed
+  ansible.builtin.stat:
+    path: /usr/bin/voxtype
+  register: base_voxtype_cli
+
+- name: Read the configured Whisper model
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/voxtype
+      - --config
+      - "{{ base_voxtype_config_dir }}/config.toml"
+      - config
+      - get
+      - whisper.model
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  check_mode: false
+  changed_when: false
+  register: base_voxtype_config_model
+  when:
+    - base_voxtype_cli.stat.exists
+    - not (ansible_check_mode and base_voxtype_config_seed is changed)
+
+- name: Set the Whisper model without replacing other Voxtype preferences
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/voxtype
+      - --config
+      - "{{ base_voxtype_config_dir }}/config.toml"
+      - config
+      - set
+      - whisper.model
+      - base
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  changed_when: true
+  when:
+    - base_voxtype_config_model is not skipped
+    - base_voxtype_config_model.stdout | trim != 'base'
+  notify: Restart running Voxtype
+
+# Apply the change here even when a targeted run skips the implicit always tasks.
+- name: Apply pending Voxtype restart
+  ansible.builtin.meta: flush_handlers

@@ -44,7 +44,7 @@ volume = 0.699999988079071
 # .en models are English-only but faster and more accurate for English
 # large-v3-turbo is faster than large-v3 with minimal accuracy loss (recommended for GPU)
 # Or provide absolute path to a custom .bin model file
-model = "small"
+model = "base"
 
 # Language for transcription
 # Use "en" for English, "auto" for auto-detection
