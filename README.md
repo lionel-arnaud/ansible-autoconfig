@@ -332,8 +332,15 @@ off, and the laptop catches up when it next starts. Android needs a compatible
 Syncthing client; iOS needs a third-party compatible client and has
 background-sync restrictions.
 
-Notes, attachments, bookmarks, settings and CSS sync. Window layouts, caches,
-trash and Git metadata do not. Thirty-day staggered versioning retains remotely
+Notes, attachments, bookmarks and CSS files sync. Window layouts, caches,
+trash and Git metadata do not. In the primary vault, `app.json` and
+`appearance.json` also stay local to each device. Ansible applies these
+exclusions on the laptop and server. In the Android client's Web GUI, open the
+primary folder's **Edit → Ignore Patterns**, add `/.obsidian/app.json` and
+`/.obsidian/appearance.json` on separate lines, and save. This keeps the
+device's own inline title and enabled CSS snippet preferences.
+
+Thirty-day staggered versioning retains remotely
 replaced/deleted files; it is not a complete backup. The server's encrypted
 Borg backup includes both live vault replicas but excludes Syncthing's
 `.stversions`, because Borg provides the retained version history. Notion API
