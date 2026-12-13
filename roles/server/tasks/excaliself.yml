@@ -85,7 +85,7 @@
       timeout: 5s
       retries: 10
     volumes:
-      - "{{ excaliself_db_volume }}:/var/lib/postgresql/data"
+      - "{{ excaliself_db_volume }}:{{ excaliself_db_mount_path }}"
     networks:
       - name: "{{ excaliself_db_network }}"
     env:

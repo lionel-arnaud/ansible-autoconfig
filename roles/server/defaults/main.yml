@@ -361,6 +361,7 @@ excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.2
 excaliself_db_container_name: excaliself-db
 excaliself_db_image: postgres:19-alpine
 excaliself_db_volume: excaliself-postgres
+excaliself_db_mount_path: /var/lib/postgresql/data
 excaliself_db_network: excaliself-private
 excaliself_secret_dir: /etc/ansible/secrets/excaliself
 
