@@ -97,3 +97,6 @@
   inspect upstream before integrating; if a push is rejected, reconcile with
   the new upstream changes and re-run affected checks. Never force-push a
   shared branch.
+- When the task authorizes landing the change, merge the pull request yourself
+  after required checks and approvals pass. If blocked, report the reason
+  without bypassing branch protections.
