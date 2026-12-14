@@ -1,0 +1,13 @@
+<odoo>
+    <record id="action_export_fec" model="ir.actions.act_window">
+        <field name="name">Export FEC</field>
+        <field name="res_model">l10n_fr.fec.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="l10n_fr_account.fec_export_wizard_view"/>
+        <field name="target">new</field>
+        <field name="context">{'default_test_file': True}</field>
+    </record>
+
+    <menuitem id="menu_export_fec" name="Export FEC" parent="account.menu_finance_reports"
+              action="action_export_fec" groups="account.group_account_user" sequence="90"/>
+</odoo>

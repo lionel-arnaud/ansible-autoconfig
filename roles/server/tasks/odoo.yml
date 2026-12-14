@@ -16,6 +16,16 @@
     - {path: "{{ odoo_db_data_dir }}", owner: "70", group: "70", mode: "0700"}
     - {path: "{{ odoo_secret_dir }}", mode: "0700"}
 
+- name: Install the Community FEC download add-on in Odoo's data directory
+  ansible.builtin.copy:
+    src: odoo-accounting/dinnizer_fec
+    dest: "{{ odoo_data_dir }}/.local/share/Odoo/addons/19.0/"
+    owner: "100"
+    group: "101"
+    mode: "0644"
+    directory_mode: "0755"
+  when: "'dinnizer_fec' in odoo_accounting_modules"
+
 - name: Generate the Odoo database password
   ansible.builtin.shell: |
     umask 077
