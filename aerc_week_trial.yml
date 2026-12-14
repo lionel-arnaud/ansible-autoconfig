@@ -9,9 +9,6 @@
     aerc_trial_config: >-
       {{ lookup('ansible.builtin.env', 'XDG_CONFIG_HOME') or aerc_trial_home ~ '/.config' }}/aerc-week-trial
     aerc_trial_bin: "{{ aerc_trial_home }}/.local/bin"
-    aerc_trial_executable: /usr/bin/aerc
-    aerc_trial_assets: "{{ aerc_trial_executable | dirname | dirname }}/share/aerc"
-    aerc_trial_man: "{{ aerc_trial_home }}/.local/share/man"
   tasks:
     - name: Require explicit sender addresses and display name
       ansible.builtin.assert:
@@ -23,45 +20,15 @@
 
     - name: Verify the trial executables are available
       ansible.builtin.command:
-        argv:
-          - "{{ item }}"
-          - --version
+        argv: "{{ item }}"
       check_mode: false
       changed_when: false
       loop:
-        - "{{ aerc_trial_executable }}"
-        - nvim
-        - html2text
-        - pandoc
-
-    - name: Expose the unpacked package manuals to man and aerc help
-      when: aerc_trial_executable != '/usr/bin/aerc'
-      block:
-        - name: Find aerc manual pages alongside the executable
-          ansible.builtin.find:
-            paths: "{{ aerc_trial_assets | dirname }}/man"
-            patterns: '^aerc(-[a-z]+)?\.[157](\.gz)?$'
-            use_regex: true
-            recurse: true
-          register: aerc_trial_manuals
-
-        - name: Create user manual sections
-          ansible.builtin.file:
-            path: "{{ aerc_trial_man }}/{{ item }}"
-            state: directory
-            mode: "0755"
-          loop: >-
-            {{ aerc_trial_manuals.files | map(attribute='path') | map('dirname') | map('basename') | unique | list }}
-
-        - name: Link the trial manuals
-          ansible.builtin.file:
-            src: "{{ item.path }}"
-            dest: "{{ aerc_trial_man }}/{{ item.path | dirname | basename }}/{{ item.path | basename }}"
-            state: link
-          loop: "{{ aerc_trial_manuals.files }}"
-          loop_control:
-            label: "{{ item.path | basename }}"
-          when: not ansible_check_mode
+        - [/usr/bin/aerc, --version]
+        - [nvim, --version]
+        - [html2text, --version]
+        - [pandoc, --version]
+        - [w3m, -version]
 
     - name: Create the private trial settings directory
       ansible.builtin.file:
@@ -74,9 +41,9 @@
         - "{{ aerc_trial_config }}/signatures"
         - "{{ aerc_trial_config }}/templates"
 
-    - name: Expose the packaged aerc assets to the isolated trial
+    - name: Use the installed aerc assets in the isolated trial
       ansible.builtin.file:
-        src: "{{ aerc_trial_assets }}"
+        src: /usr/share/aerc
         dest: "{{ aerc_trial_config }}/data/aerc"
         state: link
       when: not ansible_check_mode

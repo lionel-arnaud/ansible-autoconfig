@@ -3,6 +3,9 @@ dirlist-tree = true
 threading-enabled = true
 styleset-name = catppuccin
 
+[viewer]
+alternatives = text/html,text/plain
+
 [compose]
 editor = nvim -u NONE -i NONE
 edit-headers = true
@@ -11,8 +14,11 @@ edit-headers = true
 text/html = pandoc --sandbox -f commonmark -t html
 
 [filters]
-text/plain = cat
-text/html = html2text --ignore-images
+text/plain = colorize
+text/html = ! html
+text/calendar = calendar
+message/delivery-status = colorize
+message/rfc822 = colorize
 
 [templates]
 template-dirs = {{ aerc_trial_config }}/templates
