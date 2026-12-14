@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+config={{ aerc_trial_config | quote }}
+if ! command -v secret-tool >/dev/null; then
+    printf '%s\n' 'Install libsecret (secret-tool) to access the desktop keyring.' >&2
+    exit 1
+fi
+if ! secret-tool lookup service aerc-week-trial provider gmail >/dev/null; then
+    printf '%s\n' 'Store the Gmail trial app password in the desktop keyring first:' \
+        'secret-tool store --label="aerc week trial: Gmail" service aerc-week-trial provider gmail' >&2
+    exit 1
+fi
+
+export XDG_CONFIG_HOME="$config"
+export XDG_DATA_HOME="$config/data"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/aerc-week-trial"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}/aerc-week-trial"
+exec {{ aerc_trial_executable | quote }} -I -C "$config/aerc.conf" -A "$config/accounts.conf"

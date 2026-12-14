@@ -1,0 +1,14 @@
+[ui]
+dirlist-tree = true
+threading-enabled = true
+
+[compose]
+editor = nvim -u NONE -i NONE
+edit-headers = true
+
+[filters]
+text/plain = cat
+text/html = html2text --ignore-images
+
+[templates]
+template-dirs = {{ aerc_trial_config }}/templates
