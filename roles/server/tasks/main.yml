@@ -239,12 +239,14 @@
     - server
     - docuseal
 
-- name: Deploy Axelor Open Suite
-  ansible.builtin.import_tasks: axelor.yml
-  when: server_axelor_enabled | default(false)
+- name: Deploy Odoo Community
+  ansible.builtin.import_tasks: odoo.yml
+  when:
+    - server_odoo_enabled | bool
+    - odoo_manage_runtime | bool
   tags:
     - server
-    - axelor
+    - odoo
 
 - name: Deploy the game timer
   ansible.builtin.import_tasks: game_timer.yml

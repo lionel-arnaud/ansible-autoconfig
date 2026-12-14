@@ -1,0 +1,186 @@
+---
+- name: Create Odoo directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - {path: "{{ odoo_root_dir }}", mode: "0755"}
+    # odoo:19.0 runs as uid 100, gid 101 in the official image.
+    - {path: "{{ odoo_data_dir }}", owner: "100", group: "101", mode: "0750"}
+    # postgres:17-alpine runs as uid/gid 70 (unlike the Debian-based images
+    # that commonly use 999). Keep the bind-mount root traversable by the
+    # selected Alpine image so PostgreSQL can read its cluster files.
+    - {path: "{{ odoo_db_data_dir }}", owner: "70", group: "70", mode: "0700"}
+    - {path: "{{ odoo_secret_dir }}", mode: "0700"}
+
+- name: Generate the Odoo database password
+  ansible.builtin.shell: |
+    umask 077
+    python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > {{ odoo_db_password_file | quote }}
+  args:
+    executable: /bin/bash
+    creates: "{{ odoo_db_password_file }}"
+  no_log: true
+
+- name: Generate the Odoo master password
+  ansible.builtin.shell: |
+    umask 077
+    python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > {{ odoo_master_password_file | quote }}
+  args:
+    executable: /bin/bash
+    creates: "{{ odoo_master_password_file }}"
+  no_log: true
+
+- name: Read Odoo secrets
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  loop:
+    - "{{ odoo_db_password_file }}"
+    - "{{ odoo_master_password_file }}"
+  register: odoo_secrets
+  no_log: true
+
+- name: Configure Odoo
+  ansible.builtin.copy:
+    dest: "{{ odoo_config_file }}"
+    content: |
+      [options]
+      admin_passwd = {{ odoo_secrets.results[1].content | b64decode | trim }}
+      db_host = {{ odoo_db_container_name }}
+      db_port = 5432
+      db_user = {{ odoo_db_user }}
+      db_password = {{ odoo_secrets.results[0].content | b64decode | trim }}
+      proxy_mode = True
+      http_port = 8069
+    owner: "100"
+    group: "101"
+    mode: "0640"
+  register: odoo_config
+  no_log: true
+
+- name: Ensure Odoo networks exist
+  community.docker.docker_network:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - "{{ odoo_network_name }}"
+    - "{{ server_reverse_proxy_network_name }}"
+
+- name: Pull Odoo PostgreSQL image
+  community.docker.docker_image:
+    name: "{{ odoo_db_image }}"
+    source: pull
+    force_source: "{{ '@' not in odoo_db_image }}"
+  register: odoo_db_image_pull
+
+- name: Pull Odoo Community image
+  community.docker.docker_image:
+    name: "{{ odoo_image }}"
+    source: pull
+    force_source: "{{ '@' not in odoo_image }}"
+  register: odoo_image_pull
+
+- name: Validate Odoo PostgreSQL bind mount and cluster
+  ansible.builtin.import_tasks: postgres-cluster-guard.yml
+  vars:
+    postgres_guard_service: Odoo
+    postgres_guard_image: "{{ odoo_db_image }}"
+    postgres_guard_mount: "{{ odoo_db_container_data_dir }}"
+    postgres_guard_directory: "{{ odoo_db_data_dir }}"
+    postgres_guard_require_existing: "{{ odoo_require_existing_database }}"
+
+- name: Run Odoo PostgreSQL
+  community.docker.docker_container:
+    name: "{{ odoo_db_container_name }}"
+    image: "{{ odoo_db_image }}"
+    state: started
+    recreate: "{{ odoo_db_image_pull.changed }}"
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ odoo_network_name }}"
+    volumes:
+      - "{{ odoo_db_data_dir }}:{{ odoo_db_container_data_dir }}"
+    env:
+      POSTGRES_DB: "{{ odoo_db_name }}"
+      POSTGRES_USER: "{{ odoo_db_user }}"
+      POSTGRES_PASSWORD: "{{ odoo_secrets.results[0].content | b64decode | trim }}"
+  no_log: true
+
+- name: Wait for Odoo PostgreSQL
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ odoo_db_container_name }}"
+      - pg_isready
+      - -h
+      - 127.0.0.1
+      - -U
+      - "{{ odoo_db_user }}"
+      - -d
+      - "{{ odoo_db_name }}"
+  register: odoo_db_ready
+  changed_when: false
+  retries: 30
+  delay: 2
+  until: odoo_db_ready.rc == 0
+
+- name: Run Odoo Community
+  community.docker.docker_container:
+    name: "{{ odoo_container_name }}"
+    image: "{{ odoo_image }}"
+    state: started
+    recreate: "{{ odoo_image_pull.changed or odoo_config.changed }}"
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ odoo_network_name }}"
+      - name: "{{ server_reverse_proxy_network_name }}"
+    volumes:
+      - "{{ odoo_data_dir }}:/var/lib/odoo"
+      - "{{ odoo_config_file }}:/etc/odoo/odoo.conf:ro"
+    env:
+      HOST: "{{ odoo_db_container_name }}"
+      PORT: "5432"
+      USER: "{{ odoo_db_user }}"
+      PASSWORD: "{{ odoo_secrets.results[0].content | b64decode | trim }}"
+    command:
+      - odoo
+  no_log: true
+
+- name: Check whether the Odoo accounting database exists
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ odoo_db_container_name }}"
+      - psql
+      - -XAt
+      - -U
+      - "{{ odoo_db_user }}"
+      - -d
+      - "{{ odoo_db_name }}"
+      - -c
+      - "SELECT 1 FROM pg_database WHERE datname = '{{ odoo_database_name }}';"
+  register: odoo_database_check
+  changed_when: false
+
+- name: Initialize the Odoo accounting database with the French localization
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ odoo_container_name }}"
+      - odoo
+      - -d
+      - "{{ odoo_database_name }}"
+      - -i
+      - base,l10n_fr
+      - --without-demo=all
+      - --stop-after-init
+  when:
+    - odoo_initialize_database | bool
+    - odoo_database_check.stdout | trim != '1'
+  changed_when: true

@@ -53,14 +53,13 @@
         siteMonitor: http://toki-suli/
 
 - Family Services:
-    - Axelor:
+    - Odoo:
         icon: mdi-calculator
         href: https://compta.dinnizer.com/
-        description: Accounting trial (shared login)
+        description: Dinnizer accounting
         server: local-docker
-        container: axelor
+        container: odoo
         showStats: true
-        siteMonitor: http://axelor:8080/health
     - Trader:
         icon: mdi-chart-line
         href: https://trader.dinnizer.com/
