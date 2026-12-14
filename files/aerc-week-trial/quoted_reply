@@ -9,3 +9,7 @@ On {{ .OriginalDate.Local.Format "Mon Jan 2, 2006 at 3:04 PM MST" }}, {{ .Origin
 {{ trimSignature .OriginalText | quote }}
 {{- end }}
 {{ with .Body }}{{ . }}{{ end }}
+{{- with .Signature }}
+
+{{ . }}
+{{- end }}

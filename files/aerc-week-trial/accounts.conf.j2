@@ -8,12 +8,14 @@ cache-headers = true
 
 [Gmail]
 from = {{ aerc_trial_name }} <{{ aerc_trial_gmail_address }}>
+signature-file = {{ aerc_trial_config }}/signatures/gmail
 outgoing = smtps+plain://{{ aerc_trial_gmail_address | urlencode }}@smtp.gmail.com:465
 outgoing-cred-cmd = secret-tool lookup service aerc-week-trial provider gmail
 # Gmail SMTP already saves its own Sent copy.
 
 [Dinnizer]
 from = {{ aerc_trial_name }} <{{ aerc_trial_zoho_address }}>
+signature-file = {{ aerc_trial_config }}/signatures/zoho
 outgoing = smtps+plain://{{ aerc_trial_zoho_address | urlencode }}@smtp.zoho.eu:465
 outgoing-cred-cmd = secret-tool lookup service aerc-week-trial provider zoho
 copy-to = [Gmail]/Sent Mail

@@ -27,6 +27,11 @@ ANSIBLE_LOG_PATH=/dev/null ansible-playbook -i localhost, \
   aerc_week_trial.yml -e @/path/to/local-vars.yml
 ```
 
+Optionally add `aerc_trial_gmail_signature` and `aerc_trial_zoho_signature`
+to the local extra-vars file as plain text. Both are used on new messages
+and replies. Only Gmail adds its signature to inline forwards. Restart aerc
+after updating the account configuration.
+
 Create separate app passwords named `aerc week trial` at
 [Google App Passwords](https://myaccount.google.com/apppasswords) and in
 [Zoho EU Security](https://accounts.zoho.eu/home#security/app_password).
@@ -44,16 +49,19 @@ secret-tool store --label="aerc week trial: Zoho" service aerc-week-trial provid
 
 ## Use it for a week
 
-- Switch the outgoing identity using `:switch-account Gmail` or
-  `:switch-account Dinnizer` before composing. To reply from the other
-  identity directly, use `:reply -q -A Dinnizer` or `:reply -q -A Gmail`.
-  Check the `From:` line on the review screen before pressing `y`.
+- Use `j` / `k` to move, Enter to read, and `q` to return to the message list.
+  `?` shows the keybindings for the current screen.
+- Use `Ctrl+n` / `Ctrl+p` to switch between Gmail and Dinnizer, then `C`
+  to compose. To reply from the other identity directly, use
+  `:reply -q -A Dinnizer` or `:reply -q -A Gmail`. Write in Neovim, save with
+  `:wq`, and check the `From:` line on the review screen before pressing `y`.
 - The Gmail inbox, drafts and sent folders are live. Actions such as marking
   read, moving or archiving will be visible in Thunderbird. To move a message
   to Trash, use `:move [Gmail]/Trash`; `:delete` has different IMAP semantics.
-- Open `[Gmail]/All Mail` with `:cf [Gmail]/All Mail` to search across the
-  exposed archive with `/`. Direct IMAP does not create an offline Notmuch
-  index or import Thunderbird's local-only folders, rules or address books.
+- Open `[Gmail]/All Mail` with `:cf [Gmail]/All Mail`. Try
+  `:search invoice` for a subject search or `:search -a invoice` to include
+  the body. Direct IMAP does not create an offline Notmuch index or import
+  Thunderbird's local-only folders, rules or address books.
 
 After the trial, return to Thunderbird at any time. To end access for aerc,
 revoke the two trial app passwords at the provider links above, then clear

@@ -40,6 +40,7 @@
       loop:
         - "{{ aerc_trial_config }}"
         - "{{ aerc_trial_config }}/data"
+        - "{{ aerc_trial_config }}/signatures"
         - "{{ aerc_trial_config }}/templates"
 
     - name: Expose the packaged aerc assets to the isolated trial
@@ -59,12 +60,29 @@
         - aerc.conf
       diff: false
 
+    - name: Install private signatures supplied as local extra vars
+      ansible.builtin.copy:
+        content: "{{ item.text }}"
+        dest: "{{ aerc_trial_config }}/signatures/{{ item.identity }}"
+        force: "{{ item.supplied }}"
+        mode: "0600"
+      loop:
+        - identity: gmail
+          text: "{{ aerc_trial_gmail_signature | default('') }}"
+          supplied: "{{ aerc_trial_gmail_signature is defined }}"
+        - identity: zoho
+          text: "{{ aerc_trial_zoho_signature | default('') }}"
+          supplied: "{{ aerc_trial_zoho_signature is defined }}"
+      no_log: true
+      diff: false
+
     - name: Install the compose templates
       ansible.builtin.copy:
         src: "files/aerc-week-trial/{{ item }}"
         dest: "{{ aerc_trial_config }}/templates/{{ item }}"
         mode: "0600"
       loop:
+        - forward_as_body
         - new_message
         - quoted_reply
 
