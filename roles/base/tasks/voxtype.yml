@@ -36,7 +36,10 @@
 # Seed a regular file; the app can keep its own settings on existing installations.
 - name: Seed the Voxtype configuration
   ansible.builtin.copy:
-    src: "{{ dotfiles_source_dir }}/voxtype/.config/voxtype/config.toml"
+    content: |
+      {{ lookup('ansible.builtin.file', dotfiles_source_dir ~ '/voxtype/.config/voxtype/config.toml') }}
+
+      {{ lookup('ansible.builtin.file', dotfiles_source_dir ~ '/' ~ base_voxtype_rules_file) }}
     dest: "{{ base_voxtype_config_dir }}/config.toml"
     owner: "{{ dotfiles_user }}"
     group: "{{ dotfiles_user }}"
@@ -71,6 +74,8 @@
 - name: Set the Whisper model without replacing other Voxtype preferences
   ansible.builtin.command:
     argv:
+      - /usr/bin/flock
+      - "{{ base_voxtype_config_dir }}/.vfix.lock"
       - /usr/bin/voxtype
       - --config
       - "{{ base_voxtype_config_dir }}/config.toml"
@@ -84,6 +89,23 @@
   when:
     - base_voxtype_config_model is not skipped
     - base_voxtype_config_model.stdout | trim != 'base'
+  notify: Restart running Voxtype
+
+- name: Merge shared Voxtype corrections into the local configuration
+  ansible.builtin.command:
+    argv: >-
+      {{ ['/usr/bin/python3', role_path ~ '/files/vfix', '--merge',
+          base_voxtype_config_dir ~ '/config.toml',
+          dotfiles_source_dir ~ '/' ~ base_voxtype_rules_file]
+         + (['--check'] if ansible_check_mode else []) }}
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  check_mode: false
+  register: base_voxtype_rules_merge
+  changed_when: base_voxtype_rules_merge.stdout == 'updated'
+  when:
+    - base_voxtype_cli.stat.exists
+    - not (ansible_check_mode and base_voxtype_config_seed is changed)
   notify: Restart running Voxtype
 
 # Apply the change here even when a targeted run skips the implicit always tasks.
@@ -105,3 +127,18 @@
     owner: "{{ dotfiles_user }}"
     group: "{{ dotfiles_user }}"
     mode: '0755'
+
+- name: Point vfix at the author's writable Ansible checkout
+  ansible.builtin.copy:
+    content: "{{ base_voxtype_author_checkout }}/files/dotfiles/{{ base_voxtype_rules_file }}\n"
+    dest: "{{ base_voxtype_config_dir }}/replacements-checkout"
+    owner: "{{ dotfiles_user }}"
+    group: "{{ dotfiles_user }}"
+    mode: '0600'
+  when: base_voxtype_author_checkout is defined
+
+- name: Remove the author checkout pointer on local-only Voxtype hosts
+  ansible.builtin.file:
+    path: "{{ base_voxtype_config_dir }}/replacements-checkout"
+    state: absent
+  when: base_voxtype_author_checkout is not defined

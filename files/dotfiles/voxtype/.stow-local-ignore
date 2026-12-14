@@ -1,3 +1,3 @@
-# Voxtype's supported config CLI rewrites this file in place. Ansible copies it
-# after Stow so edits survive without turning a symlink into a regular file.
-^/\.config/voxtype/config\.toml$
+# Ansible seeds config.toml and merges the shared rules into it. Neither source
+# file should be linked into the home directory by Stow.
+^/\.config/voxtype/(config|replacements)\.toml$

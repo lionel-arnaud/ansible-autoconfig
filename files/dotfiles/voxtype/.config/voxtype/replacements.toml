@@ -1,0 +1,7 @@
+# Shared Voxtype corrections. Other settings stay in each machine's config.toml.
+[text.replacements]
+"omar chi" = "Omarchy"
+"omar chy" = "Omarchy"
+"oh margie" = "Omarchy"
+omarche = "Omarchy"
+denizer = "Dinnizer"

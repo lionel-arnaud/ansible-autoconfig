@@ -37,6 +37,7 @@
   vars:
     base_voxtype_model_dir: "{{ dotfiles_home }}/.local/share/voxtype/models"
     base_voxtype_config_dir: "{{ dotfiles_home }}/.config/voxtype"
+    base_voxtype_rules_file: "voxtype/.config/voxtype/replacements.toml"
   when:
     - base_dotfiles_enabled | default(false)
     - "'voxtype' in dotfiles_stow_packages"
