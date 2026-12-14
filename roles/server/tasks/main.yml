@@ -239,26 +239,12 @@
     - server
     - docuseal
 
-- name: Deploy Axelor Open Suite
-  ansible.builtin.import_tasks: axelor.yml
-  when: server_axelor_enabled | default(false)
-  tags:
-    - server
-    - axelor
-
 - name: Deploy Odoo Community
   ansible.builtin.import_tasks: odoo.yml
   when: server_odoo_enabled | default(false)
   tags:
     - server
     - odoo
-
-- name: Retire Axelor after the Odoo cutover
-  ansible.builtin.import_tasks: odoo_retire_axelor.yml
-  when: server_odoo_enabled | default(false)
-  tags:
-    - server
-    - odoo-retire-axelor
 
 - name: Deploy the game timer
   ansible.builtin.import_tasks: game_timer.yml

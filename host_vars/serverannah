@@ -114,7 +114,6 @@ backup_paths:
   # the LAN UI, never this server.
   - /opt/parental-broadcast
   - /opt/docuseal
-  - /opt/axelor
   - /opt/uptime-kuma
   - /opt/authelia
   # ScreenGuard schedules, pairing tokens, usage history, and dashboard secrets.
@@ -231,17 +230,11 @@ docuseal_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec6
 docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
-server_axelor_enabled: false
-axelor_db_image: postgres:19-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
-axelor_db_data_dir: "{{ axelor_root_dir }}/postgres-19"
-axelor_db_container_data_dir: /var/lib/postgresql
-axelor_require_existing_database: true
 server_odoo_enabled: true
 odoo_db_image: postgres:17-alpine
 odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
 odoo_db_container_data_dir: /var/lib/postgresql/data
 odoo_require_existing_database: false
-odoo_retire_axelor: true
 server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true

@@ -1,9 +1,0 @@
----
-- name: Retire the Axelor containers after the Odoo cutover
-  community.docker.docker_container:
-    name: "{{ item }}"
-    state: absent
-  loop:
-    - "{{ axelor_container_name }}"
-    - "{{ axelor_db_container_name }}"
-  when: odoo_retire_axelor | bool
