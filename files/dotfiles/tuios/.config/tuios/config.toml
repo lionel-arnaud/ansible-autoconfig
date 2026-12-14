@@ -15,6 +15,18 @@ switch_workspace_7 = ["alt+7", "alt+è"]
 switch_workspace_8 = ["alt+8", "alt+_"]
 switch_workspace_9 = ["alt+9", "alt+ç"]
 
+# Alacritty reports Alt+Shift on the French number row with the unshifted
+# symbol as the key code. Keep the digit chords for the keypad too.
+move_and_follow_1 = ["alt+shift+1", "alt+shift+&"]
+move_and_follow_2 = ["alt+shift+2", "alt+shift+é"]
+move_and_follow_3 = ["alt+shift+3", 'alt+shift+"']
+move_and_follow_4 = ["alt+shift+4", "alt+shift+'"]
+move_and_follow_5 = ["alt+shift+5", "alt+shift+("]
+move_and_follow_6 = ["alt+shift+6", "alt+shift+-"]
+move_and_follow_7 = ["alt+shift+7", "alt+shift+è"]
+move_and_follow_8 = ["alt+shift+8", "alt+shift+_"]
+move_and_follow_9 = ["alt+shift+9", "alt+shift+ç"]
+
 # Keep workspace cycling consistent with Omarchy, without depending on the
 # shifted number row of an AZERTY keyboard. Global bindings work in both TUIOS
 # window-management and terminal modes.
