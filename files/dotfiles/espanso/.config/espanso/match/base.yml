@@ -10,6 +10,10 @@
 # it gets replaced by the "replace" string.
 matches:
   # Simple text replacement
+  - trigger: "ipip"
+    replace: "78.202.39.55"
+    word: true
+    propagate_case: false
   - trigger: "pê"
     replace: "peut-être"
     word: true
