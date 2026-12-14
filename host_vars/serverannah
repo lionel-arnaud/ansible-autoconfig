@@ -232,10 +232,17 @@ docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
 server_odoo_enabled: true
-# The accounting import owns the running containers. Manage the route and
-# backups now; hand container lifecycle to Ansible after the import.
-odoo_manage_runtime: false
-odoo_db_image: postgres:17-alpine
+odoo_image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
+odoo_accounting_modules:
+  - account_usability
+  - account_financial_report
+  - l10n_fr_mis_reports
+  - account_reconcile_oca
+  - account_statement_import_sheet_file
+  - account_statement_import_camt
+  - account_statement_import_file_reconcile_oca
+  - account_asset_management
+odoo_db_image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
 odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
 odoo_db_container_data_dir: /var/lib/postgresql/data
 odoo_require_existing_database: true

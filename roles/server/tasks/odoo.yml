@@ -83,6 +83,44 @@
     force_source: "{{ '@' not in odoo_image }}"
   register: odoo_image_pull
 
+- name: Build the Odoo Community accounting image
+  when: odoo_accounting_modules | length > 0
+  vars:
+    odoo_accounting_image_files:
+      - Dockerfile
+      - requirements.txt
+    odoo_accounting_build_dir: "{{ odoo_root_dir }}/accounting-image"
+  block:
+    - name: Create the Odoo accounting image build directory
+      ansible.builtin.file:
+        path: "{{ odoo_accounting_build_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy the Odoo accounting image build files
+      ansible.builtin.copy:
+        src: "odoo-accounting/{{ item }}"
+        dest: "{{ odoo_accounting_build_dir }}/{{ item }}"
+        mode: "0644"
+      loop: "{{ odoo_accounting_image_files }}"
+
+    - name: Select a tag for this Odoo accounting image build
+      ansible.builtin.set_fact:
+        odoo_accounting_image_tag: >-
+          {{
+            ([odoo_image] + query('ansible.builtin.file',
+              'odoo-accounting/Dockerfile', 'odoo-accounting/requirements.txt'))
+            | join('\n') | hash('sha256')
+          }}
+
+    - name: Build the pinned Odoo accounting image
+      community.docker.docker_image_build:
+        name: autoconfig-odoo-accounting
+        tag: "{{ odoo_accounting_image_tag }}"
+        path: "{{ odoo_accounting_build_dir }}"
+        args:
+          ODOO_BASE_IMAGE: "{{ odoo_image }}"
+
 - name: Validate Odoo PostgreSQL bind mount and cluster
   ansible.builtin.import_tasks: postgres-cluster-guard.yml
   vars:
@@ -131,7 +169,7 @@
 - name: Run Odoo Community
   community.docker.docker_container:
     name: "{{ odoo_container_name }}"
-    image: "{{ odoo_image }}"
+    image: "{{ 'autoconfig-odoo-accounting:' ~ odoo_accounting_image_tag if odoo_accounting_modules | length > 0 else odoo_image }}"
     state: started
     recreate: "{{ odoo_image_pull.changed or odoo_config.changed }}"
     restart_policy: unless-stopped
@@ -177,10 +215,74 @@
       - -d
       - "{{ odoo_database_name }}"
       - -i
-      - base,l10n_fr
+      - base,account,l10n_fr
       - --without-demo=all
       - --stop-after-init
   when:
     - odoo_initialize_database | bool
     - odoo_database_check.stdout | trim != '1'
   changed_when: true
+
+- name: Check which Odoo accounting modules are already installed
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ odoo_db_container_name }}"
+      - psql
+      - -XAt
+      - -v
+      - ON_ERROR_STOP=1
+      - -U
+      - "{{ odoo_db_user }}"
+      - -d
+      - "{{ odoo_database_name }}"
+      - -c
+      - "SELECT name FROM ir_module_module WHERE state = 'installed';"
+  register: odoo_installed_modules
+  changed_when: false
+  when: odoo_accounting_modules | length > 0
+
+- name: Install missing Odoo accounting modules
+  vars:
+    odoo_missing_accounting_modules: "{{ odoo_accounting_modules | reject('in', odoo_installed_modules.stdout_lines) | list }}"
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ odoo_container_name }}"
+      - odoo
+      - --database
+      - "{{ odoo_database_name }}"
+      - --init
+      - "{{ odoo_missing_accounting_modules | join(',') }}"
+      - --without-demo=all
+      - --no-http
+      - --stop-after-init
+  changed_when: true
+  when:
+    - odoo_accounting_modules | length > 0
+    - odoo_missing_accounting_modules | length > 0
+
+- name: Verify the requested Odoo accounting modules were installed
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ odoo_db_container_name }}"
+      - psql
+      - -XAt
+      - -v
+      - ON_ERROR_STOP=1
+      - -U
+      - "{{ odoo_db_user }}"
+      - -d
+      - "{{ odoo_database_name }}"
+      - -c
+      - "SELECT name FROM ir_module_module WHERE state = 'installed';"
+  register: odoo_verified_modules
+  changed_when: false
+  failed_when: >-
+    odoo_verified_modules.rc != 0
+    or (odoo_accounting_modules | difference(odoo_verified_modules.stdout_lines) | length > 0)
+  when: odoo_accounting_modules | length > 0

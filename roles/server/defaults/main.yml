@@ -190,6 +190,7 @@ server_odoo_enabled: false
 odoo_manage_runtime: true
 odoo_container_name: odoo
 odoo_image: odoo:19.0
+odoo_accounting_modules: []
 odoo_db_container_name: odoo-db
 odoo_network_name: odoo-private
 odoo_db_image: postgres:17-alpine
