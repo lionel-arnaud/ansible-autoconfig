@@ -1,0 +1,27 @@
+---
+- name: Check that the selected mail application is installed
+  ansible.builtin.stat:
+    path: "/usr/share/applications/{{ workstation_mailto_desktop_id }}"
+    follow: true
+  register: workstation_mailto_app
+
+- name: Manage the desktop user's mailto association
+  become: true
+  become_user: "{{ workstation_user }}"
+  when: workstation_mailto_app.stat.exists
+  block:
+    - name: Read the current mailto handler
+      ansible.builtin.command: xdg-mime query default x-scheme-handler/mailto
+      register: workstation_mailto_current
+      changed_when: false
+      check_mode: false
+
+    - name: Set the selected mail application as the mailto handler
+      ansible.builtin.command:
+        argv:
+          - gio
+          - mime
+          - x-scheme-handler/mailto
+          - "{{ workstation_mailto_desktop_id }}"
+      changed_when: true
+      when: workstation_mailto_current.stdout != workstation_mailto_desktop_id
