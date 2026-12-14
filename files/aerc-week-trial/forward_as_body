@@ -9,9 +9,7 @@ Forwarded message from {{ .OriginalFrom | names | join ", " }} on {{ .OriginalDa
 {{ .OriginalText }}
 {{- end }}
 {{ with .Body }}{{ . }}{{ end }}
-{{- if eq .Account "Gmail" }}
 {{- with .Signature }}
 
 {{ . }}
-{{- end }}
 {{- end }}

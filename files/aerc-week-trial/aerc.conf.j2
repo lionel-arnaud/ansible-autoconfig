@@ -1,10 +1,14 @@
 [ui]
 dirlist-tree = true
 threading-enabled = true
+styleset-name = catppuccin
 
 [compose]
 editor = nvim -u NONE -i NONE
 edit-headers = true
+
+[multipart-converters]
+text/html = pandoc --sandbox -f commonmark -t html
 
 [filters]
 text/plain = cat

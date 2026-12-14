@@ -8,10 +8,12 @@ setup.
 
 ## Set up the trial
 
-On Arch/Omarchy the dependencies are `aerc`, `neovim`, `python-html2text`
-and `libsecret`, with a desktop keyring providing the Secret Service
+On Arch/Omarchy the dependencies are `aerc`, `neovim`, `python-html2text`,
+`pandoc-cli`, `man-db` and `libsecret`, with a desktop keyring providing the Secret Service
 interface. The one-off playbook also accepts the path to an unpacked
 `usr/bin/aerc` from a signed distro package as `aerc_trial_executable`.
+Keep that package's `usr/share/aerc` and `usr/share/man` alongside the
+executable in the unpacked tree.
 
 Run the playbook as the desktop user, from the repository root. Supply just
 the addresses and display name in a local extra-vars file:
@@ -28,9 +30,8 @@ ANSIBLE_LOG_PATH=/dev/null ansible-playbook -i localhost, \
 ```
 
 Optionally add `aerc_trial_gmail_signature` and `aerc_trial_zoho_signature`
-to the local extra-vars file as plain text. Both are used on new messages
-and replies. Only Gmail adds its signature to inline forwards. Restart aerc
-after updating the account configuration.
+to the local extra-vars file as plain text. Both are used on new messages,
+replies, and inline forwards. Restart aerc after updating the configuration.
 
 Create separate app passwords named `aerc week trial` at
 [Google App Passwords](https://myaccount.google.com/apppasswords) and in
@@ -50,11 +51,18 @@ secret-tool store --label="aerc week trial: Zoho" service aerc-week-trial provid
 ## Use it for a week
 
 - Use `j` / `k` to move, Enter to read, and `q` to return to the message list.
-  `?` shows the keybindings for the current screen.
+  `?` shows the keybindings for the current screen. Use `:help tutorial`
+  inside aerc or `man aerc-tutorial` in a shell.
 - Use `Ctrl+n` / `Ctrl+p` to switch between Gmail and Dinnizer, then `C`
   to compose. To reply from the other identity directly, use
   `:reply -q -A Dinnizer` or `:reply -q -A Gmail`. Write in Neovim, save with
   `:wq`, and check the `From:` line on the review screen before pressing `y`.
+- To archive a message from the inbox, press `a` in the message list or
+  `A` while reading it. Both run `:archive flat`, which moves the message to
+  `[Gmail]/All Mail` so it leaves the inbox and remains searchable.
+- To send formatted mail, write Markdown in Neovim. On the review screen,
+  run `:multipart text/html` before sending to add the rendered HTML
+  alongside the plain-text version. Use `:multipart -d text/html` to remove it.
 - The Gmail inbox, drafts and sent folders are live. Actions such as marking
   read, moving or archiving will be visible in Thunderbird. To move a message
   to Trash, use `:move [Gmail]/Trash`; `:delete` has different IMAP semantics.
