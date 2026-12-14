@@ -137,7 +137,7 @@ backup_exclude_paths_extra:
   - /opt/nextcloud/db
   - /opt/nextcloud/db-12.3
   - /opt/docuseal/postgres
-  - /opt/axelor/postgres
+  - /opt/odoo/postgres-17
   - /home/lion/Obsidian/Lion/.stversions
   - /home/lion/Obsidian/Biomemory/.stversions
 backup_database_dumps:
@@ -169,12 +169,12 @@ backup_database_dumps:
     database: docuseal
     user: docuseal
     password_file: /etc/ansible/secrets/docuseal-db-password
-  - name: axelor
+  - name: odoo
     engine: postgres
-    container: axelor-db
-    database: axelor
-    user: axelor
-    password_file: /etc/ansible/secrets/axelor-db-password
+    container: odoo-db
+    database: dinnizer
+    user: odoo
+    password_file: /etc/ansible/secrets/odoo-db-password
 server_homepage_enabled: true
 server_umami_enabled: true
 umami_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
@@ -231,11 +231,17 @@ docuseal_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec6
 docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
-server_axelor_enabled: true
+server_axelor_enabled: false
 axelor_db_image: postgres:19-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
 axelor_db_data_dir: "{{ axelor_root_dir }}/postgres-19"
 axelor_db_container_data_dir: /var/lib/postgresql
 axelor_require_existing_database: true
+server_odoo_enabled: true
+odoo_db_image: postgres:17-alpine
+odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
+odoo_db_container_data_dir: /var/lib/postgresql/data
+odoo_require_existing_database: false
+odoo_retire_axelor: true
 server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true
@@ -419,7 +425,7 @@ server_reverse_proxy_sites:
     # Do not add Caddy basic_auth / Authelia here. Recipients sign through
     # DocuSeal's own one-time document links and must not need a household login.
   - hostname: compta.dinnizer.com
-    upstream: axelor:8080
+    upstream: odoo:8069
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: frigate.dinnizer.com
