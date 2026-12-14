@@ -8,8 +8,12 @@
     mode: "{{ item.mode }}"
   loop:
     - {path: "{{ odoo_root_dir }}", mode: "0755"}
-    - {path: "{{ odoo_data_dir }}", owner: "101", group: "101", mode: "0750"}
-    - {path: "{{ odoo_db_data_dir }}", owner: "999", group: "999", mode: "0700"}
+    # odoo:19.0 runs as uid 100, gid 101 in the official image.
+    - {path: "{{ odoo_data_dir }}", owner: "100", group: "101", mode: "0750"}
+    # postgres:17-alpine runs as uid/gid 70 (unlike the Debian-based images
+    # that commonly use 999). Keep the bind-mount root traversable by the
+    # selected Alpine image so PostgreSQL can read its cluster files.
+    - {path: "{{ odoo_db_data_dir }}", owner: "70", group: "70", mode: "0700"}
     - {path: "{{ odoo_secret_dir }}", mode: "0700"}
 
 - name: Generate the Odoo database password
@@ -37,6 +41,24 @@
     - "{{ odoo_db_password_file }}"
     - "{{ odoo_master_password_file }}"
   register: odoo_secrets
+  no_log: true
+
+- name: Configure Odoo
+  ansible.builtin.copy:
+    dest: "{{ odoo_config_file }}"
+    content: |
+      [options]
+      admin_passwd = {{ odoo_secrets.results[1].content | b64decode | trim }}
+      db_host = {{ odoo_db_container_name }}
+      db_port = 5432
+      db_user = {{ odoo_db_user }}
+      db_password = {{ odoo_secrets.results[0].content | b64decode | trim }}
+      proxy_mode = True
+      http_port = 8069
+    owner: "100"
+    group: "101"
+    mode: "0640"
+  register: odoo_config
   no_log: true
 
 - name: Ensure Odoo networks exist
@@ -111,13 +133,14 @@
     name: "{{ odoo_container_name }}"
     image: "{{ odoo_image }}"
     state: started
-    recreate: "{{ odoo_image_pull.changed }}"
+    recreate: "{{ odoo_image_pull.changed or odoo_config.changed }}"
     restart_policy: unless-stopped
     networks:
       - name: "{{ odoo_network_name }}"
       - name: "{{ server_reverse_proxy_network_name }}"
     volumes:
       - "{{ odoo_data_dir }}:/var/lib/odoo"
+      - "{{ odoo_config_file }}:/etc/odoo/odoo.conf:ro"
     env:
       HOST: "{{ odoo_db_container_name }}"
       PORT: "5432"
@@ -125,11 +148,7 @@
       PASSWORD: "{{ odoo_secrets.results[0].content | b64decode | trim }}"
     command:
       - odoo
-      - --admin-passwd
-      - "{{ odoo_secrets.results[1].content | b64decode | trim }}"
-      - --proxy-mode
-      - --http-port=8069
-    no_log: true
+  no_log: true
 
 - name: Check whether the Odoo accounting database exists
   ansible.builtin.command:

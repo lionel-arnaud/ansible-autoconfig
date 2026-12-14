@@ -200,6 +200,7 @@ odoo_require_existing_database: false
 odoo_secret_dir: /etc/ansible/secrets
 odoo_db_password_file: "{{ odoo_secret_dir }}/odoo-db-password"
 odoo_master_password_file: "{{ odoo_secret_dir }}/odoo-master-password"
+odoo_config_file: "{{ odoo_root_dir }}/odoo.conf"
 odoo_db_name: postgres
 odoo_db_user: odoo
 odoo_database_name: dinnizer
