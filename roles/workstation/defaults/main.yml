@@ -9,6 +9,7 @@ workstation_home: "/home/{{ workstation_user }}"
 # espanso which requires an explicit opt-in (AUR build on Arch, see below).
 workstation_cli_enabled: true
 workstation_dotfiles_enabled: true
+workstation_mailto_desktop_id: ""
 workstation_espanso_enabled: false
 workstation_firewall_enabled: true
 workstation_keyd_enabled: false
