@@ -1,4 +1,15 @@
 ---
+- name: Refresh network facts after package upgrades may have restarted NetworkManager
+  ansible.builtin.setup:
+    gather_subset:
+      - '!all'
+      - '!min'
+      - default_ipv4
+  register: tailscale_monitor_network
+  until: tailscale_monitor_network.ansible_facts.ansible_default_ipv4.interface is defined
+  retries: 5
+  delay: 5
+
 - name: Read the active NetworkManager connection
   ansible.builtin.command:
     argv: [nmcli, -g, GENERAL.CONNECTION, device, show, "{{ ansible_facts.default_ipv4.interface }}"]

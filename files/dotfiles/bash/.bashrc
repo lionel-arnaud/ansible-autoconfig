@@ -291,7 +291,7 @@ if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
     # Redirect only those shell messages; each command's own output still goes
     # to its per-host log file and is available on a failure.
     {
-      sudo -n /usr/bin/systemctl start autoconfig-pull.service >"$logdir/laptop" 2>&1 &
+      sudo -n /usr/bin/systemctl start autoconfig-pull.service >"$logdir/$local_name" 2>&1 &
       pids["$local_name"]=$!
       logs["$local_name"]="$logdir/$local_name"
 
@@ -331,7 +331,7 @@ if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
           fi
           printf '     %s%s%s\n' "$dim" "$result" "$reset"
         else
-          result=$(sed -n '/[^[:space:]]/ {p; q;}' "${logs[$host]}")
+          result=$(sed -n '/^FLEET_PULL_STARTED$/d; /[^[:space:]]/ {p; q;}' "${logs[$host]}")
           printf '  %s✗%s %-12s %spull failed%s %s(exit %d)%s\n' "$red" "$reset" "$host" "$bold" "$reset" "$dim" "$exit_code" "$reset"
           [[ -n $result ]] && printf '     %s%s%s\n' "$dim" "$result" "$reset"
           ((failed_count++))
