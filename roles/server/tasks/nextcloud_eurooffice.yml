@@ -1,0 +1,145 @@
+---
+- name: Check for the Euro-Office JWT secret
+  ansible.builtin.stat:
+    path: "{{ nextcloud_eurooffice_secret_file }}"
+  register: nextcloud_eurooffice_secret_stat
+
+- name: Generate the Euro-Office JWT secret on the host
+  ansible.builtin.command: openssl rand -hex 32
+  register: nextcloud_eurooffice_generated_secret
+  changed_when: false
+  when: not nextcloud_eurooffice_secret_stat.stat.exists
+  no_log: true
+
+- name: Save the Euro-Office JWT secret
+  ansible.builtin.copy:
+    content: "{{ nextcloud_eurooffice_generated_secret.stdout }}\n"
+    dest: "{{ nextcloud_eurooffice_secret_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+    force: false
+  when:
+    - not ansible_check_mode
+    - not nextcloud_eurooffice_secret_stat.stat.exists
+  no_log: true
+
+- name: Configure and verify Euro-Office
+  when: not ansible_check_mode
+  vars:
+    nextcloud_eurooffice_public_url: "https://{{ nextcloud_eurooffice_hostname }}/"
+    nextcloud_eurooffice_internal_url: "http://{{ nextcloud_eurooffice_container_name }}/"
+    nextcloud_eurooffice_occ: [docker, exec, -u, www-data, "{{ nextcloud_container_name }}", php, occ]
+    nextcloud_eurooffice_public_ready: >-
+      {{ nextcloud_eurooffice_public_health.status == 200 and
+         nextcloud_eurooffice_public_health.content | default('') | trim == 'true' }}
+  block:
+    - name: Read the Euro-Office JWT secret
+      ansible.builtin.slurp:
+        src: "{{ nextcloud_eurooffice_secret_file }}"
+      register: nextcloud_eurooffice_secret
+      no_log: true
+
+    - name: Run the Euro-Office Document Server
+      community.docker.docker_container:
+        name: "{{ nextcloud_eurooffice_container_name }}"
+        image: "{{ nextcloud_eurooffice_image }}"
+        state: started
+        restart_policy: unless-stopped
+        networks:
+          - name: "{{ nextcloud_network_name }}"
+        volumes:
+          - "{{ nextcloud_eurooffice_container_name }}-data:/var/lib/euro-office/documentserver"
+          - "{{ nextcloud_eurooffice_container_name }}-postgres:/var/lib/postgresql"
+        env:
+          JWT_ENABLED: "true"
+          JWT_SECRET: "{{ nextcloud_eurooffice_secret.content | b64decode | trim }}"
+      no_log: true
+
+    - name: Wait for the Document Server to answer from Nextcloud
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - "{{ nextcloud_container_name }}"
+          - curl
+          - --fail
+          - --silent
+          - --show-error
+          - --max-time
+          - "5"
+          - "{{ nextcloud_eurooffice_internal_url }}healthcheck"
+      register: nextcloud_eurooffice_health
+      changed_when: false
+      until: nextcloud_eurooffice_health.rc == 0 and nextcloud_eurooffice_health.stdout | trim == 'true'
+      retries: "{{ nextcloud_wait_retries }}"
+      delay: "{{ nextcloud_wait_delay }}"
+
+    # Do not make Euro-Office a file handler until browsers can load the editor.
+    - name: Check the public Document Server route over HTTPS
+      ansible.builtin.uri:
+        url: "{{ nextcloud_eurooffice_public_url }}healthcheck"
+        return_content: true
+        timeout: 10
+      register: nextcloud_eurooffice_public_health
+      failed_when: false
+
+    - name: Report when public DNS or TLS is still pending
+      ansible.builtin.debug:
+        msg: >-
+          The Document Server is running internally. The connector will be configured
+          once {{ nextcloud_eurooffice_public_url }}healthcheck returns true over HTTPS.
+          Check public DNS and the Caddy route/certificate.
+      when: not nextcloud_eurooffice_public_ready
+
+    - name: Install and configure the Nextcloud connector
+      vars:
+        nextcloud_eurooffice_app_config:
+          - key: DocumentServerUrl
+            value: "{{ nextcloud_eurooffice_public_url }}"
+          - key: DocumentServerInternalUrl
+            value: "{{ nextcloud_eurooffice_internal_url }}"
+      when: nextcloud_eurooffice_public_ready
+      block:
+        - name: Read the enabled Nextcloud apps
+          ansible.builtin.command:
+            argv: "{{ nextcloud_eurooffice_occ + ['app:list', '--output=json'] }}"
+          register: nextcloud_eurooffice_apps
+          changed_when: false
+
+        - name: Install or enable the Euro-Office connector
+          ansible.builtin.command:
+            argv: "{{ nextcloud_eurooffice_occ + [eurooffice_app_action, 'eurooffice'] }}"
+          vars:
+            eurooffice_app_action: >-
+              {{ 'app:enable' if 'eurooffice' in (nextcloud_eurooffice_apps.stdout | from_json).disabled
+                 else 'app:install' }}
+          when: "'eurooffice' not in (nextcloud_eurooffice_apps.stdout | from_json).enabled"
+
+        - name: Set the Euro-Office editor URLs
+          ansible.builtin.command:
+            argv: >-
+              {{ nextcloud_eurooffice_occ + ['config:app:set', 'eurooffice', item.key,
+                 '--type=string', '--value=' ~ item.value, '--no-interaction'] }}
+          loop: "{{ nextcloud_eurooffice_app_config }}"
+          loop_control:
+            label: "{{ item.key }}"
+          register: nextcloud_eurooffice_url_result
+          changed_when: "'set to' in nextcloud_eurooffice_url_result.stdout"
+
+        # Callbacks use Nextcloud's existing public URL; private-IP fetches
+        # remain disabled on the Document Server.
+        - name: Set the connector's shared JWT secret
+          ansible.builtin.command:
+            argv: >-
+              {{ nextcloud_eurooffice_occ + ['config:app:set', 'eurooffice', 'jwt_secret',
+                 '--type=string', '--sensitive', '--no-interaction',
+                 '--value=' ~ (nextcloud_eurooffice_secret.content | b64decode | trim)] }}
+          register: nextcloud_eurooffice_secret_result
+          changed_when: "'set to' in nextcloud_eurooffice_secret_result.stdout"
+          no_log: true
+
+        - name: Verify the connector can convert a test document via Euro-Office
+          ansible.builtin.command:
+            argv: "{{ nextcloud_eurooffice_occ + ['eurooffice:documentserver', '--check'] }}"
+          changed_when: false

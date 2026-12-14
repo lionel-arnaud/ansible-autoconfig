@@ -452,6 +452,9 @@ server_reverse_proxy_sites:
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: cloud.dinnizer.com
     upstream: nextcloud:80
+  - hostname: "{{ nextcloud_eurooffice_hostname }}"
+    upstream: "{{ nextcloud_eurooffice_container_name }}:80"
+    enabled: "{{ nextcloud_eurooffice_enabled }}"
   - hostname: www.dinnizer.com
     upstream: dinnizer-website:80
   - hostname: ai.dinnizer.com
@@ -543,6 +546,8 @@ opencode_lan_ip: 192.168.1.100
 server_opencode_lan_ip: 192.168.1.100
 
 nextcloud_public_url: https://cloud.dinnizer.com
+nextcloud_eurooffice_enabled: true
+nextcloud_eurooffice_hostname: office.dinnizer.com
 aumenuilya_backup_root: /mnt/SSD_1TO/BackUp/Mimi/AuMenuIlYA
 aumenuilya_old_url: http://www.aumenuilya.fr
 aumenuilya_public_url: https://www.aumenuilya.fr

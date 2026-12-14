@@ -305,6 +305,7 @@
   tags:
     - server
     - nextcloud
+    - eurooffice
 
 - name: Deploy Nextcloud
   ansible.builtin.import_tasks: nextcloud.yml
@@ -401,3 +402,13 @@
   tags:
     - server
     - reverse_proxy
+
+- name: Deploy Euro-Office for Nextcloud
+  ansible.builtin.import_tasks: nextcloud_eurooffice.yml
+  when:
+    - server_nextcloud_enabled | default(false)
+    - nextcloud_storage_mount_available | default(false)
+    - nextcloud_eurooffice_enabled | bool
+  tags:
+    - server
+    - eurooffice
