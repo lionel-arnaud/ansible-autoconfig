@@ -1,3 +1,20 @@
+# Disable US shifted-digit aliases: Alt+& on French AZERTY must not move
+# the focused pane to workspace 7.
+[keybindings]
+keyboard_layout = "other"
+
+# Bind the unshifted French number row alongside the default digit shortcuts.
+[keybindings.workspaces]
+switch_workspace_1 = ["alt+1", "alt+&"]
+switch_workspace_2 = ["alt+2", "alt+é"]
+switch_workspace_3 = ["alt+3", 'alt+"']
+switch_workspace_4 = ["alt+4", "alt+'"]
+switch_workspace_5 = ["alt+5", "alt+("]
+switch_workspace_6 = ["alt+6", "alt+-"]
+switch_workspace_7 = ["alt+7", "alt+è"]
+switch_workspace_8 = ["alt+8", "alt+_"]
+switch_workspace_9 = ["alt+9", "alt+ç"]
+
 # Keep workspace cycling consistent with Omarchy, without depending on the
 # shifted number row of an AZERTY keyboard. Global bindings work in both TUIOS
 # window-management and terminal modes.
