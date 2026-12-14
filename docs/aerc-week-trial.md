@@ -46,8 +46,11 @@ in the Google code). The app passwords go directly to the desktop keyring.
 ```sh
 secret-tool store --label="aerc week trial: Gmail" service aerc-week-trial provider gmail
 secret-tool store --label="aerc week trial: Zoho" service aerc-week-trial provider zoho
-~/.local/bin/aerc-week-trial
 ```
+
+Open **aerc** from the Omarchy App Launcher or run `aerc` in a terminal.
+Both use the standard configuration at `~/.config/aerc` (or
+`$XDG_CONFIG_HOME/aerc`).
 
 ## Use it for a week
 

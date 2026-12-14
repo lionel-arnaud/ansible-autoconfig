@@ -7,8 +7,7 @@
   vars:
     aerc_trial_home: "{{ lookup('ansible.builtin.env', 'HOME') }}"
     aerc_trial_config: >-
-      {{ lookup('ansible.builtin.env', 'XDG_CONFIG_HOME') or aerc_trial_home ~ '/.config' }}/aerc-week-trial
-    aerc_trial_bin: "{{ aerc_trial_home }}/.local/bin"
+      {{ lookup('ansible.builtin.env', 'XDG_CONFIG_HOME') or aerc_trial_home ~ '/.config' }}/aerc
   tasks:
     - name: Require explicit sender addresses and display name
       ansible.builtin.assert:
@@ -30,29 +29,22 @@
         - [pandoc, --version]
         - [w3m, -version]
 
-    - name: Create the private trial settings directory
+    - name: Create the private aerc config directories
       ansible.builtin.file:
         path: "{{ item }}"
         state: directory
         mode: "0700"
       loop:
         - "{{ aerc_trial_config }}"
-        - "{{ aerc_trial_config }}/data"
         - "{{ aerc_trial_config }}/signatures"
         - "{{ aerc_trial_config }}/templates"
-
-    - name: Use the installed aerc assets in the isolated trial
-      ansible.builtin.file:
-        src: /usr/share/aerc
-        dest: "{{ aerc_trial_config }}/data/aerc"
-        state: link
-      when: not ansible_check_mode
 
     - name: Install personal account routing and aerc settings
       ansible.builtin.template:
         src: "files/aerc-week-trial/{{ item }}.j2"
         dest: "{{ aerc_trial_config }}/{{ item }}"
         mode: "0600"
+        backup: true
       loop:
         - accounts.conf
         - aerc.conf
@@ -83,9 +75,3 @@
         - forward_as_body
         - new_message
         - quoted_reply
-
-    - name: Install the trial launcher
-      ansible.builtin.template:
-        src: files/aerc-week-trial/launcher.sh.j2
-        dest: "{{ aerc_trial_bin }}/aerc-week-trial"
-        mode: "0700"
