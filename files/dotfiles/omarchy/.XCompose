@@ -9,27 +9,18 @@ include "%L"
 
 # Omarchy shortcuts from /usr/share/omarchy/default/xcompose, with a second
 # Caps Lock tap added so single-tap Compose uses the locale rules.
-<Multi_key> <Multi_key> <s> : "😄" # smile
 <Multi_key> <Multi_key> <c> : "😂" # cry
 <Multi_key> <Multi_key> <l> : "😍" # love
-<Multi_key> <Multi_key> <v> : "✌️" # victory
 <Multi_key> <Multi_key> <h> : "❤️" # heart
 <Multi_key> <Multi_key> <y> : "👍" # yes
 <Multi_key> <Multi_key> <n> : "👎" # no
-<Multi_key> <Multi_key> <f> : "🖕" # middle finger
 <Multi_key> <Multi_key> <w> : "🤞" # fingers crossed
-<Multi_key> <Multi_key> <r> : "🤘" # rock
 <Multi_key> <Multi_key> <k> : "😘" # kiss
-<Multi_key> <Multi_key> <e> : "🙄" # eye roll
-<Multi_key> <Multi_key> <d> : "🤤" # drool
-<Multi_key> <Multi_key> <m> : "💰" # money
 <Multi_key> <Multi_key> <x> : "🎉" # celebrate
 <Multi_key> <Multi_key> <1> : "💯" # 100%
-<Multi_key> <Multi_key> <t> : "🥂" # toast
 <Multi_key> <Multi_key> <p> : "🙏" # pray
-<Multi_key> <Multi_key> <i> : "😉" # wink
+<Multi_key> <Multi_key> <i> : "😜" # wink
 <Multi_key> <Multi_key> <o> : "👌" # OK
-<Multi_key> <Multi_key> <g> : "👋" # greeting
 <Multi_key> <Multi_key> <a> : "💪" # flex
 <Multi_key> <Multi_key> <b> : "🤯" # mind blown
 <Multi_key> <Multi_key> <space> <space> : "—" # em dash
