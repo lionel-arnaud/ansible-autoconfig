@@ -41,6 +41,9 @@ fleet-pull
     result = subprocess.run(["bash", "-c", script], env=env, text=True, capture_output=True)
     assert result.returncode == expected_status, result.stdout + result.stderr
     assert expected_text in result.stdout
+    if code == 1:
+        assert "     No route to host" in result.stdout
+        assert "FLEET_PULL_STARTED" not in result.stdout
 
 
 def test_phone_pull_refuses_dirty_checkout(tmp_path):
