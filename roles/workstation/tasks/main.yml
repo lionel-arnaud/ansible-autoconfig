@@ -60,6 +60,12 @@
       tags:
         - workstation_dotfiles
 
+    - name: Configure the default application for email links
+      ansible.builtin.import_tasks: mailto.yml
+      when: workstation_mailto_desktop_id | length > 0
+      tags:
+        - workstation_mailto
+
     - name: Set up espanso
       ansible.builtin.import_tasks: espanso.yml
       when: workstation_espanso_enabled | default(false)
