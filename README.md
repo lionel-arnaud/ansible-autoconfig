@@ -210,6 +210,19 @@ The SSH key used for this is generated only on the laptop. Each target accepts
 it only from the laptop's configured address, without shell, forwarding or PTY
 access. Its forced command starts only the target's pull service.
 
+### Voxtype corrections
+
+On `savannarchome`, `vfix "misheard phrase" "correct spelling"` applies the
+correction locally and updates
+[`replacements.toml`](files/dotfiles/voxtype/.config/voxtype/replacements.toml)
+in your writable `~/Documents/ansible-autoconfig` checkout. Keep that checkout
+up to date. Review the diff before committing and pushing: this repository is
+public. `vfix` does not publish rules or include previously saved local rules.
+
+Ansible adds published rules on Voxtype hosts and updates previously applied
+rules unless you changed them locally. Removing a shared rule leaves existing
+copies in place. Other Voxtype settings remain local.
+
 ### Pixel Linux Terminal
 
 `android-terminal.yml` gives the Pixel's Debian VM the shared CLI tools, Bash,

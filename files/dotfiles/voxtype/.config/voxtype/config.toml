@@ -106,13 +106,6 @@ icon_theme = "emoji"
 spoken_punctuation = false
 smart_auto_submit = false
 
-[text.replacements]
-"omar chi" = "Omarchy"
-"omar chy" = "Omarchy"
-"oh margie" = "Omarchy"
-omarche = "Omarchy"
-denizer = "Dinnizer"
-
 [vad]
 enabled = false
 backend = "auto"

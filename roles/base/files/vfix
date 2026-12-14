@@ -1,19 +1,132 @@
-#!/bin/sh
-# Save a VoxType replacement and apply it without interrupting dictation.
+#!/usr/bin/env python3
+"""Save a Voxtype replacement and apply it without interrupting dictation."""
 
-if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
-    printf 'Usage: vfix "misheard word or phrase" "correct spelling"\n' >&2
-    exit 2
-fi
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import tomllib
 
-voxtype history rule -- "$1" "$2" >/dev/null || exit "$?"
-printf 'Saved: %s → %s\n' "$1" "$2"
 
-if systemctl --user is-active --quiet voxtype.service; then
-    if voxtype config validate-selection --require-idle >/dev/null; then
-        systemctl --user try-restart voxtype.service || exit "$?"
-        printf 'VoxType restarted.\n'
-    else
-        printf 'Rule saved. When dictation is idle, run: systemctl --user restart voxtype\n' >&2
-    fi
-fi
+def read_rules(path):
+    with path.open("rb") as file:
+        return tomllib.load(file).get("text", {}).get("replacements", {})
+
+
+def prepare_rules(stack_dir, path, commands):
+    candidate = stack_dir / path.name
+    if path.exists():
+        shutil.copy2(path, candidate)
+    for command in commands:
+        subprocess.run(
+            ["voxtype", "--config", candidate, *command],
+            stdout=subprocess.DEVNULL,
+            check=True,
+        )
+    return candidate
+
+
+def merge(config, source, check):
+    snapshot = config.with_name("applied-replacements.toml")
+    previous = read_rules(snapshot) if snapshot.exists() else {}
+    local = read_rules(config)
+    shared = read_rules(source)
+    # Apply changes to rules we previously installed. Preserve local additions
+    # and overrides, including an override made with vfix before it is pushed.
+    by_phrase = {key.lower(): key for key in local}
+    previous = {key.lower(): value for key, value in previous.items()}
+    updates = []
+    for key, value in shared.items():
+        phrase = key.lower()
+        local_key = by_phrase.get(phrase, key)
+        current = local.get(local_key)
+        if current != value and (current is None or current == previous.get(phrase)):
+            setting = "text.replacements." + json.dumps(local_key, ensure_ascii=False)
+            updates.append(["config", "set", "--", setting, value])
+    if not check:
+        with TemporaryDirectory(dir=config.parent) as temp:
+            staging = Path(temp)
+            if updates:
+                prepare_rules(staging, config, updates).replace(config)
+            if not snapshot.exists() or source.read_bytes() != snapshot.read_bytes():
+                shutil.copyfile(source, staging / snapshot.name)
+                (staging / snapshot.name).replace(snapshot)
+    print("updated" if updates else "unchanged")
+
+
+def save(config, source, target):
+    pointer = config.with_name("replacements-checkout")
+    shared = Path(pointer.read_text().strip()) if pointer.exists() else None
+    rule = ["history", "rule", "--", source, target]
+    if shared is not None:
+        tracked = subprocess.run(
+            ["git", "-C", shared.parent, "ls-files", "--error-unmatch", "--", shared.name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if tracked.returncode or not shared.is_file():
+            raise ValueError(f"Update your Ansible checkout to get {shared}, then retry")
+
+    with TemporaryDirectory(dir=config.parent) as local_temp:
+        local = prepare_rules(Path(local_temp), config, [rule])
+        if shared is not None:
+            # Stage both writes before changing either file. Keep the candidate
+            # on the same filesystem and Voxtype's .bak out of the checkout.
+            with TemporaryDirectory(dir=shared.parent) as shared_temp:
+                prepare_rules(Path(shared_temp), shared, [rule]).replace(shared)
+        local.replace(config)
+    print(f"Saved: {source} → {target}")
+    if shared is not None:
+        print(f"Updated {shared}; commit and push to share.")
+
+
+def restart_if_idle(config):
+    systemctl = ["systemctl", "--user"]
+    if subprocess.run([*systemctl, "is-active", "--quiet", "voxtype.service"]).returncode:
+        return
+    if subprocess.run(
+        ["voxtype", "--config", config, "config", "validate-selection", "--require-idle"],
+        stdout=subprocess.DEVNULL,
+    ).returncode:
+        print("Rule saved. When dictation is idle, run: systemctl --user restart voxtype", file=sys.stderr)
+        return
+    subprocess.run([*systemctl, "try-restart", "voxtype.service"], check=True)
+    print("VoxType restarted.")
+
+
+def main(args):
+    merging = len(args) in (3, 4) and args[0] == "--merge"
+    if merging:
+        config, source = map(Path, args[1:3])
+        if args[3:] == ["--check"]:
+            merge(config, source, check=True)
+            return 0
+        if args[3:]:
+            return 2
+    elif len(args) == 2 and all(args):
+        config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        config = config_home / "voxtype" / "config.toml"
+        config.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        print('Usage: vfix "misheard word or phrase" "correct spelling"', file=sys.stderr)
+        return 2
+
+    with config.with_name(".vfix.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if merging:
+            merge(config, source, check=False)
+        else:
+            save(config, *args)
+            restart_if_idle(config)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"vfix: {error}")
