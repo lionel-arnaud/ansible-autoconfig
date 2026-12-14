@@ -241,7 +241,9 @@
 
 - name: Deploy Odoo Community
   ansible.builtin.import_tasks: odoo.yml
-  when: server_odoo_enabled | default(false)
+  when:
+    - server_odoo_enabled | bool
+    - odoo_manage_runtime | bool
   tags:
     - server
     - odoo

@@ -53,6 +53,13 @@
         siteMonitor: http://toki-suli/
 
 - Family Services:
+    - Odoo:
+        icon: mdi-calculator
+        href: https://compta.dinnizer.com/
+        description: Dinnizer accounting
+        server: local-docker
+        container: odoo
+        showStats: true
     - Trader:
         icon: mdi-chart-line
         href: https://trader.dinnizer.com/

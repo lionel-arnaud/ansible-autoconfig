@@ -114,6 +114,7 @@ backup_paths:
   # the LAN UI, never this server.
   - /opt/parental-broadcast
   - /opt/docuseal
+  - /opt/odoo
   - /opt/uptime-kuma
   - /opt/authelia
   # ScreenGuard schedules, pairing tokens, usage history, and dashboard secrets.
@@ -231,10 +232,13 @@ docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
 server_odoo_enabled: true
+# The accounting import owns the running containers. Manage the route and
+# backups now; hand container lifecycle to Ansible after the import.
+odoo_manage_runtime: false
 odoo_db_image: postgres:17-alpine
 odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
 odoo_db_container_data_dir: /var/lib/postgresql/data
-odoo_require_existing_database: false
+odoo_require_existing_database: true
 server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true

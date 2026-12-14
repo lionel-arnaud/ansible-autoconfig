@@ -187,6 +187,7 @@ docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres"
 docuseal_db_container_data_dir: /var/lib/postgresql/18/docker
 docuseal_require_existing_database: false
 server_odoo_enabled: false
+odoo_manage_runtime: true
 odoo_container_name: odoo
 odoo_image: odoo:19.0
 odoo_db_container_name: odoo-db
