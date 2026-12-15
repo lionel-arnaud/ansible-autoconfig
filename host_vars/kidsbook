@@ -7,6 +7,11 @@ ansible_user: daddy
 ansible_ssh_private_key_file: ~/.ssh/id_ed25519_homelab
 kidsbook_ssh_host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqiGU5+k44L4WNIIzRdUlfe7d/w00uPq9NrwkJq3CII"
 ansible_python_interpreter: /usr/bin/python3
+# Use the official Ubuntu archive already allowed by the restricted DNS policy.
+autoconfig_apt_source_mirror:
+  path: /etc/apt/sources.list.d/official-package-repositories.list
+  old_uri: http://mirrors.ircam.fr/pub/ubuntu/archive
+  new_uri: https://archive.ubuntu.com/ubuntu
 
 # This host only needs the kids baseline for now. The base role still applies
 # (via the `all` play) so the machine gets the self-managing ansible-pull timer,
