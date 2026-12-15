@@ -22,7 +22,7 @@
     owner: root
     group: root
     mode: '0755'
-    checksum: sha256:54360df8e3f0a77664995a0704308112e007690e926dd214a43f92b9c3179e6e
+    checksum: sha256:449a74bc3c1c8027f52b07772ee80e8ac7418b77cbb379a92ccc9c2a9e858cf5
   notify: Restart ScreenGuard agent
 
 - name: Configure ScreenGuard agent without DNS filtering
