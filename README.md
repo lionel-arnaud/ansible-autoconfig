@@ -373,11 +373,17 @@ skills for Markdown, Bases and the Obsidian CLI. It does not host the vault.
 can use supported connected apps on their own cloud computer. Using a paired
 computer's local files or tools requires that computer online with ChatGPT
 Desktop open; a working local Codex connection does not by itself verify
-access from the Dot. The homelab's Syncthing replica is readable on the server
-and provides a starting point for a scoped, read-only server-side task review.
-Beeper's MCP still requires a running Beeper Desktop instance on a host with
-the relevant chats. Server-side assistant access and unattended runs have not
-been configured.
+access from the Dot. The homelab's Syncthing replica passed a read-only test
+that filtered open tasks by status and sorted them by priority on the server.
+An independent server-side review could use
+[`codex exec`](https://developers.openai.com/codex/non-interactive-mode), but
+that would be a separate workflow from Dot.
+
+Beeper's MCP requires a running Beeper Desktop instance on a host with the
+relevant chats. Beeper's [remote access mode](https://developers.beeper.com/desktop-api/advanced/remote-access)
+changes how clients reach that instance; it does not replace it or establish
+support for custom MCP from Dot. Beeper supports read-only tokens for the
+pilot. Server-side assistant access and unattended runs have not been configured.
 
 ## ToDo
 
