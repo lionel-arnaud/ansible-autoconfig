@@ -375,8 +375,9 @@ computer's local files or tools requires that computer online with ChatGPT
 Desktop open. A separate test in the native mobile Dot conversation confirmed
 that it could read an Obsidian task property and find a Beeper message in the
 current setup. Dot has its own conversation and settings, independent of the
-Work project; save ongoing behavior and approval instructions under
-**Customize → Behavior** and request individual reviews in Dot's conversation.
+Work project. Add or change custom instructions in Dot's conversation. The
+mobile app also documents an editor under **Customize → Behavior**; that
+editor was not present in the desktop panel tested here.
 
 The homelab's Syncthing replica passed a read-only test
 that filtered open tasks by status and sorted them by priority on the server.
