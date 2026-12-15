@@ -37,6 +37,7 @@ autoconfig_fleet_trigger_authorized_keys:
 # Linux Mint 22.3 does not offer these optional workstation tools from its
 # configured repositories, and Kidsbook does not use them.
 base_cli_packages_exclude:
+  - fastfetch
   - starship
   - lazygit
   - snapd
