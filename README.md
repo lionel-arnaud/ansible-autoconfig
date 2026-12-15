@@ -134,6 +134,7 @@ anyone (human or agent) changing this repo.
 
 - [Usage](#usage) — how to run it, including test/dry-run modes
 - [Obsidian Vault Sync](#obsidian-vault-sync) — managed Syncthing configuration
+- [Personal assistant access](#personal-assistant-access) — local pilot and server options
 - [ToDo](#todo) — roadmap and open items
 - [Guidelines for coding agents](#guidelines-for-coding-agents) — the contract for AI contributors
 - [Design Rules](#design-rules) · [Active Layout](#active-layout) · [Current Entry Points](#current-entry-points)
@@ -358,6 +359,31 @@ replaced/deleted files; it is not a complete backup. The server's encrypted
 Borg backup includes both live vault replicas but excludes Syncthing's
 `.stversions`, because Borg provides the retained version history. Notion API
 refresh is separate.
+
+### Personal assistant access
+
+The local pilot verified two read operations in the same ChatGPT Desktop
+Codex project: reading task frontmatter directly from its attached Obsidian
+folder and finding a message through [Beeper Desktop MCP](https://developers.beeper.com/desktop-api/mcp).
+Direct file access is enough for the tasks; Obsidian does not need to be open.
+The [official Obsidian plugin](https://obsidian.md/help/connectors) supplies
+skills for Markdown, Bases and the Obsidian CLI. It does not host the vault.
+
+[Dots](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)
+can use supported connected apps on their own cloud computer. Using a paired
+computer's local files or tools requires that computer online with ChatGPT
+Desktop open; a working local Codex connection does not by itself verify
+access from the Dot. The homelab's Syncthing replica passed a read-only test
+that filtered open tasks by status and sorted them by priority on the server.
+An independent server-side review could use
+[`codex exec`](https://developers.openai.com/codex/non-interactive-mode), but
+that would be a separate workflow from Dot.
+
+Beeper's MCP requires a running Beeper Desktop instance on a host with the
+relevant chats. Beeper's [remote access mode](https://developers.beeper.com/desktop-api/advanced/remote-access)
+changes how clients reach that instance; it does not replace it or establish
+support for custom MCP from Dot. Beeper supports read-only tokens for the
+pilot. Server-side assistant access and unattended runs have not been configured.
 
 ## ToDo
 
