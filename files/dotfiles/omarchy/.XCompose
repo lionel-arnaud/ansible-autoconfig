@@ -6,6 +6,7 @@ include "%L"
 <Multi_key> <Multi_key> <s> : "😅"
 <Multi_key> <Multi_key> <f> : "😱"
 <Multi_key> <Multi_key> <r> : "🤷"
+<Multi_key> <Multi_key> <g> : "😬"
 
 # Omarchy shortcuts from /usr/share/omarchy/default/xcompose, with a second
 # Caps Lock tap added so single-tap Compose uses the locale rules.
