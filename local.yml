@@ -27,6 +27,22 @@
         - ansible_facts['distribution'] == 'Archlinux'
         - not autoconfig_omarchy_binary.stat.exists
 
+    - name: Check for the APT source list with a mirror to replace
+      ansible.builtin.stat:
+        path: "{{ autoconfig_apt_source_mirror.path }}"
+      register: autoconfig_apt_source_list
+      when:
+        - ansible_facts['os_family'] == 'Debian'
+        - autoconfig_apt_source_mirror is defined
+
+    - name: Replace the old APT mirror before refreshing package metadata
+      ansible.builtin.replace:
+        path: "{{ autoconfig_apt_source_mirror.path }}"
+        regexp: '^([ \t]*deb(?:-src)?[ \t]+(?:\[[^]\n]+\][ \t]+)?){{ autoconfig_apt_source_mirror.old_uri | regex_escape }}/?(?=[ \t])'
+        replace: '\g<1>{{ autoconfig_apt_source_mirror.new_uri }}'
+        backup: true
+      when: autoconfig_apt_source_list.stat.exists | default(false)
+
     - name: Update repositories and apply distribution upgrades
       tags: always
       become: true
