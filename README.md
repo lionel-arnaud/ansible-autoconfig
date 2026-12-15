@@ -372,8 +372,13 @@ skills for Markdown, Bases and the Obsidian CLI. It does not host the vault.
 [Dots](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)
 can use supported connected apps on their own cloud computer. Using a paired
 computer's local files or tools requires that computer online with ChatGPT
-Desktop open; a working local Codex connection does not by itself verify
-access from the Dot. The homelab's Syncthing replica passed a read-only test
+Desktop open. A separate test in the native mobile Dot conversation confirmed
+that it could read an Obsidian task property and find a Beeper message in the
+current setup. Dot has its own conversation and settings, independent of the
+Work project; save ongoing behavior and approval instructions under
+**Customize → Behavior** and request individual reviews in Dot's conversation.
+
+The homelab's Syncthing replica passed a read-only test
 that filtered open tasks by status and sorted them by priority on the server.
 An independent server-side review could use
 [`codex exec`](https://developers.openai.com/codex/non-interactive-mode), but
@@ -381,9 +386,10 @@ that would be a separate workflow from Dot.
 
 Beeper's MCP requires a running Beeper Desktop instance on a host with the
 relevant chats. Beeper's [remote access mode](https://developers.beeper.com/desktop-api/advanced/remote-access)
-changes how clients reach that instance; it does not replace it or establish
-support for custom MCP from Dot. Beeper supports read-only tokens for the
-pilot. Server-side assistant access and unattended runs have not been configured.
+changes how clients reach that instance; it does not replace it. The mobile
+test did not establish which execution path Dot used or whether the search
+works with the laptop off. Beeper supports read-only tokens for the pilot.
+Server-side assistant access and unattended runs have not been configured.
 
 ## ToDo
 
