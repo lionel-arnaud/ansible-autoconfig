@@ -66,6 +66,12 @@
       tags:
         - workstation_mailto
 
+    - name: Configure the Omarchy calendar clock
+      ansible.builtin.import_tasks: omarchy_calendar.yml
+      when: workstation_omarchy_calendar_enabled | default(false) | bool
+      tags:
+        - workstation_omarchy_calendar
+
     - name: Set up espanso
       ansible.builtin.import_tasks: espanso.yml
       when: workstation_espanso_enabled | default(false)
