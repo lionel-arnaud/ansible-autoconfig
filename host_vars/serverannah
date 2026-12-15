@@ -56,10 +56,10 @@ server_workstation_ssh_aliases:
   # Password-authenticated administrative access; there is intentionally no
   # private key on Serverannah for this alias.
   - alias: kidsbook
-    hostname: 192.168.1.41
-    user: daddy
+    hostname: "{{ hostvars['kidsbook'].ansible_host }}"
+    user: "{{ hostvars['kidsbook'].ansible_user }}"
     identity_file: ""
-    known_host_key: "kidsbook,192.168.1.41 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8Ta0lhNxazlok+M2zsEAPV5h14JdbI/8tZDQpqmRxc"
+    known_host_key: "kidsbook,{{ hostvars['kidsbook'].ansible_host }} {{ hostvars['kidsbook'].kidsbook_ssh_host_key }}"
 fail2ban_caddy_basic_auth_enabled: true
 server_backup_enabled: true
 # Off-site copy of the Borg repo to Google Drive after each run. The repo is
@@ -274,14 +274,12 @@ server_tailscale_enabled: true
 # exit node and use the tailnet DNS configuration to receive Pi-hole filtering.
 server_tailscale_advertise_exit_node: true
 pihole_policy_import_enabled: true
-# Pi-hole runs in a container that may not see LAN MAC addresses. Keep the
-# replacement HP's current address here until its router DHCP reservation is
-# transferred to 192.168.1.41; the MAC alone did not match in testing.
+# Pi-hole runs in a container that may not see LAN MAC addresses. Use the HP's
+# reserved IP as well; the MAC alone did not match in testing.
 # The role removes Pi-hole's implicit Default-group link before assigning rules.
 pihole_kids_profile_enabled: true
 pihole_kids_profile_clients:
-  - 192.168.1.41
-  - 192.168.1.31
+  - "{{ hostvars['kidsbook'].ansible_host }}"
   - "e8:9e:b4:05:f2:a1"
 
 # Pi-hole local DNS records — short names every LAN client resolves via
