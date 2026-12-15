@@ -85,6 +85,7 @@ disk_monitor_mounts:
 workstation_chrome_managed_policies:
   NewTabPageLocation: http://serverannah.lan:3000
 omarchy_allow_ansible_package_installs: true
+workstation_omarchy_calendar_enabled: true
 
 dotfiles_stow_packages:
   - bash

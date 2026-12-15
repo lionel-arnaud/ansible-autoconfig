@@ -1,0 +1,108 @@
+---
+- name: Install the Google Workspace CLI from Arch Extra
+  ansible.builtin.package:
+    name: googleworkspace-cli
+    state: present
+
+- name: Set up calendar sync for the desktop user
+  become: true
+  become_user: "{{ workstation_user }}"
+  vars:
+    workstation_calendar_plugin: "{{ workstation_home }}/.config/omarchy/plugins/tmn73.calendar"
+    workstation_calendar_runtime: "/run/user/{{ lookup('pipe', 'id -u ' ~ workstation_user | quote) }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ workstation_calendar_runtime }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path={{ workstation_calendar_runtime }}/bus"
+    OMARCHY_PATH: /usr/share/omarchy
+  block:
+    - name: Install the pinned Calendar for Omarchy plugin
+      ansible.builtin.git:
+        repo: https://github.com/tmn73/omarchy-calendar.git
+        dest: "{{ workstation_calendar_plugin }}"
+        version: cd2dd49cbbcd99e362a3f87ab47cee1c5c804040  # 0.10.2
+      register: workstation_calendar_checkout
+
+    - name: Create the private OAuth profile and user unit directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0700"
+      loop:
+        - "{{ workstation_home }}/.config/gws-omarchy-calendar"
+        - "{{ workstation_home }}/.config/systemd/user/omarchy-calendar-sync.service.d"
+
+    # The plugin can add other Google accounts after first login. Keep that
+    # account state and any settings edited in the plugin across fleet pulls.
+    - name: Seed write-enabled calendar sync without OAuth credentials
+      ansible.builtin.copy:
+        dest: "{{ workstation_home }}/.config/omarchy/calendar-sync.json"
+        mode: "0600"
+        force: false
+        content: |
+          {
+            "backend": "gws",
+            "gwsPath": "/usr/bin/gws",
+            "profile": "~/.config/gws-omarchy-calendar",
+            "write": true
+          }
+
+    - name: Install the upstream calendar service and timer
+      ansible.builtin.copy:
+        src: "{{ workstation_calendar_plugin }}/sync/systemd/{{ item }}"
+        dest: "{{ workstation_home }}/.config/systemd/user/{{ item }}"
+        remote_src: true
+        mode: "0644"
+      loop:
+        - omarchy-calendar-sync.service
+        - omarchy-calendar-sync.timer
+      when: not ansible_check_mode or not workstation_calendar_checkout.changed
+
+    - name: Skip sync until the user has authorized Google Calendar
+      ansible.builtin.copy:
+        dest: "{{ workstation_home }}/.config/systemd/user/omarchy-calendar-sync.service.d/oauth.conf"
+        mode: "0644"
+        content: |
+          [Unit]
+          ConditionPathExists=%h/.config/gws-omarchy-calendar/credentials.enc
+
+    - name: Enable the upstream calendar sync timer
+      ansible.builtin.systemd_service:
+        name: omarchy-calendar-sync.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+        scope: user
+      when: not ansible_check_mode
+
+    - name: Check whether the desktop shell is available for clock activation
+      ansible.builtin.command: omarchy shell shell ping
+      register: workstation_calendar_shell
+      changed_when: false
+      failed_when: false
+      when: not ansible_check_mode
+
+    - name: Replace the clock through Omarchy and preserve the existing bar settings
+      when:
+        - not ansible_check_mode
+        - workstation_calendar_shell.stdout | default('') == 'ok'
+      block:
+        - name: Rescan the installed Omarchy plugins
+          ansible.builtin.command: omarchy shell shell rescanPlugins
+          changed_when: false
+
+        - name: Read the running Omarchy plugin registry
+          ansible.builtin.command: omarchy plugin list --json
+          register: workstation_calendar_plugins
+          changed_when: false
+          until:
+            - workstation_calendar_plugins.rc == 0
+            - "'tmn73.calendar' in (workstation_calendar_plugins.stdout | from_json | map(attribute='id'))"
+          retries: 5
+          delay: 1
+
+        - name: Activate Calendar for Omarchy in place of the stock clock
+          ansible.builtin.command: omarchy plugin enable tmn73.calendar
+          changed_when: true
+          when: >-
+            not (workstation_calendar_plugins.stdout | from_json
+            | selectattr('id', 'equalto', 'tmn73.calendar') | first).enabled
