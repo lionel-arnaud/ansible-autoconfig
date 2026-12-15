@@ -41,9 +41,9 @@ autoconfig_fleet_controller_targets:
     user: lion
     known_host: "raspi,192.168.1.99 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAFcjgjopTvRIQydKF0LbaAGHqpvDAO38CJjNNf5E4+W"
   - name: kidsbook
-    hostname: 192.168.1.41
-    user: daddy
-    known_host: "kidsbook,192.168.1.41 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8Ta0lhNxazlok+M2zsEAPV5h14JdbI/8tZDQpqmRxc"
+    hostname: "{{ hostvars['kidsbook'].ansible_host }}"
+    user: "{{ hostvars['kidsbook'].ansible_user }}"
+    known_host: "kidsbook,{{ hostvars['kidsbook'].ansible_host }} {{ hostvars['kidsbook'].kidsbook_ssh_host_key }}"
   - name: pixel-debian
     hostname: pixel-debian.tail05362d.ts.net
     user: droid

@@ -17,7 +17,8 @@ Avoid running the old machine under the same hostname while both are online.
 
 1. Ensure the backup job has completed successfully and restore a sample file.
 2. Record the new machine's Wi-Fi MAC address and update its DHCP reservation to
-   `192.168.1.41` if the existing SSH alias is to remain unchanged.
+   `192.168.1.31` to keep the current address. If it changes, update
+   `host_vars/kidsbook`, the vaulted laptop SSH alias and the Pi-hole MAC entry.
 3. Keep the hostname `kidsbook`. The Ansible inventory and the self-managing
    pull use that name.
 4. Copy any data outside the managed setup: home directories, browser profiles,
@@ -34,7 +35,8 @@ Avoid running the old machine under the same hostname while both are online.
 3. Set the hostname to `kidsbook`, join the home Wi-Fi, enable OpenSSH, and add
    the homelab public key to `/home/daddy/.ssh/authorized_keys`.
 4. Confirm the host key fingerprint from the local console before replacing the
-   `kidsbook` entry in the controller's `known_hosts` file.
+   `kidsbook_ssh_host_key` in `host_vars/kidsbook`. The fleet controllers use
+   this key when Ansible regenerates their SSH configuration.
 5. Run the repository bootstrap as root. It creates `/opt/ansible-pull` and
    installs the daily `autoconfig-pull` timer.
 

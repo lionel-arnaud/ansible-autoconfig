@@ -1,10 +1,11 @@
 ---
 # kidsbook — Linux Mint 22.3 (Zena) on the replacement HP, x86_64.
 # Reached over SSH as the admin account `daddy`; managed by the kids role.
-# Current HP DHCP lease; update after transferring the router reservation.
+# DHCP reservation for the replacement HP.
 ansible_host: 192.168.1.31
 ansible_user: daddy
 ansible_ssh_private_key_file: ~/.ssh/id_ed25519_homelab
+kidsbook_ssh_host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqiGU5+k44L4WNIIzRdUlfe7d/w00uPq9NrwkJq3CII"
 ansible_python_interpreter: /usr/bin/python3
 
 # This host only needs the kids baseline for now. The base role still applies
