@@ -61,8 +61,8 @@ def main():
         print('CHANGED')
     # Merge ignore rules without overwriting user rules.
     rules = ['/.trash', '/.git', '*.refresh-part']
-    if folder_id == 'couple-obsidian':
-        # Each collaborator keeps their settings, plugin data and credentials locally.
+    if folder_id in {'biomemory-obsidian', 'couple-obsidian'}:
+        # Keep settings, plugin data and credentials local on these vaults.
         rules += ['/.obsidian']
     else:
         rules += ['/.obsidian/workspace*.json', '/.obsidian/cache']
