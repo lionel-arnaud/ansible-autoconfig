@@ -63,6 +63,9 @@
       db_port = 5432
       db_user = {{ odoo_db_user }}
       db_password = {{ odoo_secrets.results[0].content | b64decode | trim }}
+      db_name = {{ odoo_database_name }}
+      dbfilter = ^{{ odoo_database_name | regex_escape }}$
+      list_db = False
       proxy_mode = True
       http_port = 8069
     owner: "100"
