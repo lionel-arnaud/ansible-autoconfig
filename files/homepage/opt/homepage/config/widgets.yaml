@@ -14,16 +14,20 @@
     uptime: true
 
 - resources:
-    label: Storage
-    disk:
-      - /
-      - /mnt/SSD_1TO
-      - /mnt/back-up
-      - /mnt/verbatim
+    label: Système (NVMe)
+    disk: /
 
-- search:
-    provider: duckduckgo
-    target: _blank
+- resources:
+    label: Nextcloud et médias (SSD_1TO)
+    disk: /mnt/SSD_1TO
+
+- resources:
+    label: Sauvegardes (server-backup)
+    disk: /mnt/back-up
+
+- resources:
+    label: Frigate (verbatim)
+    disk: /mnt/verbatim
 
 - datetime:
     text_size: xl
