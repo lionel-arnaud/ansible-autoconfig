@@ -1059,6 +1059,21 @@ rclone sync 'Google Drive Perso:backups/borg/serverannah' /tmp/borg-restore
 BORG_PASSPHRASE=... borg list /tmp/borg-restore
 ```
 
+### Refreshing the Dinnizer Odoo test copy
+
+The test instance uses independent PostgreSQL and filestore volumes and an
+internal Docker network. Ansible creates the first neutralized copy; later pulls
+preserve it. The test instance cannot send external network requests or run
+scheduled Odoo actions.
+
+On `serverannah`, run `sudo /usr/local/sbin/odoo-test-refresh --replace` to
+replace the test database with a fresh backup of `dinnizer`. This discards test
+changes after the new copy is restored and checked. It briefly stops the test
+web service for the swap. Production stays online throughout.
+
+The `compta-test.dinnizer.com` route requires proxy authentication and Odoo
+login. Its DNS record is a CNAME from `compta-test` to `compta.dinnizer.com`.
+
 ### Adding A New Public Site
 
 Order matters, and getting it wrong costs an hour. **Create the DNS record

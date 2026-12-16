@@ -1,0 +1,164 @@
+---
+- name: Check that the Odoo test instance uses separate resources
+  ansible.builtin.assert:
+    that:
+      - odoo_container_name != 'odoo-test'
+      - odoo_db_container_name != 'odoo-test-db'
+      - odoo_test_root_dir != odoo_root_dir
+      - odoo_test_network_name not in [odoo_network_name, server_reverse_proxy_network_name]
+
+- name: Read the image ID used by production Odoo
+  ansible.builtin.command:
+    argv:
+      - docker
+      - inspect
+      - --format
+      - "{% raw %}{{.Image}}{% endraw %}"
+      - "{{ odoo_container_name }}"
+  register: odoo_test_image
+  changed_when: false
+
+- name: Create Odoo test directories
+  ansible.builtin.file:
+    path: "{{ odoo_test_root_dir }}/{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - {path: "", owner: root, group: root, mode: "0755"}
+    - {path: data, owner: "100", group: "101", mode: "0750"}
+    - {path: postgres, owner: "70", group: "70", mode: "0700"}
+
+- name: Install the same FEC add-on in the Odoo test filestore volume
+  ansible.builtin.copy:
+    src: odoo-accounting/dinnizer_fec
+    dest: "{{ odoo_test_root_dir }}/data/.local/share/Odoo/addons/19.0/"
+    owner: "100"
+    group: "101"
+    mode: "0644"
+    directory_mode: "0755"
+  when: "'dinnizer_fec' in odoo_accounting_modules"
+
+- name: Create the Odoo test network without external connectivity
+  community.docker.docker_network:
+    name: "{{ odoo_test_network_name }}"
+    internal: true
+    driver_options:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    state: present
+
+- name: Generate separate Odoo test secrets
+  ansible.builtin.shell: |
+    umask 077
+    python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > {{ item | quote }}
+  args:
+    creates: "{{ item }}"
+  loop:
+    - "{{ odoo_secret_dir }}/odoo-test-db-password"
+    - "{{ odoo_secret_dir }}/odoo-test-master-password"
+  no_log: true
+
+- name: Read the Odoo test secrets
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  loop:
+    - "{{ odoo_secret_dir }}/odoo-test-db-password"
+    - "{{ odoo_secret_dir }}/odoo-test-master-password"
+  register: odoo_test_secrets
+  no_log: true
+
+- name: Configure Odoo test routing and disable scheduled actions
+  ansible.builtin.copy:
+    dest: "{{ odoo_test_root_dir }}/odoo.conf"
+    content: |
+      [options]
+      admin_passwd = {{ odoo_test_secrets.results[1].content | b64decode | trim }}
+      db_host = odoo-test-db
+      db_port = 5432
+      db_user = odoo
+      db_password = {{ odoo_test_secrets.results[0].content | b64decode | trim }}
+      db_name = dinnizer_test
+      dbfilter = ^dinnizer_test$
+      list_db = False
+      max_cron_threads = 0
+      proxy_mode = True
+      http_port = 8069
+    owner: "100"
+    group: "101"
+    mode: "0640"
+  register: odoo_test_config
+  no_log: true
+
+- name: Run isolated Odoo test PostgreSQL
+  community.docker.docker_container:
+    name: odoo-test-db
+    image: "{{ odoo_db_image }}"
+    state: started
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ odoo_test_network_name }}"
+    comparisons:
+      networks: strict
+    volumes:
+      - "{{ odoo_test_root_dir }}/postgres:{{ odoo_db_container_data_dir }}"
+    env:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: "{{ odoo_test_secrets.results[0].content | b64decode | trim }}"
+  no_log: true
+
+- name: Wait for test PostgreSQL to accept TCP connections
+  ansible.builtin.command: docker exec odoo-test-db pg_isready -h 127.0.0.1 -U odoo -d postgres
+  register: odoo_test_db_ready
+  changed_when: false
+  retries: 15
+  delay: 2
+  until: odoo_test_db_ready.rc == 0
+
+- name: Run isolated Odoo test web service with the production add-ons
+  community.docker.docker_container:
+    name: odoo-test
+    image: "{{ odoo_test_image.stdout }}"
+    state: started
+    restart_policy: unless-stopped
+    recreate: "{{ odoo_test_config.changed }}"
+    networks:
+      - name: "{{ odoo_test_network_name }}"
+    comparisons:
+      networks: strict
+    volumes:
+      - "{{ odoo_test_root_dir }}/data:/var/lib/odoo"
+      - "{{ odoo_test_root_dir }}/odoo.conf:/etc/odoo/odoo.conf:ro"
+    command: odoo
+
+- name: Install the on-demand Odoo test refresh command
+  ansible.builtin.template:
+    src: odoo-test-refresh.sh.j2
+    dest: /usr/local/sbin/odoo-test-refresh
+    owner: root
+    group: root
+    mode: "0750"
+    validate: /bin/bash -n %s
+
+- name: Check whether the Odoo test database exists
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - odoo-test-db
+      - psql
+      - -XAt
+      - -U
+      - odoo
+      - -d
+      - postgres
+      - -c
+      - "SELECT 1 FROM pg_database WHERE datname = 'dinnizer_test';"
+  register: odoo_test_database_exists
+  changed_when: false
+
+- name: Seed the Odoo test database on first deployment
+  ansible.builtin.command: /usr/local/sbin/odoo-test-refresh
+  when: odoo_test_database_exists.stdout != '1'
+  changed_when: true
