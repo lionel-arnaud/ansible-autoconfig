@@ -5,8 +5,9 @@ Cutover completed on 2026-12-16. The HP is the only active Kidsbook and uses
 name. The MacBook is retired; its offline ScreenGuard record was kept for
 history. See [the replacement runbook](REPLACEMENT.md) for the current setup.
 
-Backup handoff is pending: the HP's timer is active, but Serverannah still
-authorizes the MacBook's backup key and has no successful backup from the HP.
+Serverannah's playbook authorizes the HP's backup key for `kidsbook-hp/`.
+The original `kidsbook/` inbox is retained for the retired MacBook, with
+its key removed from the playbook.
 
 ## Pre-cutover checklist (snapshot from 2026-12-03)
 

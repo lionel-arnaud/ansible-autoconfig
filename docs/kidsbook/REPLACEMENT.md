@@ -71,10 +71,11 @@ sudo /usr/local/sbin/autoconfig-notify "Kidsbook test" default "Notification pat
 
 6. A replacement generates a new restricted backup key. Read its public key
    with `sudo cat /etc/kidsbook-backup/backup_key.pub` on the replacement.
-   Before authorizing that key in Serverannah's `backup_inbox_clients`, confirm
-   the previous inbox is recoverable: the backup uses `rsync --delete` and
-   removes files that exist only in the inbox. After authorizing the key,
-   verify a successful backup and sample restore.
+   In Serverannah's `backup_inbox_clients`, replace the retired machine's
+   authorization with the new key and a new inbox name. The destination on
+   Kidsbook remains `.`: Serverannah selects the inbox based on the key.
+   The backup uses `rsync --delete`, so use a separate inbox to retain the
+   previous machine's files. Verify a successful backup and sample restore.
 7. In ScreenGuard, confirm the new agent is online and both existing child
    profiles are assigned to it. Give the active agent the display name
    `kidsbook` and label any retained offline predecessor as retired. Sign in as
