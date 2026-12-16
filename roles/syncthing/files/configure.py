@@ -60,7 +60,12 @@ def main():
         api('config', config, method='PUT')
         print('CHANGED')
     # Merge ignore rules without overwriting user rules.
-    rules = ['/.obsidian/workspace*.json', '/.obsidian/cache', '/.trash', '/.git', '*.refresh-part']
+    rules = ['/.trash', '/.git', '*.refresh-part']
+    if folder_id == 'couple-obsidian':
+        # Each collaborator keeps their settings, plugin data and credentials locally.
+        rules += ['/.obsidian']
+    else:
+        rules += ['/.obsidian/workspace*.json', '/.obsidian/cache']
     if folder_id == 'lion-obsidian':
         # Keep app and appearance preferences local; CSS snippet files still sync.
         rules += ['/.obsidian/app.json', '/.obsidian/appearance.json']
