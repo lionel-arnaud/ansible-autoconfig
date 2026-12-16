@@ -232,6 +232,8 @@ docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
 server_odoo_enabled: true
+odoo_test_enabled: true
+odoo_test_publish: true
 odoo_image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
 odoo_accounting_modules:
   - dinnizer_fec
@@ -429,6 +431,11 @@ server_reverse_proxy_sites:
     # DocuSeal's own one-time document links and must not need a household login.
   - hostname: compta.dinnizer.com
     upstream: odoo:8069
+    basic_auth: true
+    basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
+  - hostname: "{{ odoo_test_hostname }}"
+    upstream: odoo-test:8069
+    enabled: "{{ odoo_test_enabled and odoo_test_publish }}"
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: frigate.dinnizer.com
