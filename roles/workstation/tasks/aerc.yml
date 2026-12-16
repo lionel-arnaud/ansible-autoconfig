@@ -1,0 +1,116 @@
+---
+- name: Install aerc and its rendering tools from Arch repositories
+  ansible.builtin.package:
+    name:
+      - aerc
+      - less
+      - libsecret
+      - man-db
+      - neovim
+      - pandoc-cli
+      - python-html2text
+      - w3m
+    state: present
+
+- name: Set up aerc for the desktop user
+  become: true
+  become_user: "{{ workstation_user }}"
+  vars:
+    workstation_aerc_config: "{{ workstation_home }}/.config/aerc"
+  block:
+    - name: Create private aerc configuration directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0700"
+      loop:
+        - "{{ workstation_aerc_config }}"
+        - "{{ workstation_aerc_config }}/signatures"
+        - "{{ workstation_aerc_config }}/templates"
+      register: workstation_aerc_directories
+
+    - name: Install aerc configuration
+      ansible.builtin.template:
+        src: aerc/aerc.conf.j2
+        dest: "{{ workstation_aerc_config }}/aerc.conf"
+        mode: "0600"
+        backup: true
+      when: not (ansible_check_mode and workstation_aerc_directories.changed)
+
+    - name: Install aerc compose templates
+      ansible.builtin.copy:
+        src: "aerc/{{ item }}"
+        dest: "{{ workstation_aerc_config }}/templates/{{ item }}"
+        mode: "0600"
+      loop:
+        - forward_as_body
+        - new_message
+        - quoted_reply
+      when: not (ansible_check_mode and workstation_aerc_directories.changed)
+
+    - name: Seed keybindings from packaged defaults if absent
+      ansible.builtin.copy:
+        src: /usr/share/aerc/binds.conf
+        dest: "{{ workstation_aerc_config }}/binds.conf"
+        remote_src: true
+        force: false
+        mode: "0644"
+      register: workstation_aerc_default_bindings
+      when: not (ansible_check_mode and workstation_aerc_directories.changed)
+
+    - name: Configure aerc inbox and review shortcuts
+      community.general.ini_file:
+        path: "{{ workstation_aerc_config }}/binds.conf"
+        section: "{{ item.section }}"
+        option: "{{ item.key }}"
+        value: "{{ item.command }}"
+        create: false
+        backup: true
+      loop:
+        - section: messages
+          key: "<C-d>"
+          command: ':send-keys \<PgDn\><Enter>'
+        - section: messages
+          key: "<C-u>"
+          command: ':send-keys \<PgUp\><Enter>'
+        - section: "compose::review"
+          key: m
+          command: ":multipart text/html<Enter> # Render Markdown as HTML"
+      when: >-
+        not (ansible_check_mode and
+        (workstation_aerc_directories.changed or workstation_aerc_default_bindings.changed))
+
+    # A routine pull never needs private inputs or accesses the desktop keyring.
+    - name: Install account settings when supplied as local extra vars
+      when: workstation_aerc_account is defined
+      no_log: true
+      block:
+        - name: Validate the two sender addresses and display name
+          ansible.builtin.assert:
+            that:
+              - (workstation_aerc_account.gmail_address | default('')) is match('^[a-zA-Z0-9._+-]+@gmail[.]com$')
+              - (workstation_aerc_account.zoho_address | default('')) is match('^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+$')
+              - (workstation_aerc_account.name | default('')) is match('^[^<>\r\n]+$')
+            fail_msg: Supply valid Gmail and Zoho sender addresses and a display name in workstation_aerc_account.
+
+        - name: Install Gmail and Zoho account routing
+          ansible.builtin.template:
+            src: aerc/accounts.conf.j2
+            dest: "{{ workstation_aerc_config }}/accounts.conf"
+            mode: "0600"
+            backup: true
+          diff: false
+          when: not (ansible_check_mode and workstation_aerc_directories.changed)
+
+    - name: Seed or update private account signatures
+      ansible.builtin.copy:
+        content: "{{ (workstation_aerc_signatures | default({})).get(item, '') }}"
+        dest: "{{ workstation_aerc_config }}/signatures/{{ item }}"
+        force: "{{ item in (workstation_aerc_signatures | default({})) }}"
+        mode: "0600"
+      loop:
+        - gmail
+        - zoho
+      no_log: true
+      diff: false
+      when: not (ansible_check_mode and workstation_aerc_directories.changed)

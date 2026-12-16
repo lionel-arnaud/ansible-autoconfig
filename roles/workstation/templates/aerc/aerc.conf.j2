@@ -1,0 +1,21 @@
+[ui]
+dirlist-tree = true
+threading-enabled = true
+styleset-name = catppuccin
+
+[viewer]
+alternatives = text/html,text/plain
+
+[compose]
+editor = {{ workstation_aerc_editor }}
+edit-headers = true
+
+[multipart-converters]
+text/html = pandoc --sandbox -f commonmark -t html
+
+[filters]
+text/plain = colorize
+text/html = ! html
+text/calendar = calendar
+message/delivery-status = colorize
+message/rfc822 = colorize

@@ -1,0 +1,15 @@
+{{ if eq .Account "Dinnizer" -}}
+Reply-To: {{ .AccountFrom.Address }}
+Organization: Dinnizer
+{{ end }}
+On {{ .OriginalDate.Local.Format "Mon Jan 2, 2006 at 3:04 PM MST" }}, {{ .OriginalFrom | names | join ", " }} wrote:
+{{ if eq .OriginalMIMEType "text/html" -}}
+{{ exec `html2text --ignore-images` .OriginalText | trimSignature | quote }}
+{{- else -}}
+{{ trimSignature .OriginalText | quote }}
+{{- end }}
+{{ with .Body }}{{ . }}{{ end }}
+{{- with .Signature }}
+
+{{ . }}
+{{- end }}

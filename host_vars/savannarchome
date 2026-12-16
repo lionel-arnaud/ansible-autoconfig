@@ -21,6 +21,7 @@ workstation_cli_enabled: true
 base_clamav_freshclam_enabled: true
 workstation_dotfiles_enabled: true
 workstation_mailto_desktop_id: org.mozilla.Thunderbird.desktop
+workstation_aerc_enabled: true
 workstation_espanso_enabled: true
 workstation_keyd_enabled: true
 workstation_isabe_windows_status_enabled: true
