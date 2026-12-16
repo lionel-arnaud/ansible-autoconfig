@@ -6,8 +6,8 @@ name. The MacBook is retired; its offline ScreenGuard record was kept for
 history. See [the replacement runbook](REPLACEMENT.md) for the current setup.
 
 Serverannah's playbook authorizes the HP's backup key for `kidsbook-hp/`.
-The original `kidsbook/` inbox is retained for the retired MacBook, with
-its key removed from the playbook.
+The retired MacBook's key was revoked and its original `kidsbook/` inbox was
+deleted after the first HP backup was verified.
 
 ## Pre-cutover checklist (snapshot from 2026-12-03)
 
