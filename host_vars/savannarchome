@@ -39,7 +39,7 @@ workstation_isabe_windows_status_enabled: true
 workstation_astronomical_nightlight_enabled: true
 workstation_astronomical_nightlight_latitude: 48.8566
 workstation_astronomical_nightlight_longitude: 2.3522
-workstation_astronomical_nightlight_temperature: 4000
+workstation_astronomical_nightlight_temperature: 3500
 autoconfig_fleet_controller_enabled: true
 autoconfig_fleet_controller_targets:
   - name: serverannah
