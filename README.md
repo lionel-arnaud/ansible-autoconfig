@@ -1161,7 +1161,7 @@ source note. Service data and its generated salt are included in server backups.
 ### Seeding Uptime Kuma Monitors
 
 Uptime Kuma's monitor API uses Socket.IO. The repo's seeder uses the unofficial
-`uptime-kuma-api` library, so it only runs on demand and is kept out of the
+`uptime-kuma-api2` library, so it only runs on demand and is kept out of the
 nightly `ansible-pull`. Existing monitors and their history are preserved.
 
 To seed enabled sites marked `seed_monitor: true` in the reverse proxy inventory:
