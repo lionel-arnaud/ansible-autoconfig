@@ -174,7 +174,7 @@
     daemon_reload: true
   loop: [screenguard-server, screenguard-webui]
 
-- name: Reconcile ScreenGuard profiles and trial policy
+- name: Reconcile ScreenGuard profiles and initial time-limit policy
   ansible.builtin.command: /usr/local/sbin/screenguard-reconcile
   register: screenguard_reconcile
   changed_when: screenguard_reconcile.stdout != 'unchanged'

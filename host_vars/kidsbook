@@ -1,7 +1,7 @@
 ---
-# kidsbook — Linux Mint 22.3 (Zena) on the replacement HP, x86_64.
+# kidsbook — Linux Mint 22.3 (Zena) on the HP Pavilion, x86_64.
 # Reached over SSH as the admin account `daddy`; managed by the kids role.
-# DHCP reservation for the replacement HP.
+# DHCP reservation for Kidsbook.
 ansible_host: 192.168.1.31
 ansible_user: daddy
 ansible_ssh_private_key_file: ~/.ssh/id_ed25519_homelab
@@ -13,10 +13,8 @@ autoconfig_apt_source_mirror:
   old_uri: http://mirrors.ircam.fr/pub/ubuntu/archive
   new_uri: https://archive.ubuntu.com/ubuntu
 
-# This host only needs the kids baseline for now. The base role still applies
-# (via the `all` play) so the machine gets the self-managing ansible-pull timer,
-# but its workstation-flavoured extras stay off — no dotfiles, no Starship prompt
-# rewrite, no lazydocker on a kids machine.
+# The kids and base roles manage this host, including its ansible-pull timer.
+# Workstation extras such as dotfiles, Starship and lazydocker stay disabled.
 kids_enabled: true
 kids_desktop: cinnamon
 # The external Keychron K3 is a standard French ISO keyboard; do not use the
