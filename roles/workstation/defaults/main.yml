@@ -10,6 +10,8 @@ workstation_home: "/home/{{ workstation_user }}"
 workstation_cli_enabled: true
 workstation_dotfiles_enabled: true
 workstation_mailto_desktop_id: ""
+workstation_aerc_enabled: false
+workstation_aerc_editor: "nvim -u NONE -i NONE"
 workstation_espanso_enabled: false
 workstation_firewall_enabled: true
 workstation_keyd_enabled: false

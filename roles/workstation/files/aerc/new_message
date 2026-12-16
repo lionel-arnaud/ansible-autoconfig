@@ -1,0 +1,9 @@
+{{ if eq .Account "Dinnizer" -}}
+Reply-To: {{ .AccountFrom.Address }}
+Organization: Dinnizer
+{{ end }}
+{{ .Body }}
+{{- with .Signature }}
+
+{{ . }}
+{{- end }}
