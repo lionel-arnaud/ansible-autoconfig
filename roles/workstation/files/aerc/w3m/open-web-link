@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Only send web URLs to the desktop opener; the email can contain local paths.
+case "${1-}" in
+    http://*|https://*) exec xdg-open "$1" ;;
+esac
