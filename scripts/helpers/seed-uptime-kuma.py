@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Seed Uptime Kuma monitors from the same site list Caddy is generated from.
 
-WHY THIS IS A SCRIPT AND NOT AN ANSIBLE TASK
---------------------------------------------
-Uptime Kuma 1.x has no REST API for monitors — `/api/monitors` returns the
-single-page-app shell, not data. Everything goes over socket.io, reached here
-through the unofficial `uptime-kuma-api` library. That is fine for a seeder you
-run occasionally and watch, and wrong for something the nightly ansible-pull
-depends on: an upstream change would break the pull for every host at once.
+Uptime Kuma's monitor API uses Socket.IO and is accessed through the unofficial
+`uptime-kuma-api` library. Run the seeder manually or with the opt-in Ansible tag
+`uptime_kuma_monitors`, never as part of the nightly ansible-pull.
 
 So this is deliberately a one-shot tool, not config management. Re-running it is
 safe (existing monitors are left alone), but it will not remove or reconcile
@@ -16,9 +12,8 @@ monitors; this just saves the initial clicking.
 
 SOURCE OF TRUTH
 ---------------
-Monitors come from `server_reverse_proxy_sites` in host_vars — the very list
-Caddy's config is rendered from — so a site cannot exist in the proxy and be
-silently unmonitored.
+Monitors come from `server_reverse_proxy_sites`, the same inventory Caddy
+uses. The opt-in Ansible task passes only sites marked `seed_monitor: true`.
 
 CREDENTIALS
 -----------
@@ -27,9 +22,8 @@ Kuma admin login, from the environment or a root-only file:
     KUMA_USERNAME / KUMA_PASSWORD, or
     /etc/ansible/secrets/uptime-kuma-credentials  (two lines: user, then password)
 
-Basic-auth'd sites are monitored *through* their auth using the shared Caddy
-password, so the check reaches the real application instead of stopping at
-Caddy's 401 and reporting a healthy gate in front of a dead service.
+Protected sites have a public check for the auth gate and, where reachable,
+an internal check that bypasses it without needing proxy credentials.
 
 USAGE
     ./scripts/helpers/seed-uptime-kuma.py --url https://status.dinnizer.com [--dry-run]
@@ -37,15 +31,15 @@ USAGE
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
 
 import yaml
 
-# scripts/helpers/<this file> -> up two levels is the repository root.
-REPO = Path(__file__).resolve().parents[2]
-DEFAULT_HOST_VARS = REPO / "host_vars" / "serverannah"
+# Used by the standalone CLI; Ansible supplies the sites and streams this script.
+DEFAULT_HOST_VARS = Path(__file__).resolve().parent / "../../host_vars/serverannah"
 CREDENTIALS_FILE = "/etc/ansible/secrets/uptime-kuma-credentials"
 NTFY_TOPIC_FILE = "/etc/ansible/secrets/notify-topic"
 
@@ -129,19 +123,17 @@ def plan_monitors(site: dict) -> list[dict]:
     monitors = [public]
 
     upstream = site.get("upstream")
-    if upstream:
-        # Skip upstreams that are not plain container:port (e.g. an https://
-        # backend or one templated to a LAN IP) — those are not reachable by
-        # name from the seeder's network and would monitor the wrong thing.
-        if "://" not in upstream:
-            monitors.append(dict(
-                base,
-                name=f"{hostname} [app]",
-                url=f"http://{upstream}{path}",
-                accepted_statuscodes=["200-299", "300-399"],
-                # An internal hop has no certificate to expire.
-                expiryNotification=False,
-            ))
+    # Explicitly opt in for a reachable URL with a scheme, or opt out for a
+    # container that lives on a private network Kuma cannot reach.
+    if upstream and site.get("monitor_internal", "://" not in upstream):
+        upstream_url = upstream if "://" in upstream else f"http://{upstream}"
+        monitors.append(dict(
+            base,
+            name=f"{hostname} [app]",
+            url=f"{upstream_url}{path}",
+            accepted_statuscodes=["200-299", "300-399"],
+            expiryNotification=False,
+        ))
     return monitors
 
 
@@ -186,24 +178,32 @@ def ensure_ntfy_notification(api, topic: str, base_url: str, name: str) -> int |
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default="https://status.dinnizer.com", help="Uptime Kuma base URL")
-    ap.add_argument("--host-vars", type=Path, default=DEFAULT_HOST_VARS)
+    source = ap.add_mutually_exclusive_group()
+    source.add_argument("--host-vars", type=Path, default=DEFAULT_HOST_VARS)
+    source.add_argument("--sites-json", type=json.loads, help="resolved site list from Ansible")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and exit, touching nothing")
     ap.add_argument("--replace", action="store_true",
                     help="delete and recreate planned monitors that already exist "
                          "(use after changing how monitors are built)")
     ap.add_argument("--ntfy-base-url", default="https://ntfy.sh")
     ap.add_argument("--notification-name", default="ntfy")
-    ap.add_argument("--skip-notification", action="store_true")
+    notifications = ap.add_mutually_exclusive_group()
+    notifications.add_argument("--skip-notification", action="store_true")
+    notifications.add_argument("--use-default-notifications", action="store_true",
+                               help="attach active default notifications to new monitors only")
     args = ap.parse_args()
 
-    sites = load_sites(args.host_vars)
-    if not sites:
+    sites = args.sites_json if args.sites_json is not None else load_sites(args.host_vars)
+    if args.sites_json is None and not sites:
         sys.exit(f"No server_reverse_proxy_sites found in {args.host_vars}")
 
-    plans = [m for site in sites for m in plan_monitors(site)]
+    plans = [m for site in sites if site.get("enabled", True) for m in plan_monitors(site)]
+    if not plans:
+        print("No Uptime Kuma monitors to seed")
+        return 0
 
     if args.dry_run:
-        print(f"{len(plans)} monitors planned from {args.host_vars.name}:\n")
+        print(f"{len(plans)} monitors planned:\n")
         for m in plans:
             codes = ",".join(m.get("accepted_statuscodes", []))
             cert = " +cert" if m.get("expiryNotification") else ""
@@ -219,7 +219,13 @@ def main() -> int:
         api.login(username, password)
 
         notification_id = None
-        if not args.skip_notification:
+        defaults = {}
+        if args.use_default_notifications:
+            defaults["notificationIDList"] = [
+                item["id"] for item in api.get_notifications()
+                if item.get("active") and item.get("isDefault")
+            ]
+        elif not args.skip_notification:
             topic = read_secret(NTFY_TOPIC_FILE)
             if topic:
                 notification_id = ensure_ntfy_notification(
@@ -237,11 +243,11 @@ def main() -> int:
                     skipped += 1
                     continue
                 api.delete_monitor(existing[m["name"]])
-                api.add_monitor(type="http", **m)
+                api.add_monitor(type="http", **m, **defaults)
                 print(f"  replaced {m['name']}")
                 replaced += 1
                 continue
-            api.add_monitor(type="http", **m)
+            api.add_monitor(type="http", **m, **defaults)
             print(f"  created  {m['name']}")
             created += 1
         # isDefault only covers monitors created *after* it was set, and
