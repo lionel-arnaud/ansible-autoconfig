@@ -6,14 +6,12 @@ hand.
 
 ## Before Replacing
 
-Status on 2026-12-07: the HP is named `kidsbook` and is reachable at
-`192.168.1.31`; its Wi-Fi MAC is `e8:9e:b4:05:f2:a1`. The parent reports
-reserving its DHCP address on the router; the reservation itself was not
-independently inspected. Pi-hole's restricted profile covers `192.168.1.31`
-and the MAC, but testing showed that the container could not identify the
-client by MAC alone. Verify the reservation is for `192.168.1.31`, especially
-after a renewal; if it differs, update the inventory and Pi-hole client list.
-Avoid running the old machine under the same hostname while both are online.
+The HP is the active `kidsbook` at `192.168.1.31`; its Wi-Fi MAC is
+`e8:9e:b4:05:f2:a1`. The MacBook was retired after the December 2026 cutover.
+Pi-hole's restricted profile covers the IP and the MAC; the container could
+not identify the client by MAC alone. Verify that DHCP still assigns the
+reserved IP, especially after a renewal. Avoid running two machines under the
+same hostname while both are online.
 
 1. Ensure the backup job has completed successfully and restore a sample file.
 2. Record the new machine's Wi-Fi MAC address and update its DHCP reservation to
@@ -23,8 +21,7 @@ Avoid running the old machine under the same hostname while both are online.
    pull use that name.
 4. Copy any data outside the managed setup: home directories, browser profiles,
    Steam libraries and saves, school files, and desktop preferences.
-5. Confirm the current time limits with `timekpra --status` for `oscar` and
-   `romy`.
+5. In ScreenGuard, check the existing profiles and limits for Oscar and Romy.
 
 ## Install The Replacement
 
@@ -64,7 +61,7 @@ sudo ansible-playbook -i hosts --limit kidsbook local.yml
 sudo ansible-playbook -i hosts --limit kidsbook local.yml --tags kids_verify
 ```
 
-4. Confirm `timekpr.service`, `autoconfig-pull.timer`, and
+4. Confirm `screenguard-agent.service`, `autoconfig-pull.timer`, and
    `kidsbook-backup.timer` are all active and enabled.
 5. Confirm the ntfy test reaches the existing serverannah channel.
 
@@ -72,10 +69,17 @@ sudo ansible-playbook -i hosts --limit kidsbook local.yml --tags kids_verify
 sudo /usr/local/sbin/autoconfig-notify "Kidsbook test" default "Notification path is working"
 ```
 
-6. A replacement generates a new restricted backup key. Add its public key to
-   `backup_inbox_clients` on serverannah before enabling the backup timer.
-7. Sign in as each child, check their permitted hours and budget, and test one
-   learning app and one game.
+6. A replacement generates a new restricted backup key. Read its public key
+   with `sudo cat /etc/kidsbook-backup/backup_key.pub` on the replacement.
+   Before authorizing that key in Serverannah's `backup_inbox_clients`, confirm
+   the previous inbox is recoverable: the backup uses `rsync --delete` and
+   removes files that exist only in the inbox. After authorizing the key,
+   verify a successful backup and sample restore.
+7. In ScreenGuard, confirm the new agent is online and both existing child
+   profiles are assigned to it. Give the active agent the display name
+   `kidsbook` and label any retained offline predecessor as retired. Sign in as
+   each child, check permitted hours and budget, and test a learning app and a
+   game.
 8. Restore the backed-up user data, then verify SSH with `ssh kidsbook`.
 
 ## Deliberate Decisions

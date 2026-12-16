@@ -72,7 +72,7 @@ two small businesses.
 | 🗄️ **Server** | Headless Ubuntu box for household and business services, networking, monitoring and backups. |
 | 💻 **Laptop** | Omarchy (Arch Linux / Hyprland) daily driver — desktop, dotfiles and dev tooling. |
 | 🍓 **Raspberry Pi** | Always-on bench, and home of the biotech research assistant. |
-| 👧 **Kids' computer** | HP replacement for the old MacBook, with ScreenGuard, filtered DNS and separate Steam accounts. [Replacement runbook](docs/kidsbook/REPLACEMENT.md). |
+| 👧 **Kids' computer** | `kidsbook`, the HP Pavilion running Linux Mint with ScreenGuard, filtered DNS and separate Steam accounts. [Replacement runbook](docs/kidsbook/REPLACEMENT.md). |
 | 📱 **Pixel** | Debian Linux Terminal with the shared shell and CLI tools. |
 
 The machines check this repository **every night** and reconfigure themselves
@@ -596,7 +596,7 @@ storage), and Watchtower (fights the role's deliberate ownership of image pulls)
   - [ ] workstation stays CLI/TUI only for now. GUI/Omarchy config is
         intentionally out of scope (the old Betterbird/Thunderbird automation
         was removed as stale).
-- [ ] implement kids role
+- [x] implement kids role
 - [ ] find inspiration in
       [jaylacroix's code](https://github.com/LearnLinuxTV/personal_ansible_desktop_configs/tree/main)
       and eventually omakub's code or Jeff Geerling's code to improve the whole.
@@ -644,9 +644,8 @@ of the setup. Maintenance of the files need to be feasible and easy.
   functions are managed on a raspi 4B (192.168.1.100) that should be retired
   soon. You don’t have to keep on serverannah things as they were on the raspi.
   It’s a good opportunity to “improve”.
-- Kids are running Linux Mint (xfce but switch to cinnamon is envisaged) on a
-  very old macbook. Their goal is gaming and learning. Parental control has to
-  be strict
+- Kidsbook runs Linux Mint Cinnamon on the HP Pavilion for learning and gaming,
+  with ScreenGuard time limits and restricted Pi-hole DNS.
 - “Mac” is my wife’s computer (not much to set-up there, she mostly works in a
   browser + GDrive and Spotify)
 - Laptop is on Omarchy (hyprland) but could be switched to KDE or Gnome on Arch
