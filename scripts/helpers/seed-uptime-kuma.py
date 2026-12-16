@@ -2,7 +2,7 @@
 """Seed Uptime Kuma monitors from the same site list Caddy is generated from.
 
 Uptime Kuma's monitor API uses Socket.IO and is accessed through the unofficial
-`uptime-kuma-api` library. Run the seeder manually or with the opt-in Ansible tag
+`uptime-kuma-api2` library. Run the seeder manually or with the opt-in Ansible tag
 `uptime_kuma_monitors`, never as part of the nightly ansible-pull.
 
 So this is deliberately a one-shot tool, not config management. Re-running it is

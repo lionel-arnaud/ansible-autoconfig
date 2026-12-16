@@ -23,7 +23,7 @@
       - sh
       - -ec
       - |
-        pip install --quiet --disable-pip-version-check uptime-kuma-api==1.2.1 PyYAML==6.0.3
+        pip install --quiet --disable-pip-version-check uptime-kuma-api2==2.11.2 PyYAML==6.0.3
         exec python - "$@"
       - kuma-seeder
       - --url

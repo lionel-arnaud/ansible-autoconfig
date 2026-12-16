@@ -25,4 +25,4 @@ exec docker run --rm -i \
   -e "KUMA_PASSWORD=${KUMA_PASSWORD:-}" \
   -w /repo \
   python:3.12-slim \
-  sh -c "pip install --quiet uptime-kuma-api pyyaml && python scripts/helpers/seed-uptime-kuma.py --url '$target' $*"
+  sh -c "pip install --quiet uptime-kuma-api2==2.11.2 PyYAML==6.0.3 && python scripts/helpers/seed-uptime-kuma.py --url '$target' $*"
