@@ -1,0 +1,2 @@
+use_mouse 1
+extbrowser sh "$W3M_DIR/open-web-link"

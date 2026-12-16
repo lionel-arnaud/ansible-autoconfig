@@ -63,6 +63,9 @@ trial continue to work.
   in host vars to use the desktop user's regular Neovim configuration,
   including LazyVim where installed.
 - HTML messages use aerc's bundled w3m viewer, which blocks network access.
+  On Savannarchome, a single left click on a web link opens it in your
+  browser, including from the inbox SplitView. Restart aerc after enabling
+  `workstation_aerc_click_links` so mouse reporting is initialized.
   `Ctrl+j` / `Ctrl+k` switch MIME parts in the full message viewer.
 - Press `a` in the inbox or `A` in the full viewer to archive into
   `[Gmail]/All Mail`. `:move [Gmail]/Trash` moves to Trash. These actions
