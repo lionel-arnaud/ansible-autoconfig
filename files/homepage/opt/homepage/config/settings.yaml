@@ -11,3 +11,8 @@ disableUpdateCheck: false
 statusStyle: dot
 useEqualHeights: true
 fullWidth: true
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: true
+  hideVisitURL: true
+  mobileButtonPosition: bottom-right
