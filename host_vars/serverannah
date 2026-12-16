@@ -397,12 +397,15 @@ server_reverse_proxy_published_ports:
 server_reverse_proxy_sites:
   - hostname: share.dinnizer.com
     upstream: share-note:3000
+    seed_monitor: true
+    monitor_path: /v1/ping
     basic_auth: true
     auth_provider: basic
     basic_auth_only_paths: [/v1/account/*]
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: notes.dinnizer.com
     upstream: notes-publish:80
+    seed_monitor: true
   - hostname: auth.dinnizer.com
     upstream: authelia:9091
   - hostname: aumenuilya.fr
@@ -460,6 +463,9 @@ server_reverse_proxy_sites:
   - hostname: "{{ odoo_test_hostname }}"
     upstream: odoo-test:8069
     enabled: "{{ odoo_test_enabled and odoo_test_publish }}"
+    seed_monitor: true
+    # Kuma cannot resolve services on the isolated sandbox network.
+    monitor_internal: false
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: frigate.dinnizer.com
@@ -495,10 +501,14 @@ server_reverse_proxy_sites:
   - hostname: "{{ nextcloud_eurooffice_hostname }}"
     upstream: "{{ nextcloud_eurooffice_container_name }}:80"
     enabled: "{{ nextcloud_eurooffice_enabled }}"
+    seed_monitor: true
+    monitor_path: /welcome/
   - hostname: www.dinnizer.com
     upstream: dinnizer-website:80
   - hostname: ai.dinnizer.com
     upstream: "http://{{ opencode_lan_ip | default('192.168.1.100') }}:4096"
+    seed_monitor: true
+    monitor_internal: true
     # Same shared Caddy basic-auth as the other admin dashboards (pdf.dinnizer.com,
     # etc.). Defense-in-depth: the opencode systemd unit also
     # exports OPENCODE_SERVER_PASSWORD from a user-only EnvironmentFile, so even

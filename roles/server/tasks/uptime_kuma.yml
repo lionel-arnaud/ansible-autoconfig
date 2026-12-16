@@ -5,10 +5,8 @@
 # failed; they know nothing about a WordPress site that white-screened after a
 # plugin update, or a certificate that quietly failed to renew.
 #
-# Monitors are configured through the web UI, not from here. Uptime Kuma's API
-# is not stable enough to drive idempotently, and pretending otherwise would
-# produce a task that silently diverges from what the UI shows. The container,
-# its storage and its route are managed; the checks inside it are not.
+# This task deploys the container only. The optional uptime_kuma_monitors tag
+# seeds missing checks; the web UI remains the source of truth for edits.
 - name: Ensure the Uptime Kuma data directory exists
   ansible.builtin.file:
     path: "{{ uptime_kuma_data_dir }}"

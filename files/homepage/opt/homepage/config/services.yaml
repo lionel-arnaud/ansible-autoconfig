@@ -51,6 +51,14 @@
         container: toki-suli
         showStats: true
         siteMonitor: http://toki-suli/
+    - Published Notes:
+        icon: obsidian.png
+        href: https://notes.dinnizer.com/
+        description: Public Obsidian notes
+        server: local-docker
+        container: notes-publish
+        showStats: true
+        siteMonitor: http://notes-publish/
 
 - Family Services:
     - Odoo:
@@ -59,6 +67,13 @@
         description: Dinnizer accounting
         server: local-docker
         container: odoo
+        showStats: true
+    - Odoo Sandbox:
+        icon: mdi-flask-outline
+        href: https://compta-test.dinnizer.com/
+        description: Isolated accounting test instance
+        server: local-docker
+        container: odoo-test
         showStats: true
     - Trader:
         icon: mdi-chart-line
@@ -76,6 +91,21 @@
         container: nextcloud
         showStats: true
         siteMonitor: http://nextcloud/status.php
+    - EuroOffice:
+        icon: mdi-file-document-edit-outline
+        href: https://office.dinnizer.com/welcome/
+        description: Office editor integrated with Nextcloud
+        server: local-docker
+        container: eurooffice
+        showStats: true
+        siteMonitor: http://eurooffice/welcome/
+    - Share Note:
+        icon: obsidian.png
+        description: Share individual notes by link from Obsidian
+        server: local-docker
+        container: share-note
+        showStats: true
+        siteMonitor: http://share-note:3000/v1/ping
     - Jellyfin:
         icon: jellyfin.png
         href: https://jelly.dinnizer.com/
@@ -117,6 +147,11 @@
         siteMonitor: http://docuseal:3000/
 
 - Infrastructure:
+    - OpenCode Web:
+        icon: mdi-console
+        href: https://ai.dinnizer.com/
+        description: OpenCode web UI
+        siteMonitor: http://192.168.1.100:4096/
     - Authelia:
         icon: authelia.png
         href: https://auth.dinnizer.com/
@@ -171,6 +206,24 @@
         showStats: true
 
 - Databases:
+    - Odoo DB:
+        icon: postgres.png
+        description: PostgreSQL behind Dinnizer accounting
+        server: local-docker
+        container: odoo-db
+        showStats: true
+    - Odoo Sandbox DB:
+        icon: postgres.png
+        description: PostgreSQL behind the accounting sandbox
+        server: local-docker
+        container: odoo-test-db
+        showStats: true
+    - Excaliself DB:
+        icon: postgres.png
+        description: PostgreSQL behind Excaliself
+        server: local-docker
+        container: excaliself-db
+        showStats: true
     - Umami DB:
         icon: postgres.png
         description: PostgreSQL for website analytics

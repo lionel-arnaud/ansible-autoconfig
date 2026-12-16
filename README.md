@@ -1160,22 +1160,21 @@ source note. Service data and its generated salt are included in server backups.
 
 ### Seeding Uptime Kuma Monitors
 
-Uptime Kuma 1.x has **no REST API for monitors** — `/api/monitors` returns the
-single-page-app shell, not data. Everything goes over socket.io, so there is no
-supported CLI, and nothing to drive from Ansible.
+Uptime Kuma's monitor API uses Socket.IO. The repo's seeder uses the unofficial
+`uptime-kuma-api` library, so it only runs on demand and is kept out of the
+nightly `ansible-pull`. Existing monitors and their history are preserved.
 
-`scripts/helpers/seed-uptime-kuma.py` therefore uses the unofficial `uptime-kuma-api`
-library, and is deliberately a **one-shot seeder rather than config
-management**. That distinction matters: an upstream change to an unofficial API
-breaking a tool you run by hand costs you ten minutes, while the same change
-inside the nightly `ansible-pull` would break every host at once. Re-running is
-safe — existing monitors are left untouched — but it will not reconcile or
-remove monitors you have since edited. **The UI stays the source of truth for
-monitors; this just saves the initial clicking.**
+To seed enabled sites marked `seed_monitor: true` in the reverse proxy inventory:
 
-Monitors are generated from `server_reverse_proxy_sites` in host_vars — the same
-list Caddy's config is rendered from — so a site cannot be proxied and silently
-unmonitored.
+```bash
+ansible-playbook local.yml --limit serverannah --tags uptime_kuma_monitors --skip-tags always
+```
+
+The task uses `/etc/ansible/secrets/uptime-kuma-credentials` (username and password,
+one per line) on Serverannah. New monitors get the active default notifications;
+use the Kuma UI to edit existing monitors.
+
+The legacy seeder can also preview or seed the full site list:
 
 ```bash
 # See the plan without touching anything (needs no credentials, no network):
@@ -1193,11 +1192,10 @@ public internet to reach a service on the same machine. Credentials can also go
 in `/etc/ansible/secrets/uptime-kuma-credentials` (two lines: user, password)
 instead of the environment.
 
-**Basic-auth'd sites are monitored through their auth**, using the shared Caddy
-password. Without that, a monitor only ever sees Caddy's `401` and would report
-green while the application behind the gate was dead. Where the password is not
-readable the seeder says so and falls back to accepting the `401` — which still
-proves DNS, TLS and Caddy are alive, but nothing beyond them.
+For protected sites, the public monitor checks the login gate. An internal
+monitor checks the app directly where Kuma can reach it. `monitor_path` sets
+the path for both checks; use `monitor_internal: false` for an isolated
+backend or `monitor_internal: true` for a reachable upstream URL with a scheme.
 
 Redirect-only hosts (`aumenuilya.fr`, `www.tabletop-timer.com`) are checked with
 redirect-following **off**: they are healthy when they redirect, and following

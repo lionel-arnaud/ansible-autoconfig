@@ -312,6 +312,15 @@
     - server
     - uptime_kuma
 
+- name: Seed selected Uptime Kuma monitors on demand
+  ansible.builtin.import_tasks: uptime_kuma_monitors.yml
+  when:
+    - server_uptime_kuma_enabled | default(false) | bool
+    - "'uptime_kuma_monitors' in ansible_run_tags"
+  tags:
+    - never
+    - uptime_kuma_monitors
+
 - name: Check whether Nextcloud storage is available
   ansible.builtin.import_tasks: nextcloud_preflight.yml
   when: server_nextcloud_enabled | default(false)
