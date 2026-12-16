@@ -650,8 +650,7 @@ backup_inbox_enabled: true
 backup_inbox_clients:
   - name: raspi
     public_key_file: files/backup/raspi-trading-agent.pub
-  # Keep the retired MacBook's inbox at kidsbook/ without an authorized key.
-  # The HP mirrors to a separate inbox so rsync --delete cannot affect it.
+  # The HP mirrors to its own inbox; the retired MacBook's key was revoked.
   - name: kidsbook-hp
     public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM+2ZtUwIdS2xwFNoZvIPP0ceACVHEzHxHMY+vRbHcQJ kidsbook-backup"
 
