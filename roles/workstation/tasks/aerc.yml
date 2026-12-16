@@ -3,6 +3,7 @@
   ansible.builtin.package:
     name:
       - aerc
+      - less
       - libsecret
       - man-db
       - neovim
