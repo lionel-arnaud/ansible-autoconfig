@@ -878,6 +878,9 @@ pihole_kids_profile_allow_regex:
   # only hostnames with Steam's `steamcloud` prefix rather than the providers'
   # broad domains.
   - '(^|\.)flathub\.org$'
+  # The Cave Story Flatpak downloads game data from www.cavestory.org,
+  # which redirects to www.cavestory.one. Both www names alias the apex.
+  - '^(www\.)?cavestory\.(org|one)$'
   - '(^|\.)steampowered\.com$'
   - '(^|\.)steamstatic\.com$'
   - '(^|\.)steamcontent\.com$'
