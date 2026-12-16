@@ -64,9 +64,10 @@ Both use the standard configuration at `~/.config/aerc` (or
 - To archive a message from the inbox, press `a` in the message list or
   `A` while reading it. Both run `:archive flat`, which moves the message to
   `[Gmail]/All Mail` so it leaves the inbox and remains searchable.
-- To send formatted mail, write Markdown in Neovim. On the review screen,
-  run `:multipart text/html` before sending to add the rendered HTML
-  alongside the plain-text version. Use `:multipart -d text/html` to remove it.
+- To send formatted mail, write Markdown in Neovim, save with `:wq`, and
+  press `m` on the review screen. This runs `:multipart text/html`, adding
+  rendered HTML alongside the plain-text version. Use `:multipart -d text/html`
+  to remove it.
 - HTML messages open in aerc's bundled interactive w3m viewer, which blocks
   network access. Press `Ctrl+j` or `Ctrl+k` to switch MIME parts when a
   plain-text version or attachments are available.
