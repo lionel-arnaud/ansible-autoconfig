@@ -9,10 +9,14 @@ fi
 exec 9>/run/lock/odoo-test-refresh.lock
 flock -n 9 || { echo "An Odoo test refresh is already running." >&2; exit 1; }
 
-image=$(docker inspect odoo-test | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["Image"])')
+data_dir={{ (odoo_test_root_dir ~ '/data') | quote }}
+config={{ (odoo_test_root_dir ~ '/odoo.conf') | quote }}
+production={{ odoo_container_name | quote }}
+image=$(docker inspect "$production" | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["Image"])')
 test_odoo() {
     docker run --rm --pull=never --network {{ odoo_test_network_name | quote }} \
-        --volumes-from odoo-test --entrypoint odoo "$image" \
+        --volume "$data_dir:/var/lib/odoo" --volume "$config:/etc/odoo/odoo.conf:ro" \
+        --entrypoint odoo "$image" \
         db -c /etc/odoo/odoo.conf "$@"
 }
 
@@ -39,7 +43,6 @@ if [[ $(database_exists "$incoming") == t || $(database_exists "$previous") == t
     exit 1
 fi
 
-data_dir={{ (odoo_test_root_dir ~ '/data') | quote }}
 filestore="$data_dir/.local/share/Odoo/filestore"
 dump=$(mktemp "$data_dir/test-refresh.XXXXXXXX.zip")
 web_stopped=false
@@ -63,7 +66,7 @@ trap 'exit 143' TERM
 chown 100:101 "$dump"
 
 # Read the live database and its attachments without disconnecting users.
-docker exec {{ odoo_container_name | quote }} odoo db -c /etc/odoo/odoo.conf dump {{ odoo_database_name | quote }} > "$dump"
+docker exec "$production" odoo db -c /etc/odoo/odoo.conf dump {{ odoo_database_name | quote }} > "$dump"
 test_odoo load --neutralize "$incoming" "/var/lib/odoo/${dump##*/}"
 
 # The HTTP filter only permits the final name. Validate the incoming copy
@@ -85,8 +88,11 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 SQL
 
 swapping=true
-web_stopped=true
-docker stop odoo-test >/dev/null
+running_web=$(docker ps -q --filter 'name=^/odoo-test$')
+if [[ -n $running_web ]]; then
+    web_stopped=true
+    docker stop odoo-test >/dev/null
+fi
 if [[ $has_current == t ]]; then
     test_odoo rename "$current" "$previous"
 fi
