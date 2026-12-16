@@ -40,6 +40,49 @@
     directory_mode: "0755"
   when: "'dinnizer_fec' in odoo_accounting_modules"
 
+- name: Stage third-party add-ons for the Odoo sandbox
+  when: odoo_test_addon_sources | length > 0
+  vars:
+    odoo_test_addons_dir: "{{ odoo_test_root_dir }}/data/.local/share/Odoo/addons/19.0"
+    odoo_test_addon_cache: "{{ odoo_test_root_dir }}/addon-archives"
+    odoo_test_addon_archive: "{{ item.repository.split('/') | last }}-{{ item.revision }}"
+  block:
+    - name: Create the Odoo sandbox add-on directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "0755"
+      loop:
+        - {path: "{{ odoo_test_addons_dir }}", owner: "100", group: "101"}
+        - {path: "{{ odoo_test_addon_cache }}", owner: root, group: root}
+
+    - name: Download the pinned Odoo add-on archives
+      ansible.builtin.get_url:
+        url: "https://codeload.github.com/{{ item.repository }}/tar.gz/{{ item.revision }}"
+        checksum: "sha256:{{ item.sha256 }}"
+        dest: "{{ odoo_test_addon_cache }}/{{ odoo_test_addon_archive }}.tar.gz"
+        owner: root
+        group: root
+        mode: "0600"
+      loop: "{{ odoo_test_addon_sources }}"
+      loop_control:
+        label: "{{ item.repository }}@{{ item.revision }}"
+
+    - name: Extract only the selected sandbox modules
+      ansible.builtin.unarchive:
+        src: "{{ odoo_test_addon_cache }}/{{ odoo_test_addon_archive }}.tar.gz"
+        dest: "{{ odoo_test_addons_dir }}"
+        remote_src: true
+        include: "{{ item.modules | map('regex_replace', '^', odoo_test_addon_archive + '/') | list }}"
+        extra_opts: [--strip-components=1, --same-permissions]
+        owner: root
+        group: root
+      loop: "{{ odoo_test_addon_sources }}"
+      loop_control:
+        label: "{{ item.repository }}@{{ item.revision }}"
+
 - name: Create the Odoo test network without external connectivity
   community.docker.docker_network:
     name: "{{ odoo_test_network_name }}"
