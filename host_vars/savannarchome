@@ -6,6 +6,13 @@ syncthing_extra_folders:
     label: Biomemory — Obsidian
     path: /home/lion/Documents/Obsidian/Biomemory
     peers: []
+  - id: couple-obsidian
+    label: Couple — Obsidian
+    path: /home/lion/Documents/Obsidian/Couple
+    peers:
+      - deviceID: LEEB4DO-V7Z2LSY-MOV4GAQ-LG4Y54Q-D5WON2B-TE5ITQI-CIAJ3KB-SV5OJAX
+        name: serverannah
+        addresses: [dynamic]
 # Production Omarchy/Arch workstation. Runs the playbook locally (no SSH hop).
 ansible_connection: local
 ansible_user: lion

@@ -19,6 +19,14 @@ syncthing_extra_folders:
         name: Pixel 11
         addresses: [dynamic]
 
+  - id: couple-obsidian
+    label: Couple — Obsidian
+    path: /home/lion/Obsidian/Couple
+    peers:
+      - deviceID: OSI3A6Q-673THIF-2TGRLD7-5HETTAC-VWXKROD-NRD7E5O-DGIMSV2-ICQCRAC
+        name: savannarchome
+        addresses: [dynamic]
+
 # serverannah pulls and applies its own config locally.
 autoconfig_branch: main
 autoconfig_playbook: local.yml
