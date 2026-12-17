@@ -509,6 +509,11 @@ server_reverse_proxy_sites:
     monitor_path: /admin/login
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
+  - hostname: guard.dinnizer.com
+    upstream: "http://{{ screenguard_server_bind }}:{{ screenguard_webui_port }}"
+    # Browser access only. The agent API/WebSocket stays available privately
+    # through Tailscale Serve; Pi-hole DNS also stays off the public Internet.
+    basic_auth: true
   - hostname: cloud.dinnizer.com
     upstream: nextcloud:80
   - hostname: "{{ nextcloud_eurooffice_hostname }}"

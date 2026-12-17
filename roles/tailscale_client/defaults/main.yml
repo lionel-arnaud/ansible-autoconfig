@@ -1,0 +1,4 @@
+---
+# Mint uses the official upstream Ubuntu archive for its base release.
+tailscale_apt_distribution: "{{ ansible_facts['distribution'] | lower }}"
+tailscale_apt_release: "{{ ansible_facts['distribution_release'] }}"
