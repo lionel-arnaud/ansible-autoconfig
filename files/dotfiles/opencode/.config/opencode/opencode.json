@@ -1,9 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "update": "disable",
-  "plugins": [
-    "@mohak34/opencode-notifier@latest"
-  ],
+  "plugins": ["@mohak34/opencode-notifier@latest"],
   "experimental": {
     "todo": true,
     "background_compaction": true,
@@ -14,6 +12,14 @@
       "model": "openai/gpt-5.6-luna-fast"
     }
   },
+  "mcp": {
+    "servers": {
+      "beeper": {
+        "type": "remote",
+        "url": "http://localhost:23373/v0/mcp"
+      }
+    }
+  },
   "compaction": {
     "buffer": "75%"
   },
@@ -22,7 +28,11 @@
   ],
   "permissions": [
     { "action": "shell", "resource": "sudo *", "effect": "deny" },
-    { "action": "shell", "resource": "sudo -n /usr/bin/systemctl start autoconfig-pull.service", "effect": "allow" },
+    {
+      "action": "shell",
+      "resource": "sudo -n /usr/bin/systemctl start autoconfig-pull.service",
+      "effect": "allow"
+    },
     { "action": "read", "resource": "*", "effect": "allow" },
     { "action": "read", "resource": "*.env", "effect": "deny" },
     { "action": "read", "resource": "*.env.*", "effect": "deny" },
