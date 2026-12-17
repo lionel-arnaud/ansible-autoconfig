@@ -100,6 +100,7 @@
     mode: "0600"
   vars:
     opencode_server_password: "{{ server_opencode_password_slurp.content | b64decode | trim }}"
+  register: server_opencode_environment
   no_log: true
 
 # This server service must run even when its owner has no login session.
@@ -149,7 +150,9 @@
   ansible.builtin.systemd:
     name: opencode-web.service
     enabled: true
-    state: "{{ 'restarted' if (server_opencode_v2_install.changed | default(false)) or (server_opencode_remote_disable.changed | default(false)) else 'started' }}"
+    state: >-
+      {{ 'restarted' if server_opencode_v2_install.changed or server_opencode_remote_disable.changed
+         or server_opencode_environment.changed else 'started' }}
     scope: user
   become: true
   become_user: "{{ server_opencode_user }}"

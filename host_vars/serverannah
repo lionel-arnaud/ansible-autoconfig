@@ -519,15 +519,13 @@ server_reverse_proxy_sites:
   - hostname: www.dinnizer.com
     upstream: dinnizer-website:80
   - hostname: ai.dinnizer.com
-    upstream: "http://{{ opencode_lan_ip | default('192.168.1.100') }}:4096"
+    upstream: "http://{{ server_opencode_lan_ip }}:{{ server_opencode_port }}"
     seed_monitor: true
     monitor_internal: true
-    # Same shared Caddy basic-auth as the other admin dashboards (pdf.dinnizer.com,
-    # etc.). Defense-in-depth: the opencode systemd unit also
-    # exports OPENCODE_SERVER_PASSWORD from a user-only EnvironmentFile, so even
-    # a LAN device that reaches 4096 directly still hits basic auth.
+    # Authelia authorizes the browser; Caddy authenticates to OpenCode.
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
+    opencode_authelia_login: true
 # Keep the 11.8 and 12.3 data directories available for rollback.
 nextcloud_db_image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
 nextcloud_db_data_dir: "{{ nextcloud_root_dir }}/db-13.1"
@@ -599,13 +597,8 @@ server_freebox_share: "//192.168.1.254/Disque dur"
 server_timeshift_enabled: true
 timeshift_device_uuid: ed895069-ac77-4a4b-89c3-78bed9aeff22
 
-# OpenCode V2 serves its API and web UI on the LAN address so the dashboard is reachable from
-# Caddy (which sits on the host's docker bridge). The router only forwards
-# 80/443 publicly, so a LAN-only bind keeps port 4096 unreachable from outside
-# the home network even if the router is misconfigured. The systemd unit also
-# exports OPENCODE_SERVER_PASSWORD from a user-only EnvironmentFile as
-# defense-in-depth.
-opencode_lan_ip: 192.168.1.100
+# The router forwards only 80/443. Direct LAN requests to 4096 still require
+# the OpenCode password from the systemd EnvironmentFile.
 server_opencode_lan_ip: 192.168.1.100
 
 nextcloud_public_url: https://cloud.dinnizer.com
