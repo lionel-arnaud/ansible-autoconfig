@@ -1,0 +1,40 @@
+---
+# Linux Mint Cinnamon on the MacBook Air. Account names are supplied locally
+# on the Mac for ansible-pull; don't publish the children's names in inventory.
+# The private YAML file defines kids_managed_users with name and groups entries.
+kids_enabled: true
+kids_desktop: cinnamon
+kids_admin_user: bilou
+kids_admin_extra_groups: []
+kids_groups: []
+kids_managed_users: >-
+  {{ (lookup('ansible.builtin.file', '/etc/ansible/secrets/kueppers-users.yml')
+      | from_yaml).kids_managed_users }}
+kids_keyboard_layout: fr
+kids_keyboard_variant: mac
+
+kids_apt_learning:
+  - gcompris-qt
+  - hunspell-fr
+  - libreoffice-calc
+  - libreoffice-l10n-fr
+  - libreoffice-writer
+  - stellarium
+  - thonny
+  - tuxmath
+  - tuxpaint
+kids_apt_games:
+  - gnome-chess
+  - numptyphysics
+kids_steam_enabled: false
+kids_gamemode_enabled: false
+kids_flatpak_enabled: false
+
+# Like Kidsbook, use the Mint repositories and keep adult workstation extras off.
+base_starship_prompt_enabled: false
+base_lazydocker_enabled: false
+base_cli_packages_exclude:
+  - fastfetch
+  - starship
+  - lazygit
+  - snapd
