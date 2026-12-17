@@ -10,6 +10,15 @@ I reinstall the OS, run one command, and it comes back exactly as it was.
 
 Built and maintained by **Lionel Arnaud** — [dinnizer.com](https://www.dinnizer.com)
 
+## 📖 How do I…?
+
+| I want to… | Guide |
+|---|---|
+| Share a live whiteboard with a client | [Excaliself: share, test and revoke a guest link](docs/excaliself.md) |
+| Subscribe to phone alerts or understand one I received | [Notifications: what arrives and what to check](docs/notifications.md) |
+| Understand what upgrades automatically or check what actually deployed | [Updates and upgrades](docs/updates.md) |
+| Find a backup, restore something or set up a machine | [Homelab manual](docs/README.md) |
+
 ---
 
 ## ✨ What it actually runs
@@ -37,7 +46,7 @@ two small businesses.
 | 🍽️ | **Au Menu Il Y A** | A live customer-facing site at [aumenuilya.fr](https://www.aumenuilya.fr). |
 | 🥗 | **Dinnizer** | A meal-planning web app — my own product, running in production. |
 | ✍️ | **DocuSeal** | Self-hosted document signing with HTTPS and a backed-up database. |
-| 🎨 | **Excaliself** | Private self-hosted whiteboards with revocable guest links. |
+| 🎨 | **Excaliself** | Private self-hosted whiteboards with [revocable guest links](docs/excaliself.md). |
 | 📄 | **BentoPDF** | Private PDF toolkit — merge, split and convert without uploading confidential files to a random website. |
 | 🧾 | **Axelor trial** | An experimental, protected ERP setup and an idempotent Odoo-to-Axelor accounting importer — a migration tool, not a claim of a completed accounting migration. |
 
@@ -57,10 +66,10 @@ two small businesses.
 | 🪪 | **Authelia + Tailscale** | Authentication for protected services and private access to the home network. |
 | 📊 | **Homepage** | One dashboard showing the health of everything at a glance. |
 | 💾 | **Backups** | Encrypted Borg backups, a Drive copy of the server repository, a local data mirror, and a separate AWS Deep Archive workflow for selected data. [Coverage and restore tests](docs/serverannah-storage-backups.md). |
-| 🚨 | **Failure alerts** | If anything breaks, my phone knows before I do. |
-| 📈 | **Uptime Kuma** | Checks every public site from the outside, and warns before a certificate expires. |
+| 🚨 | **Failure alerts** | [Phone alerts](docs/notifications.md) for monitored job failures, disk usage and service checks. |
+| 📈 | **Uptime Kuma** | Checks configured public URLs and internal services, and can warn before a certificate expires. |
 | 🚫 | **fail2ban** | Automatically bans hosts that try to brute-force their way in. |
-| 🔄 | **Dependency updates** | Renovate is configured to merge eligible updates automatically. PostgreSQL and MariaDB images and Redis major updates require manual review, as do the separate verified ScreenGuard and TUIOS PRs. [Update policy](docs/renovate.md). |
+| 🔄 | **Dependency updates** | Renovate can merge eligible updates automatically. PostgreSQL and MariaDB images and Redis major updates require manual review; ScreenGuard and TUIOS use a separate verified updater. [How updates deploy](docs/updates.md). |
 | 🕹️ | **Fleet pull** | One laptop command triggers updates across the fleet in parallel and reports each machine's actual result. |
 
 ---
@@ -132,6 +141,7 @@ anyone (human or agent) changing this repo.
 
 **Contents**
 
+- [Homelab manual](docs/README.md) — task-based guides for services and machines
 - [Usage](#usage) — how to run it, including test/dry-run modes
 - [Obsidian Vault Sync](#obsidian-vault-sync) — managed Syncthing configuration
 - [Personal assistant access](#personal-assistant-access) — local pilot and server options
@@ -437,9 +447,8 @@ tells me when one of them stops".
 - [ ] **Make `--check` usable end to end.** A dry run currently dies on the
       Nextcloud `occ` wait loop, so the playbook cannot be pre-flighted. Guard
       the wait loops with `when: not ansible_check_mode`.
-- [ ] **Docker log rotation is capped; disk usage is not monitored.** A simple
-       hourly disk-percentage check wired to the new notifier would have flagged
-       the 94%-full disk long before it became urgent.
+- [x] **Disk usage alerts** — hourly checks on selected filesystems report
+       [warnings, critical usage and recovery](docs/notifications.md#what-sends-an-alert).
 
 ### Kidsbook Portability
 
@@ -1147,16 +1156,16 @@ would silently test the target instead, hiding a broken redirect.
 
 ### Dead-Man's Switch
 
-`OnFailure=` reports a job that ran and failed. It cannot report a job that
-**never ran** — a masked timer, a box left switched off, a dead uplink, a hung
-`git fetch`. From inside the house those are indistinguishable from silence, and
-silence looks exactly like success. Only something outside can notice.
+`OnFailure=` reports a job that ran and failed, including a pull that hit its
+timeout. It cannot detect a job that **never ran**, and a host without network
+access cannot deliver its own alert. See [Notifications](docs/notifications.md)
+for what the local alerts cover.
 
 So a successful pull pings an external monitor, and that monitor alerts when the
 ping is **late**:
 
 ```ini
-ExecStartPost=-/usr/bin/curl -fsS --max-time 20 -o /dev/null {{ heartbeat_pull_url }}
+ExecStartPost=-/usr/local/sbin/autoconfig-heartbeat
 ```
 
 Two details matter. `ExecStartPost` runs only when `ExecStart` succeeded, so a
@@ -1165,9 +1174,9 @@ non-fatal, so an outage at the monitoring provider cannot fail the pull itself.
 
 #### Setting it up
 
-`heartbeat_pull_url` is empty by default, which disables the ping. Put a URL in
-it and the watchdog arms itself on the next run. There are two options, and they
-cover *different* failures:
+Without a URL file the helper does nothing. Add a monitor's URL to
+`/etc/ansible/secrets/heartbeat-pull-url` and the next successful pull will
+send a ping. There are two options:
 
 **Option A — Uptime Kuma "Push" monitor.** No signup, no third party; it is
 already running at `status.dinnizer.com`.
@@ -1206,8 +1215,7 @@ write its ping URL to the same file.
 Catches everything Option A does **plus** the box being off, unplugged, or
 cut off from the internet — because the watcher is not in the house.
 
-Running both is reasonable: point `heartbeat_pull_url` at Option B and add
-Option A as a second monitor, since a push URL is just a URL.
+To use both monitors, put one ping URL per line in the file.
 
 Either way it is a **capability URL**: anyone holding it can silence the alarm by
 pinging it themselves. That is why it is read from a root-only file on the host

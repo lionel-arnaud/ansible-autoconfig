@@ -1,5 +1,8 @@
 # Fleet dependency updates
 
+For the difference between a merged PR, an OS package upgrade and a verified
+deployment, start with [Updates and upgrades](updates.md).
+
 Serverannah runs the official Renovate container daily via
 `autoconfig-renovate.timer`. The service skips until
 `/etc/ansible/secrets/renovate.env` exists. Its dependency dashboard and pull
