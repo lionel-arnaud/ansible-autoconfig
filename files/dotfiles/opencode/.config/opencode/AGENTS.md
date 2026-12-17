@@ -69,6 +69,8 @@
   deployments or tests actually verified. Remove completed items from `SubTask`
   and preserve unrelated backlog items there. Keep this note as the single
   place for the work history.
+- The Excaliself PostgreSQL database on Serverannah is intentionally excluded
+  from Borg at my request. Do not treat this as an outstanding backup task.
 - Always diagnose as exhaustively as possible with the tools at your disposition
   and the rights you have over files etc. in order to understand as precisely as
   possible the situation before proposing and eventually implementing a fix
