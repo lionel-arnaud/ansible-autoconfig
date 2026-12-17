@@ -242,22 +242,32 @@ docuseal_require_existing_database: true
 server_odoo_enabled: true
 odoo_test_enabled: true
 odoo_test_publish: true
+odoo_muk_addon_source:
+  repository: muk-it/odoo-modules
+  revision: 5432765511b6823d66330d07f1cd393d2a82a6f5
+  sha256: cfd82b8a3be74de82cf7e2e3a3416c6d82e929de85cda6e0ed944eb0b4460ee1
+  modules:
+    - muk_web_appsbar
+    - muk_web_chatter
+    - muk_web_colors
+    - muk_web_dialog
+    - muk_web_group
+    - muk_web_refresh
+    - muk_web_theme
+odoo_addon_sources:
+  - "{{ odoo_muk_addon_source }}"
 odoo_test_addon_sources:
-  - repository: muk-it/odoo-modules
-    revision: 5432765511b6823d66330d07f1cd393d2a82a6f5
-    sha256: cfd82b8a3be74de82cf7e2e3a3416c6d82e929de85cda6e0ed944eb0b4460ee1
-    modules:
-      - muk_web_appsbar
-      - muk_web_chatter
-      - muk_web_colors
-      - muk_web_dialog
-      - muk_web_group
-      - muk_web_refresh
-      - muk_web_theme
+  - "{{ odoo_muk_addon_source }}"
   - repository: OCA/server-tools
     revision: e60aec82dd9518da89925f90d56e6d6a87921685
     sha256: 56ddd8b84ea4606cb74011157bda37d4bfb0a6e947648f9957cffc56db6b618c
     modules: [auditlog]
+odoo_application_modules:
+  - project
+  - hr_timesheet
+  - sale_management
+  - sale_timesheet
+  - muk_web_theme
 odoo_image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
 odoo_accounting_modules:
   - dinnizer_fec
