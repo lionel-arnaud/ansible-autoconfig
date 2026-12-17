@@ -71,7 +71,7 @@ kids_timekpr_user_confs: [daddy, oscar, romy]
 # ScreenGuard manages time limits on opted-in hosts. Pi-hole remains
 # responsible for DNS filtering.
 kids_screenguard_enabled: false
-kids_screenguard_version: v0.10.25
+kids_screenguard_version: v0.10.27
 kids_screenguard_arch: x86_64
 kids_screenguard_release_base_url: "https://github.com/adambie/screenguard/releases/download/{{ kids_screenguard_version }}"
 kids_screenguard_server_url: http://192.168.1.100:8088
