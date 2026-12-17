@@ -103,6 +103,7 @@ dotfiles_stow_packages:
   - claude
   - ssh
   - opencode
+  - opencode-beeper
   - tuios
   - nvim
   - git
