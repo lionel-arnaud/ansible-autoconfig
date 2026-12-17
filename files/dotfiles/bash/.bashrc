@@ -397,6 +397,7 @@ alias dcd='docker compose down'
 alias docker-clean='docker container prune -f; docker image prune -f; docker network prune -f; docker volume prune -f'
 
 # various tools
+alias rg='rg --ignore-case'
 alias findapp='pacman -Qes'
 alias t='tuios start-agent opencode'
 # Run the managed pull synchronously so a desktop notification can report its
