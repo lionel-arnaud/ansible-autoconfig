@@ -28,6 +28,7 @@ kids_apt_games:
   - numptyphysics
 kids_steam_enabled: false
 kids_gamemode_enabled: false
+kids_gamemode_packages: [gamemode, gamemode-daemon]
 kids_flatpak_enabled: false
 
 # Like Kidsbook, use the Mint repositories and keep adult workstation extras off.
