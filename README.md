@@ -136,7 +136,7 @@ anyone (human or agent) changing this repo.
 - [Obsidian Vault Sync](#obsidian-vault-sync) — managed Syncthing configuration
 - [Personal assistant access](#personal-assistant-access) — local pilot and server options
 - [ToDo](#todo) — roadmap and open items
-- [Guidelines for coding agents](#guidelines-for-coding-agents) — the contract for AI contributors
+- [Guidelines for coding agents](AGENTS.md) — repository instructions for AI contributors
 - [Design Rules](#design-rules) · [Active Layout](#active-layout) · [Current Entry Points](#current-entry-points)
 - [Secrets And Vault](#secrets-and-vault) — the two-tier secret model
 - [Linting](#linting) — local lint + the rendered-template test harness
@@ -603,68 +603,7 @@ storage), and Watchtower (fights the role's deliberate ownership of image pulls)
 
 ### Guidelines for coding agents
 
-#### Objectives
-
-- Use ansible-pull (sudo ansible-pull -U
-  <https://github.com/lionel-arnaud/ansible-autoconfig.git> --vault-password-file
-  ~/secret.txt -C main) to automate the set-up of any of my family’s computer if
-  they ever have to be reinstalled from scratch (on the same or different
-  hardware).
-- The set-up must be idem-potent so that it can be set to run automatically once
-  a day on each of these machine (via a crontab job or else)
-- I need to be able to “test” on a virtual machine.
-
-My dotfiles are currently specific to Omarchy and managed with stow
-(<https://github.com/lionel-arnaud/omarchy-dotfiles>)... I want to transition from
-the dotfiles specific repo to this repo and have stow managed by ansible as part
-of the setup. Maintenance of the files need to be feasible and easy.
-
-- Use this for inspiration of structuration, etc.
-  <https://github.com/LearnLinuxTV/personal_ansible_desktop_configs/tree/main>
-- I’m writing this code also as an opportunity to learn about ansible,
-  GNU/linux, neovim, opencode and other coding agents (and vibecoding in
-  general), herdr, git, networking, etc. Thus explain all the code, design
-  choices, structure, etc in that perspective...
-- I would ideally like to lay here the foundations of an auto-config ansible
-  setup that will be still valid and usable in 20 years….(comment your code
-  profusely in that regard)
-- The short term priority is to work on the server but the rest will be
-  addressed as well (kids computer, adult's workstations, etc.).
-
-#### Roles
-
-- Server (Serverannah) destined to become a homelab that runs Ubuntu server
-  25.10 (headless Optiplex 3070, accessed via SSH) : It is running both natively
-  (on bare metal) an Nginx server to host 3 websites (including a complex
-  wordpress) and more to come. It's also DNS Filtering with pi-hole (installed
-  on bare metal). last, it's running multiple docker services such as frigate
-   for cameras, N8N, bentopdf, Jellyfin, Timeshift (to secure backups on 1
-  master and 3 different external disks copies), Nextcloud (to manage my data
-  and make it accessible to the whole family) and the like. For now, those
-  functions are managed on a raspi 4B (192.168.1.100) that should be retired
-  soon. You don’t have to keep on serverannah things as they were on the raspi.
-  It’s a good opportunity to “improve”.
-- Kidsbook runs Linux Mint Cinnamon on the HP Pavilion for learning and gaming,
-  with ScreenGuard time limits and restricted Pi-hole DNS.
-- “Mac” is my wife’s computer (not much to set-up there, she mostly works in a
-  browser + GDrive and Spotify)
-- Laptop is on Omarchy (hyprland) but could be switched to KDE or Gnome on Arch
-  or even be switched to an Debian/Ubuntu distro
-
-#### Extra instructions
-
-- ask whenever in doubt and ask for feedback (i can run commands for you, etc.)
-- verify your work as much as possible
-- remember as much as you can of these instructions and the other instructions
-  to come
-- Create a “guidelines.md” inside the directory to describe everything the
-  project is about, how it works, terminal commands, etc. Templates on github….
-
-#### Do not do
-
-- do not change code without explaining
-- do not change multiples files at once when not strictly connected to the same
-  taks/objective at hand
+See [AGENTS.md](AGENTS.md) for repository layout, conventions, and verification.
 
 ## Agent written readme
 
@@ -685,7 +624,7 @@ The active goal is simple:
 - Keep one source of truth per concern.
 - Do not encode migration hacks for old machines unless they are still truly
   needed.
-- If a value is host-specific, keep it in `host_vars/serverannah`.
+- If a value is host-specific, keep it in that host's `host_vars/` file.
 - If a file is the real source of truth, store it in `files/` and copy it.
 
 ### Active Layout
