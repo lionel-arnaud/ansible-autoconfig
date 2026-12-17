@@ -48,3 +48,10 @@ hold_window_mode = ["f8"]
 [startup]
 tiled = true
 daemon = true
+
+# Keep only completion alerts while OpenCode auto-approvals can trigger false
+# attention alerts (TUIOS upstream PR #3143). Approvals still appear in the Inbox.
+[notifications.agent.states]
+done = true
+needs_input = false
+errored = false
