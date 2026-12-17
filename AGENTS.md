@@ -30,3 +30,11 @@
 - For backup changes, check the
   [backup coverage and recovery inventory](docs/serverannah-storage-backups.md#coverage)
   for intentional exclusions.
+
+## Follow-up
+
+- Around January 15, 2027, check whether the OpenCode auto-approval alert fix
+  ([TUIOS #3143](https://github.com/Gaurav-Gosain/tuios/pull/3143)) has shipped
+  in a TUIOS release. If it has, tell the user so they can revert the
+  completion-only alert workaround
+  ([ansible-autoconfig #143](https://github.com/lionel-arnaud/ansible-autoconfig/pull/143)).
