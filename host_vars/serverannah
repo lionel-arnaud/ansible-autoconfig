@@ -26,6 +26,9 @@ syncthing_extra_folders:
       - deviceID: OSI3A6Q-673THIF-2TGRLD7-5HETTAC-VWXKROD-NRD7E5O-DGIMSV2-ICQCRAC
         name: savannarchome
         addresses: [dynamic]
+      - deviceID: 7U5R6WN-HNYRF72-VOTOOP6-FLBLMLR-VZ6OM3B-BSSU7FJ-QEVJSKX-SCRPSAG
+        name: Myriam Android
+        addresses: [dynamic]
 
 # serverannah pulls and applies its own config locally.
 autoconfig_branch: main
