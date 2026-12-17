@@ -26,6 +26,14 @@
     directory_mode: "0755"
   when: "'dinnizer_fec' in odoo_accounting_modules"
 
+- name: Stage third-party add-ons for Odoo Community
+  ansible.builtin.import_tasks: odoo-addon-sources.yml
+  vars:
+    odoo_stage_addon_sources: "{{ odoo_addon_sources }}"
+    odoo_stage_addons_dir: "{{ odoo_data_dir }}/.local/share/Odoo/addons/19.0"
+    odoo_stage_addon_cache: "{{ odoo_root_dir }}/addon-archives"
+  when: odoo_addon_sources | length > 0
+
 - name: Generate the Odoo database password
   ansible.builtin.shell: |
     umask 077
@@ -236,7 +244,7 @@
     - odoo_database_check.stdout | trim != '1'
   changed_when: true
 
-- name: Check which Odoo accounting modules are already installed
+- name: Check which Odoo modules are already installed
   ansible.builtin.command:
     argv:
       - docker
@@ -254,11 +262,11 @@
       - "SELECT name FROM ir_module_module WHERE state = 'installed';"
   register: odoo_installed_modules
   changed_when: false
-  when: odoo_accounting_modules | length > 0
+  when: odoo_install_modules | length > 0
 
-- name: Install missing Odoo accounting modules
+- name: Install missing Odoo modules
   vars:
-    odoo_missing_accounting_modules: "{{ odoo_accounting_modules | reject('in', odoo_installed_modules.stdout_lines) | list }}"
+    odoo_missing_modules: "{{ odoo_install_modules | reject('in', odoo_installed_modules.stdout_lines) | list }}"
   ansible.builtin.command:
     argv:
       - docker
@@ -268,16 +276,17 @@
       - --database
       - "{{ odoo_database_name }}"
       - --init
-      - "{{ odoo_missing_accounting_modules | join(',') }}"
+      - "{{ odoo_missing_modules | join(',') }}"
       - --without-demo=all
       - --no-http
+      - --max-cron-threads=0
       - --stop-after-init
   changed_when: true
   when:
-    - odoo_accounting_modules | length > 0
-    - odoo_missing_accounting_modules | length > 0
+    - odoo_install_modules | length > 0
+    - odoo_missing_modules | length > 0
 
-- name: Verify the requested Odoo accounting modules were installed
+- name: Verify the requested Odoo modules were installed
   ansible.builtin.command:
     argv:
       - docker
@@ -297,5 +306,5 @@
   changed_when: false
   failed_when: >-
     odoo_verified_modules.rc != 0
-    or (odoo_accounting_modules | difference(odoo_verified_modules.stdout_lines) | length > 0)
-  when: odoo_accounting_modules | length > 0
+    or (odoo_install_modules | difference(odoo_verified_modules.stdout_lines) | length > 0)
+  when: odoo_install_modules | length > 0
