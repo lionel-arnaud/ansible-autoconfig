@@ -17,11 +17,10 @@
     name: "{{ kids_apt_games }}"
     state: present
 
-- name: Install gamemode (game performance helper)
+- name: Manage GameMode (game performance helper)
   ansible.builtin.apt:
     name: "{{ kids_gamemode_packages }}"
-    state: present
-  when: kids_gamemode_enabled | default(true)
+    state: "{{ (kids_gamemode_enabled | bool) | ternary('present', 'absent') }}"
 
 - name: Disable Mission Espace automatic launch for child accounts
   ansible.builtin.file:
