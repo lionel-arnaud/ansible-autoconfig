@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a verified TUIOS update PR without merging it."""
+"""Prepare a verified TUIOS update PR for GitHub Actions to merge."""
 
 import json
 import os
@@ -69,10 +69,10 @@ def main():
         run("git", "push", "origin", f"HEAD:refs/heads/{branch}", cwd=root)
         url = run("gh", "pr", "create", "--repo", REPO, "--base", "main", "--head", branch,
                   "--title", f"Update TUIOS to {tag}",
-                  "--body", "The version and archive checksum were updated together and independently verified against GitHub release metadata and downloaded bytes. Wait for the release-pins check before merging manually.", cwd=root)
+                  "--body", "The version and archive checksum were updated together and independently verified against GitHub release metadata and downloaded bytes. GitHub Actions can merge this PR once release-pins passes on this exact commit.", cwd=root)
         print(f"Created {url}", flush=True)
         run("/usr/local/sbin/autoconfig-notify", "TUIOS update ready", "default",
-            f"{tag}: {url} — review and merge after release-pins passes.")
+            f"{tag}: {url} — eligible for automerge after release-pins passes.")
 
 
 if __name__ == "__main__":

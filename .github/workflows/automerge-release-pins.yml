@@ -1,0 +1,55 @@
+---
+name: Automerge verified release updates
+
+on:
+  workflow_run:
+    workflows: ["Verify release pins"]
+    types: [completed]
+    branches: ['automation/screenguard-v*', 'automation/tuios-v*']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-automerge-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash merge the verified PR head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # Only the updater's own PR on main can consume this successful check.
+          prs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=main -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH")
+          number=$(jq -r --arg repo "$GITHUB_REPOSITORY" \
+            --arg owner "$GITHUB_REPOSITORY_OWNER" --arg sha "$VERIFIED_SHA" \
+            '.[] | select(.head.repo.full_name == $repo and .user.login == $owner
+                         and .head.sha == $sha and .draft == false) | .number' <<< "$prs")
+          if [[ -z $number ]]; then
+            echo "No open updater PR with verified head $VERIFIED_SHA"
+            exit 0
+          fi
+
+          expected_files=(roles/server/defaults/main.yml)
+          if [[ $BRANCH == automation/screenguard-v* ]]; then
+            expected_files+=(roles/kids/defaults/main.yml roles/kids/tasks/screenguard.yml
+                             roles/server/tasks/screenguard.yml)
+          fi
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$number/files" \
+            --jq '.[].filename')
+          diff -u <(printf '%s\n' "${expected_files[@]}" | sort) <(sort <<< "$files")
+
+          # GitHub rejects the merge if the PR head changed after the check.
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/merge" \
+            -f sha="$VERIFIED_SHA" -f merge_method=squash | jq -e '.merged == true'

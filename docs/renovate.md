@@ -106,8 +106,9 @@ Other package-manager and host update mechanisms are outside this configuration.
 The configured Serverannah `autoconfig-tuios-update.timer` checks daily for a
 stable release once deployed. Its first end-to-end run is not yet verified.
 Like the ScreenGuard updater, it independently verifies the exact
-archive and its digest, proposes a PR, and sends an ntfy notification. It never
-merges: review and merge manually only after the release-pins check succeeds.
+archive and its digest, proposes a PR, and sends an ntfy notification. GitHub
+Actions merges eligible updater PRs after `release-pins` passes on their exact
+head commit, as described below.
 Failures use the existing systemd failure notifier. It shares the Renovate
 token and ScreenGuard updater directory. Normal Ansible pulls deploy the merged
 update. A stranded branch requires manual inspection. Stop the timer with
@@ -124,10 +125,8 @@ notification for a new PR; service failures use the existing failure notifier.
 Notifications depend on the configured ntfy topic and delivery service.
 The v0.10.22 update was proposed, notified, manually merged and deployed.
 
-**Merge manually only after the release-pins check succeeds.** The updater never
-merges: its owner token can bypass the GitHub ruleset, so required checks cannot
-be relied upon to block that token. An existing PR is not overwritten; a
-stranded branch causes a failure notification and requires manual inspection.
+An existing PR is not overwritten; a stranded branch causes a failure
+notification and requires manual inspection.
 If the notifier or its network fails, consult the journal. Disable this check
 with `sudo systemctl disable --now autoconfig-screenguard-update.timer`; set
 `server_renovate_enabled: false` to prevent Ansible re-enabling it (this also
@@ -144,6 +143,15 @@ release metadata, and downloads and hashes each asset independently. Missing
 assets, missing metadata, network failures, and mismatches fail the check.
 Run it locally with `python3 scripts/verify_release_pins.py`; optionally set
 `GITHUB_TOKEN` to avoid anonymous API rate limits.
+
+For the dedicated ScreenGuard and TUIOS updater branches, `release-pins`
+checks out the exact PR head. A separate workflow on `main` runs after that
+check succeeds. It accepts only the owner's same-repository updater PRs
+targeting `main` and touching the expected files. It asks GitHub to squash
+merge with the verified SHA, so a newer head must pass its own check. It uses
+the GitHub Actions token, which is subject to the repository ruleset.
+Open the **Automerge verified release updates** workflow in GitHub Actions if
+a verified updater PR stays open.
 
 GitHub requires this check for non-bypass actors; the owner account can bypass
 it to support direct pushes, including through tokens acting as that account.
