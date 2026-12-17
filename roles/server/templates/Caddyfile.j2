@@ -77,7 +77,20 @@ http://{{ site.hostname }} {
 {% endif %}
     }
 {% endif %}
-{% if auth_provider == 'authelia' %}
+{% if site.opencode_authelia_login | default(false) | bool %}
+    # Route preserves this order: Authelia must authorize before Caddy adds
+    # the backend credential. Do not mint credentials that bypass Authelia.
+    route {
+        forward_auth authelia:9091 {
+            uri /api/authz/forward-auth
+        }
+        @opencode_pairing path /api/pair /auth/connect /auth/connect/*
+        respond @opencode_pairing 404
+        reverse_proxy {{ site.upstream }} {
+            header_up Authorization "Basic {env.CADDY_OPENCODE_UPSTREAM_BASIC}"
+        }
+    }
+{% elif auth_provider == 'authelia' %}
     forward_auth{% if has_auth_exceptions %} @needs_auth{% endif %} authelia:9091 {
         uri /api/authz/forward-auth
     }
@@ -91,6 +104,7 @@ http://{{ site.hostname }} {
     }
 {% endif %}
 {% endif %}
+{% if not (site.opencode_authelia_login | default(false) | bool) %}
 {% for route in site.routes | default([]) %}
     handle {{ route.path }} {
 {% if route.strip_prefix is defined %}
@@ -107,6 +121,7 @@ http://{{ site.hostname }} {
     }
 {% else %}
     reverse_proxy {{ site.upstream }}
+{% endif %}
 {% endif %}
 {% endif %}
 }

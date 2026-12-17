@@ -116,6 +116,38 @@
   changed_when: false
   when: server_reverse_proxy_auth_provider == 'authelia'
 
+- name: Find enabled OpenCode routes that delegate login to Authelia
+  ansible.builtin.set_fact:
+    server_reverse_proxy_opencode_routes: >-
+      {{ (server_reverse_proxy_opencode_routes | default([])) + [item] }}
+  loop: "{{ server_reverse_proxy_sites }}"
+  loop_control:
+    label: "{{ item.hostname }}"
+  when:
+    - item.enabled | default(true) | bool
+    - item.opencode_authelia_login | default(false) | bool
+
+- name: Require HTTPS and Authelia for the OpenCode upstream credential
+  ansible.builtin.assert:
+    that:
+      - server_opencode_enabled | bool
+      - server_authelia_enabled | bool
+      - server_reverse_proxy_auto_https | bool
+      - item.basic_auth | default(false) | bool
+      - (item.auth_provider | default(server_reverse_proxy_auth_provider)) == 'authelia'
+      - item.upstream == 'http://' ~ server_opencode_lan_ip ~ ':' ~ server_opencode_port
+      - item.redirect_to is not defined
+  loop: "{{ server_reverse_proxy_opencode_routes | default([]) }}"
+  loop_control:
+    label: "{{ item.hostname }}"
+
+- name: Read the existing OpenCode password for Caddy
+  ansible.builtin.slurp:
+    src: "{{ server_opencode_password_file }}"
+  register: server_reverse_proxy_opencode_password
+  when: server_reverse_proxy_opencode_routes | default([]) | length > 0
+  no_log: true
+
 - name: Check that the Excaliself owner has completed private setup
   ansible.builtin.command:
     argv:
@@ -156,6 +188,12 @@
     recreate: "{{ server_reverse_proxy_image_pull.changed }}"
     restart: "{{ server_reverse_proxy_config.changed }}"
     restart_policy: unless-stopped
+    # Reconcile the environment even after an interrupted run or when delegation is removed.
+    comparisons:
+      env: strict
+    env: >-
+      {{ {'CADDY_OPENCODE_UPSTREAM_BASIC': ('opencode:' ~ (server_reverse_proxy_opencode_password.content | b64decode | trim)) | b64encode}
+         if server_reverse_proxy_opencode_routes | default([]) | length > 0 else {} }}
     published_ports: "{{ server_reverse_proxy_published_ports }}"
     networks: >-
       {{ [{'name': server_reverse_proxy_network_name}]
@@ -163,3 +201,4 @@
     volumes:
       - "{{ server_reverse_proxy_config_dir }}/Caddyfile:/etc/caddy/Caddyfile:ro"
       - "{{ server_reverse_proxy_data_dir }}:/data"
+  no_log: true
