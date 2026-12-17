@@ -129,6 +129,8 @@ dotfiles_managed_paths:
     path: .config/opencode/opencode-notifier.json
   - package: opencode
     path: .config/opencode/AGENTS.md
+  - package: opencode-beeper
+    path: Documents/Beeper-OpenCode/opencode.json
   - package: tuios
     path: .config/tuios/config.toml
   - package: claude

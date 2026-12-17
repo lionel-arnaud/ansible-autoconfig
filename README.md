@@ -392,6 +392,11 @@ test did not establish which execution path Dot used or whether the search
 works with the laptop off. Beeper supports read-only tokens for the pilot.
 Server-side assistant access and unattended runs have not been configured.
 
+On Savannarchome, `opencode ~/Documents/Beeper-OpenCode` opens a workspace
+with Beeper MCP. Ansible deploys its project config only on that laptop.
+With Beeper Desktop running, approve the read-only OAuth connection once
+from `/mcps`. OpenCode stores the approval locally.
+
 ## ToDo
 
 ### 🔭 Proposed next steps (Sept 2026 review)
