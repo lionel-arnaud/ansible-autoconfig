@@ -56,6 +56,15 @@
   implemented and validated in that project before deployment. Direct changes
   are only for explicitly approved emergency/bootstrap work and must be
   reconciled into the playbook immediately afterward.
+- For an in-scope local deployment on `savannarchome`, run `ap` from interactive
+  Bash (`bash -ic 'ap'` from an agent shell). Run it as the normal user: the
+  alias handles `sudo` internally, and the managed rule permits this exact
+  service start without a password while the rule is active. The non-interactive
+  equivalent allowed by OpenCode is
+  `sudo -n /usr/bin/systemctl start autoconfig-pull.service`.
+  Try the supported command before deferring to the timer or asking for help.
+  A denial from bare `systemctl start` does not test this authorization. Check
+  the service result and deployed revision before reporting success.
 - After completing meaningful homelab, Ansible, or household IT work, update
   `~/Documents/Obsidian/Perso/✅ ToDo/🤖 Homelab.md` if the vault is available.
   Add a short French entry under `Historique` in the note body: describe the
