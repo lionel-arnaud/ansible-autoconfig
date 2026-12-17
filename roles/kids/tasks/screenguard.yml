@@ -4,16 +4,17 @@
     name: [nftables]
     state: present
 
-- name: Ensure ScreenGuard configuration directory exists
+- name: Ensure ScreenGuard configuration and state directories exist
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     state: directory
     owner: root
     group: root
-    mode: '0755'
+    mode: "{{ item.mode }}"
   loop:
-    - /etc/screenguard
-    - /var/lib/screenguard
+    - {path: /etc/screenguard, mode: '0755'}
+    # Match the permissions enforced by the agent for its private state.
+    - {path: /var/lib/screenguard, mode: '0700'}
 
 - name: Install pinned ScreenGuard agent binary
   ansible.builtin.get_url:
@@ -74,6 +75,7 @@
       # atomically create pfx.lock on the next launch.
       mkdir -p "$root"
       chown "$user:$user" "$root"
+  when: kids_steam_enabled | bool
 
 - name: Ensure ScreenGuard agent is enabled and running
   ansible.builtin.systemd_service:
