@@ -662,7 +662,8 @@ fail2ban_caddy_probe_enabled: "{{ fail2ban_caddy_basic_auth_enabled }}"
 fail2ban_caddy_probe_maxretry: 60
 fail2ban_caddy_probe_findtime: 10m
 fail2ban_caddy_probe_bantime: 1h
-# Where the two web jails apply a ban. The default nftables action hooks "input",
+fail2ban_screenguard_login_host: ""
+# Where the web jails apply a ban. The default nftables action hooks "input",
 # which only sees traffic addressed to the host itself. Every published Docker
 # port is delivered by NAT to a container, so it never reaches "input": a banned
 # address kept getting normal answers, and 52,000 recorded failures blocked

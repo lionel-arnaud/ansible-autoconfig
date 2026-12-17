@@ -68,6 +68,25 @@
       ignoreregex =
   register: fail2ban_caddy_probe_filter
 
+- name: Install ScreenGuard API login fail2ban filter
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/filter.d/screenguard-login.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Definition]
+      datepattern = "ts":{EPOCH}
+      failregex = {{ fail2ban_screenguard_login_regex }}
+      ignoreregex =
+  vars:
+    fail2ban_screenguard_login_regex: >-
+      (?x)^.*"remote_ip":"<HOST>".*"method":"POST",
+      "host":"(?i:{{ fail2ban_screenguard_login_host | regex_escape }})\.?(?::[0-9]+)?",
+      "uri":"/api/v1/auth/login(?:\?[^"]*)?".*"status":401[,}].*$
+  when: fail2ban_screenguard_login_host | length > 0
+  register: fail2ban_screenguard_login_filter
+
 # Keep the first internet-facing protection slice small and explicit: protect
 # SSH now, then add more jails later only after they are validated.
 - name: Install fail2ban jail configuration
@@ -104,6 +123,7 @@
     state: >-
       {{ (fail2ban_caddy_basic_auth_filter.changed
            or fail2ban_caddy_probe_filter.changed
+           or fail2ban_screenguard_login_filter.changed
            or fail2ban_jail_config.changed
            or fail2ban_server_config.changed) | ternary('restarted', 'started') }}
     enabled: true

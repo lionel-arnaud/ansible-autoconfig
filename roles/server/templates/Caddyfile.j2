@@ -105,6 +105,12 @@ http://{{ site.hostname }} {
 {% endif %}
 {% endif %}
 {% if not (site.opencode_authelia_login | default(false) | bool) %}
+{% if site.blocked_paths | default([]) %}
+    @blocked_paths path {{ site.blocked_paths | join(' ') }}
+    # Check exclusions before any path-specific upstream routes.
+    route {
+        respond @blocked_paths 404
+{% endif %}
 {% for route in site.routes | default([]) %}
     handle {{ route.path }} {
 {% if route.strip_prefix is defined %}
@@ -121,6 +127,9 @@ http://{{ site.hostname }} {
     }
 {% else %}
     reverse_proxy {{ site.upstream }}
+{% endif %}
+{% if site.blocked_paths | default([]) %}
+    }
 {% endif %}
 {% endif %}
 {% endif %}

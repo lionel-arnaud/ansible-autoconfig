@@ -47,3 +47,13 @@ maxretry = {{ fail2ban_caddy_probe_maxretry }}
 findtime = {{ fail2ban_caddy_probe_findtime }}
 bantime = {{ fail2ban_caddy_probe_bantime }}
 port = http,https
+{% if fail2ban_screenguard_login_host %}
+
+[screenguard-login]
+enabled = true
+chain = {{ fail2ban_web_ban_chain }}
+banaction = nftables[type=multiport, chain_hook={{ fail2ban_web_ban_hook }}, chain_priority={{ fail2ban_web_ban_priority }}, blocktype={{ fail2ban_web_ban_blocktype }}]
+backend = polling
+logpath = {{ fail2ban_caddy_basic_auth_logpath }}
+port = http,https
+{% endif %}
