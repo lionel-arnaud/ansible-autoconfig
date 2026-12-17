@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "beeper": {
+        "type": "remote",
+        "url": "http://localhost:23373/v0/mcp"
+      }
+    }
+  }
+}
