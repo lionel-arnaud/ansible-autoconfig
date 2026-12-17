@@ -47,6 +47,20 @@
 - Never overwrite, revert, or discard unrelated user changes. Report the
   outcome, verification, and any remaining blockers or next steps concisely.
 
+## Calendar, messages, and email
+
+- On Omarchy, the `tmn73.calendar` clock widget syncs Google Calendar. Read its
+  local cache at `~/.local/state/omarchy/calendar-events.json`; refresh the sync
+  if you need current data. To create or edit an event, use the plugin's
+  `~/.config/omarchy/plugins/tmn73.calendar/sync/omarchy-calendar-event` command
+  with a JSON request on stdin. Use the existing Google sign-in and verify
+  changes against the calendar. The cache is a read copy.
+- Beeper aggregates my messages across messaging services. A Beeper MCP has
+  been set up; use it for message searches when available and check whether
+  it is exposed in the current OpenCode session before relying on it.
+- For email, use the accounts already configured in aerc or Thunderbird when
+  available on the current machine.
+
 ## Managed machines and homelab
 
 - Before changing setup on any personal computer, server, Steam Deck, or managed
