@@ -16,6 +16,8 @@ raspi
 # Linux Mint on the HP; see host_vars/kidsbook for its address.
 # ScreenGuard, restricted Pi-hole DNS, and learning/gaming apps.
 kidsbook
+# MacBook Air running Linux Mint; see host_vars/Kueppers.
+Kueppers
 
 [mothers_windows]
 # Managed only by windows_health.yml. This host must not be included in local.yml:

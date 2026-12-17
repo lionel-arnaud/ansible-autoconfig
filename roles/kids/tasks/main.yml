@@ -29,6 +29,7 @@
     name: "{{ kids_admin_user }}"
     groups: "{{ kids_admin_extra_groups }}"
     append: true
+  when: kids_admin_extra_groups | length > 0
   tags: [kids, kids_users]
 
 - name: Check the Kidsbook platform prerequisites
