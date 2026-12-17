@@ -14,9 +14,26 @@
     {
       "description": "Keep host image overrides separate from role defaults",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["postgres", "mariadb"],
+      "matchPackageNames": ["postgres", "mariadb", "odoo", "wordpress"],
       "matchFileNames": ["host_vars/**"],
       "additionalBranchPrefix": "host-{{{depType}}}-"
+    },
+    {
+      "description": "Follow rebuilds of the production Odoo 19.0 image",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["odoo"],
+      "matchDepTypes": ["odoo"],
+      "matchFileNames": ["host_vars/serverannah"],
+      "allowedVersions": "/^19\\.0$/"
+    },
+    {
+      "description": "Follow WordPress rebuilds on the site's PHP 8.2 Apache variant",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["wordpress"],
+      "matchDepTypes": ["aumenuilya_wordpress"],
+      "matchFileNames": ["host_vars/serverannah"],
+      "versioning": "regex:^php(?<major>\\d+)\\.(?<minor>\\d+)-(?<compatibility>apache)$",
+      "allowedVersions": "/^php8\\.2-apache$/"
     },
     {
       "description": "Redis major upgrades require recovery and compatibility review",
@@ -39,10 +56,10 @@
     },
     {
       "customType": "regex",
-      "description": "Database image overrides in host variables",
+      "description": "Database, Odoo and WordPress image overrides in host variables",
       "managerFilePatterns": ["/^host_vars/[^/]+$/"],
       "matchStrings": [
-        "(?m)^(?<depType>[a-zA-Z0-9_]+)_image:[ \\t]*(?<depName>postgres|mariadb):(?<currentValue>v?[0-9][a-zA-Z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+        "(?m)^(?<depType>[a-zA-Z0-9_]+)_image:[ \\t]*(?<depName>postgres|mariadb|odoo|wordpress):(?<currentValue>(?:v?|php)[0-9][a-zA-Z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
