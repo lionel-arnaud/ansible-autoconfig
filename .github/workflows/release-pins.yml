@@ -15,6 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Verify the exact updater PR head rather than GitHub's test merge commit.
+          ref: >-
+            ${{ (startsWith(github.head_ref, 'automation/screenguard-v') ||
+                 startsWith(github.head_ref, 'automation/tuios-v')) &&
+                github.event.pull_request.head.sha || github.sha }}
       - name: Verify pinned release assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
