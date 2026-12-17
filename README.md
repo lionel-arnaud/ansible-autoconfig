@@ -72,7 +72,7 @@ two small businesses.
 | 🗄️ **Server** | Headless Ubuntu box for household and business services, networking, monitoring and backups. |
 | 💻 **Laptop** | Omarchy (Arch Linux / Hyprland) daily driver — desktop, dotfiles and dev tooling. |
 | 🍓 **Raspberry Pi** | Always-on bench, and home of the biotech research assistant. |
-| 👧 **Kids' computer** | HP replacement for the old MacBook, with ScreenGuard, filtered DNS and separate Steam accounts. [Replacement runbook](docs/kidsbook/REPLACEMENT.md). |
+| 👧 **Kids' computer** | `kidsbook`, the HP Pavilion running Linux Mint with ScreenGuard, filtered DNS and separate Steam accounts. [Replacement runbook](docs/kidsbook/REPLACEMENT.md). |
 | 📱 **Pixel** | Debian Linux Terminal with the shared shell and CLI tools. |
 
 The machines check this repository **every night** and reconfigure themselves
@@ -134,8 +134,9 @@ anyone (human or agent) changing this repo.
 
 - [Usage](#usage) — how to run it, including test/dry-run modes
 - [Obsidian Vault Sync](#obsidian-vault-sync) — managed Syncthing configuration
+- [Personal assistant access](#personal-assistant-access) — local pilot and server options
 - [ToDo](#todo) — roadmap and open items
-- [Guidelines for coding agents](#guidelines-for-coding-agents) — the contract for AI contributors
+- [Guidelines for coding agents](AGENTS.md) — repository instructions for AI contributors
 - [Design Rules](#design-rules) · [Active Layout](#active-layout) · [Current Entry Points](#current-entry-points)
 - [Secrets And Vault](#secrets-and-vault) — the two-tier secret model
 - [Linting](#linting) — local lint + the rendered-template test harness
@@ -359,6 +360,43 @@ Borg backup includes both live vault replicas but excludes Syncthing's
 `.stversions`, because Borg provides the retained version history. Notion API
 refresh is separate.
 
+### Personal assistant access
+
+The local pilot verified two read operations in the same ChatGPT Desktop
+Codex project: reading task frontmatter directly from its attached Obsidian
+folder and finding a message through [Beeper Desktop MCP](https://developers.beeper.com/desktop-api/mcp).
+Direct file access is enough for the tasks; Obsidian does not need to be open.
+The [official Obsidian plugin](https://obsidian.md/help/connectors) supplies
+skills for Markdown, Bases and the Obsidian CLI. It does not host the vault.
+
+[Dots](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)
+can use supported connected apps on their own cloud computer. Using a paired
+computer's local files or tools requires that computer online with ChatGPT
+Desktop open. A separate test in the native mobile Dot conversation confirmed
+that it could read an Obsidian task property and find a Beeper message in the
+current setup. Dot has its own conversation and settings, independent of the
+Work project. Add or change custom instructions in Dot's conversation. The
+mobile app also documents an editor under **Customize → Behavior**; that
+editor was not present in the desktop panel tested here.
+
+The homelab's Syncthing replica passed a read-only test
+that filtered open tasks by status and sorted them by priority on the server.
+An independent server-side review could use
+[`codex exec`](https://developers.openai.com/codex/non-interactive-mode), but
+that would be a separate workflow from Dot.
+
+Beeper's MCP requires a running Beeper Desktop instance on a host with the
+relevant chats. Beeper's [remote access mode](https://developers.beeper.com/desktop-api/advanced/remote-access)
+changes how clients reach that instance; it does not replace it. The mobile
+test did not establish which execution path Dot used or whether the search
+works with the laptop off. Beeper supports read-only tokens for the pilot.
+Server-side assistant access and unattended runs have not been configured.
+
+On Savannarchome, `opencode ~/Documents/Beeper-OpenCode` opens a workspace
+with Beeper MCP. Ansible deploys its project config only on that laptop.
+With Beeper Desktop running, approve the read-only OAuth connection once
+from `/mcps`. OpenCode stores the approval locally.
+
 ## ToDo
 
 ### 🔭 Proposed next steps (Sept 2026 review)
@@ -563,76 +601,14 @@ storage), and Watchtower (fights the role's deliberate ownership of image pulls)
   - [ ] workstation stays CLI/TUI only for now. GUI/Omarchy config is
         intentionally out of scope (the old Betterbird/Thunderbird automation
         was removed as stale).
-- [ ] implement kids role
+- [x] implement kids role
 - [ ] find inspiration in
       [jaylacroix's code](https://github.com/LearnLinuxTV/personal_ansible_desktop_configs/tree/main)
       and eventually omakub's code or Jeff Geerling's code to improve the whole.
 
 ### Guidelines for coding agents
 
-#### Objectives
-
-- Use ansible-pull (sudo ansible-pull -U
-  <https://github.com/lionel-arnaud/ansible-autoconfig.git> --vault-password-file
-  ~/secret.txt -C main) to automate the set-up of any of my family’s computer if
-  they ever have to be reinstalled from scratch (on the same or different
-  hardware).
-- The set-up must be idem-potent so that it can be set to run automatically once
-  a day on each of these machine (via a crontab job or else)
-- I need to be able to “test” on a virtual machine.
-
-My dotfiles are currently specific to Omarchy and managed with stow
-(<https://github.com/lionel-arnaud/omarchy-dotfiles>)... I want to transition from
-the dotfiles specific repo to this repo and have stow managed by ansible as part
-of the setup. Maintenance of the files need to be feasible and easy.
-
-- Use this for inspiration of structuration, etc.
-  <https://github.com/LearnLinuxTV/personal_ansible_desktop_configs/tree/main>
-- I’m writing this code also as an opportunity to learn about ansible,
-  GNU/linux, neovim, opencode and other coding agents (and vibecoding in
-  general), herdr, git, networking, etc. Thus explain all the code, design
-  choices, structure, etc in that perspective...
-- I would ideally like to lay here the foundations of an auto-config ansible
-  setup that will be still valid and usable in 20 years….(comment your code
-  profusely in that regard)
-- The short term priority is to work on the server but the rest will be
-  addressed as well (kids computer, adult's workstations, etc.).
-
-#### Roles
-
-- Server (Serverannah) destined to become a homelab that runs Ubuntu server
-  25.10 (headless Optiplex 3070, accessed via SSH) : It is running both natively
-  (on bare metal) an Nginx server to host 3 websites (including a complex
-  wordpress) and more to come. It's also DNS Filtering with pi-hole (installed
-  on bare metal). last, it's running multiple docker services such as frigate
-   for cameras, N8N, bentopdf, Jellyfin, Timeshift (to secure backups on 1
-  master and 3 different external disks copies), Nextcloud (to manage my data
-  and make it accessible to the whole family) and the like. For now, those
-  functions are managed on a raspi 4B (192.168.1.100) that should be retired
-  soon. You don’t have to keep on serverannah things as they were on the raspi.
-  It’s a good opportunity to “improve”.
-- Kids are running Linux Mint (xfce but switch to cinnamon is envisaged) on a
-  very old macbook. Their goal is gaming and learning. Parental control has to
-  be strict
-- “Mac” is my wife’s computer (not much to set-up there, she mostly works in a
-  browser + GDrive and Spotify)
-- Laptop is on Omarchy (hyprland) but could be switched to KDE or Gnome on Arch
-  or even be switched to an Debian/Ubuntu distro
-
-#### Extra instructions
-
-- ask whenever in doubt and ask for feedback (i can run commands for you, etc.)
-- verify your work as much as possible
-- remember as much as you can of these instructions and the other instructions
-  to come
-- Create a “guidelines.md” inside the directory to describe everything the
-  project is about, how it works, terminal commands, etc. Templates on github….
-
-#### Do not do
-
-- do not change code without explaining
-- do not change multiples files at once when not strictly connected to the same
-  taks/objective at hand
+See [AGENTS.md](AGENTS.md) for repository layout, conventions, and verification.
 
 ## Agent written readme
 
@@ -653,7 +629,7 @@ The active goal is simple:
 - Keep one source of truth per concern.
 - Do not encode migration hacks for old machines unless they are still truly
   needed.
-- If a value is host-specific, keep it in `host_vars/serverannah`.
+- If a value is host-specific, keep it in that host's `host_vars/` file.
 - If a file is the real source of truth, store it in `files/` and copy it.
 
 ### Active Layout
@@ -1027,6 +1003,21 @@ rclone sync 'Google Drive Perso:backups/borg/serverannah' /tmp/borg-restore
 BORG_PASSPHRASE=... borg list /tmp/borg-restore
 ```
 
+### Refreshing the Dinnizer Odoo test copy
+
+The test instance uses independent PostgreSQL and filestore volumes and an
+internal Docker network. Ansible creates the first neutralized copy; later pulls
+preserve it. The test instance cannot send external network requests or run
+scheduled Odoo actions.
+
+On `serverannah`, run `sudo /usr/local/sbin/odoo-test-refresh --replace` to
+replace the test database with a fresh backup of `dinnizer`. This discards test
+changes after the new copy is restored and checked. It briefly stops the test
+web service for the swap. Production stays online throughout.
+
+The `compta-test.dinnizer.com` route requires proxy authentication and Odoo
+login. Its DNS record is a CNAME from `compta-test` to `compta.dinnizer.com`.
+
 ### Adding A New Public Site
 
 Order matters, and getting it wrong costs an hour. **Create the DNS record
@@ -1113,22 +1104,21 @@ source note. Service data and its generated salt are included in server backups.
 
 ### Seeding Uptime Kuma Monitors
 
-Uptime Kuma 1.x has **no REST API for monitors** — `/api/monitors` returns the
-single-page-app shell, not data. Everything goes over socket.io, so there is no
-supported CLI, and nothing to drive from Ansible.
+Uptime Kuma's monitor API uses Socket.IO. The repo's seeder uses the unofficial
+`uptime-kuma-api2` library, so it only runs on demand and is kept out of the
+nightly `ansible-pull`. Existing monitors and their history are preserved.
 
-`scripts/helpers/seed-uptime-kuma.py` therefore uses the unofficial `uptime-kuma-api`
-library, and is deliberately a **one-shot seeder rather than config
-management**. That distinction matters: an upstream change to an unofficial API
-breaking a tool you run by hand costs you ten minutes, while the same change
-inside the nightly `ansible-pull` would break every host at once. Re-running is
-safe — existing monitors are left untouched — but it will not reconcile or
-remove monitors you have since edited. **The UI stays the source of truth for
-monitors; this just saves the initial clicking.**
+To seed enabled sites marked `seed_monitor: true` in the reverse proxy inventory:
 
-Monitors are generated from `server_reverse_proxy_sites` in host_vars — the same
-list Caddy's config is rendered from — so a site cannot be proxied and silently
-unmonitored.
+```bash
+ansible-playbook local.yml --limit serverannah --tags uptime_kuma_monitors --skip-tags always
+```
+
+The task uses `/etc/ansible/secrets/uptime-kuma-credentials` (username and password,
+one per line) on Serverannah. New monitors get the active default notifications;
+use the Kuma UI to edit existing monitors.
+
+The legacy seeder can also preview or seed the full site list:
 
 ```bash
 # See the plan without touching anything (needs no credentials, no network):
@@ -1146,11 +1136,10 @@ public internet to reach a service on the same machine. Credentials can also go
 in `/etc/ansible/secrets/uptime-kuma-credentials` (two lines: user, password)
 instead of the environment.
 
-**Basic-auth'd sites are monitored through their auth**, using the shared Caddy
-password. Without that, a monitor only ever sees Caddy's `401` and would report
-green while the application behind the gate was dead. Where the password is not
-readable the seeder says so and falls back to accepting the `401` — which still
-proves DNS, TLS and Caddy are alive, but nothing beyond them.
+For protected sites, the public monitor checks the login gate. An internal
+monitor checks the app directly where Kuma can reach it. `monitor_path` sets
+the path for both checks; use `monitor_internal: false` for an isolated
+backend or `monitor_internal: true` for a reachable upstream URL with a scheme.
 
 Redirect-only hosts (`aumenuilya.fr`, `www.tabletop-timer.com`) are checked with
 redirect-following **off**: they are healthy when they redirect, and following

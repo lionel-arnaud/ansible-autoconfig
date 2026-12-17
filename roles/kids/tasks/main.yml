@@ -49,7 +49,7 @@
   when: not (kids_timekpr_enabled | default(true))
   tags: [kids, kids_timekpr]
 
-- name: Set up ScreenGuard trial agent
+- name: Set up the ScreenGuard time-limit agent
   ansible.builtin.import_tasks: screenguard.yml
   when: kids_screenguard_enabled | default(false)
   tags: [kids, kids_screenguard]

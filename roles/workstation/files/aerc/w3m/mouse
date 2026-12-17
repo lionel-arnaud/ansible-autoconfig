@@ -1,0 +1,2 @@
+button 1 anchor COMMAND "MOVE_MOUSE; EXTERN_LINK"
+button 1 active EXTERN_LINK

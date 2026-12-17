@@ -196,7 +196,7 @@ except sqlite3.Error as error:
     sys.exit(1)
 PY
   local pipeline_status=("${PIPESTATUS[@]}")
-  (( pipeline_status[0] == 0 && pipeline_status[1] == 0 )) || return 1
+  ((pipeline_status[0] == 0 && pipeline_status[1] == 0)) || return 1
 
   return 0
 }
@@ -286,7 +286,7 @@ if [[ -r $HOME/.ssh/autoconfig-fleet-trigger ]]; then
     fi
 
     printf '\n%s%sFleet pull%s — starting %d managed hosts\n\n' \
-      "$bold" "$cyan" "$reset" "$(( ${#hosts[@]} + 1 ))"
+      "$bold" "$cyan" "$reset" "$((${#hosts[@]} + 1))"
     # Bash emits a job number and PID when it starts each background command.
     # Redirect only those shell messages; each command's own output still goes
     # to its per-host log file and is available on a failure.
@@ -397,6 +397,7 @@ alias dcd='docker compose down'
 alias docker-clean='docker container prune -f; docker image prune -f; docker network prune -f; docker volume prune -f'
 
 # various tools
+alias findapp='pacman -Qes'
 alias t='tuios start-agent opencode'
 # Run the managed pull synchronously so a desktop notification can report its
 # actual outcome, not merely that systemd accepted the start request. The
@@ -432,8 +433,8 @@ EOF
   # session at the requested time. This function is deliberately not an AI
   # command: jq only constructs the documented automation API payload.
   case "$duration" in
-    in\ *) when="$duration" ;;
-    * )    when="in $duration" ;;
+  in\ *) when="$duration" ;;
+  *) when="in $duration" ;;
   esac
 
   opencode api post /api/experimental/automation --data "$(jq -nc \

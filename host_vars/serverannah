@@ -19,6 +19,14 @@ syncthing_extra_folders:
         name: Pixel 11
         addresses: [dynamic]
 
+  - id: couple-obsidian
+    label: Couple — Obsidian
+    path: /home/lion/Obsidian/Couple
+    peers:
+      - deviceID: OSI3A6Q-673THIF-2TGRLD7-5HETTAC-VWXKROD-NRD7E5O-DGIMSV2-ICQCRAC
+        name: savannarchome
+        addresses: [dynamic]
+
 # serverannah pulls and applies its own config locally.
 autoconfig_branch: main
 autoconfig_playbook: local.yml
@@ -56,10 +64,10 @@ server_workstation_ssh_aliases:
   # Password-authenticated administrative access; there is intentionally no
   # private key on Serverannah for this alias.
   - alias: kidsbook
-    hostname: 192.168.1.41
-    user: daddy
+    hostname: "{{ hostvars['kidsbook'].ansible_host }}"
+    user: "{{ hostvars['kidsbook'].ansible_user }}"
     identity_file: ""
-    known_host_key: "kidsbook,192.168.1.41 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8Ta0lhNxazlok+M2zsEAPV5h14JdbI/8tZDQpqmRxc"
+    known_host_key: "kidsbook,{{ hostvars['kidsbook'].ansible_host }} {{ hostvars['kidsbook'].kidsbook_ssh_host_key }}"
 fail2ban_caddy_basic_auth_enabled: true
 server_backup_enabled: true
 # Off-site copy of the Borg repo to Google Drive after each run. The repo is
@@ -177,7 +185,7 @@ backup_database_dumps:
     password_file: /etc/ansible/secrets/odoo-db-password
 server_homepage_enabled: true
 server_umami_enabled: true
-umami_db_image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+umami_db_image: postgres:19-alpine@sha256:c11abae8b93955fd349fc6aa13cb13b950b8dd7a9317ed11d48f87446a2e641b
 umami_db_data_dir: "{{ umami_root_dir }}/postgres-19"
 umami_db_container_data_dir: /var/lib/postgresql
 umami_require_existing_database: true
@@ -232,6 +240,34 @@ docuseal_db_data_dir: "{{ docuseal_root_dir }}/postgres-19"
 docuseal_db_container_data_dir: /var/lib/postgresql
 docuseal_require_existing_database: true
 server_odoo_enabled: true
+odoo_test_enabled: true
+odoo_test_publish: true
+odoo_muk_addon_source:
+  repository: muk-it/odoo-modules
+  revision: 5432765511b6823d66330d07f1cd393d2a82a6f5
+  sha256: cfd82b8a3be74de82cf7e2e3a3416c6d82e929de85cda6e0ed944eb0b4460ee1
+  modules:
+    - muk_web_appsbar
+    - muk_web_chatter
+    - muk_web_colors
+    - muk_web_dialog
+    - muk_web_group
+    - muk_web_refresh
+    - muk_web_theme
+odoo_addon_sources:
+  - "{{ odoo_muk_addon_source }}"
+odoo_test_addon_sources:
+  - "{{ odoo_muk_addon_source }}"
+  - repository: OCA/server-tools
+    revision: e60aec82dd9518da89925f90d56e6d6a87921685
+    sha256: 56ddd8b84ea4606cb74011157bda37d4bfb0a6e947648f9957cffc56db6b618c
+    modules: [auditlog]
+odoo_application_modules:
+  - project
+  - hr_timesheet
+  - sale_management
+  - sale_timesheet
+  - muk_web_theme
 odoo_image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
 odoo_accounting_modules:
   - dinnizer_fec
@@ -243,7 +279,7 @@ odoo_accounting_modules:
   - account_statement_import_camt
   - account_statement_import_file_reconcile_oca
   - account_asset_management
-odoo_db_image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+odoo_db_image: postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
 odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
 odoo_db_container_data_dir: /var/lib/postgresql/data
 odoo_require_existing_database: true
@@ -274,14 +310,12 @@ server_tailscale_enabled: true
 # exit node and use the tailnet DNS configuration to receive Pi-hole filtering.
 server_tailscale_advertise_exit_node: true
 pihole_policy_import_enabled: true
-# Pi-hole runs in a container that may not see LAN MAC addresses. Keep the
-# replacement HP's current address here until its router DHCP reservation is
-# transferred to 192.168.1.41; the MAC alone did not match in testing.
+# Pi-hole runs in a container that may not see LAN MAC addresses. Use the HP's
+# reserved IP as well; the MAC alone did not match in testing.
 # The role removes Pi-hole's implicit Default-group link before assigning rules.
 pihole_kids_profile_enabled: true
 pihole_kids_profile_clients:
-  - 192.168.1.41
-  - 192.168.1.31
+  - "{{ hostvars['kidsbook'].ansible_host }}"
   - "e8:9e:b4:05:f2:a1"
 
 # Pi-hole local DNS records — short names every LAN client resolves via
@@ -373,12 +407,15 @@ server_reverse_proxy_published_ports:
 server_reverse_proxy_sites:
   - hostname: share.dinnizer.com
     upstream: share-note:3000
+    seed_monitor: true
+    monitor_path: /v1/ping
     basic_auth: true
     auth_provider: basic
     basic_auth_only_paths: [/v1/account/*]
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: notes.dinnizer.com
     upstream: notes-publish:80
+    seed_monitor: true
   - hostname: auth.dinnizer.com
     upstream: authelia:9091
   - hostname: aumenuilya.fr
@@ -433,6 +470,14 @@ server_reverse_proxy_sites:
     upstream: odoo:8069
     basic_auth: true
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
+  - hostname: "{{ odoo_test_hostname }}"
+    upstream: odoo-test:8069
+    enabled: "{{ odoo_test_enabled and odoo_test_publish }}"
+    seed_monitor: true
+    # Kuma cannot resolve services on the isolated sandbox network.
+    monitor_internal: false
+    basic_auth: true
+    basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: frigate.dinnizer.com
     upstream: https://frigate:8971
     upstream_tls_insecure_skip_verify: true
@@ -466,10 +511,14 @@ server_reverse_proxy_sites:
   - hostname: "{{ nextcloud_eurooffice_hostname }}"
     upstream: "{{ nextcloud_eurooffice_container_name }}:80"
     enabled: "{{ nextcloud_eurooffice_enabled }}"
+    seed_monitor: true
+    monitor_path: /welcome/
   - hostname: www.dinnizer.com
     upstream: dinnizer-website:80
   - hostname: ai.dinnizer.com
     upstream: "http://{{ opencode_lan_ip | default('192.168.1.100') }}:4096"
+    seed_monitor: true
+    monitor_internal: true
     # Same shared Caddy basic-auth as the other admin dashboards (pdf.dinnizer.com,
     # etc.). Defense-in-depth: the opencode systemd unit also
     # exports OPENCODE_SERVER_PASSWORD from a user-only EnvironmentFile, so even
@@ -562,6 +611,7 @@ nextcloud_eurooffice_hostname: office.dinnizer.com
 aumenuilya_backup_root: /mnt/SSD_1TO/BackUp/Mimi/AuMenuIlYA
 aumenuilya_old_url: http://www.aumenuilya.fr
 aumenuilya_public_url: https://www.aumenuilya.fr
+aumenuilya_wordpress_image: wordpress:php8.2-apache@sha256:c3787f8352afae7d454f6dbd74c4b24fd4d1e4b748ee3f98ab2e42965e5e9919
 frigate_camera_path: /dev/video0
 frigate_devices:
   - /dev/video0:/dev/video0
@@ -631,16 +681,15 @@ jellyfin_media_volumes:
 jellyfin_excluded_media_paths:
   - /data/Pictures
 
-# Receive state pushed by other hosts (currently raspi's trading agent) so the
+# Receive state and personal files pushed by other hosts so the
 # existing Borg job carries it off-site. See roles/server/tasks/backup_inbox.yml.
 backup_inbox_enabled: true
 backup_inbox_clients:
   - name: raspi
     public_key_file: files/backup/raspi-trading-agent.pub
-  # Root on Kidsbook owns this key. rrsync limits it to writes in this directory;
-  # it cannot obtain a shell or read any backup data from serverannah.
-  - name: kidsbook
-    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMji6KV3bnKwqExKrlTHgExcB8SR9olpNHrw/AjjWZkw kidsbook-backup"
+  # The HP mirrors to its own inbox; the retired MacBook's key was revoked.
+  - name: kidsbook-hp
+    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM+2ZtUwIdS2xwFNoZvIPP0ceACVHEzHxHMY+vRbHcQJ kidsbook-backup"
 
 # Serve the trading agent's daily page from the backup inbox.
 server_trader_dashboard_enabled: true

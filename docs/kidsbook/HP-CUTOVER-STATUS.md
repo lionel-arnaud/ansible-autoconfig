@@ -1,10 +1,17 @@
 # Kidsbook HP cutover status
 
-Snapshot: 2026-12-03. Check current state before acting; this is a working
-checklist, not authorization to modify the original MacBook before cutover.
-See `REPLACEMENT.md` for the general replacement runbook.
+Cutover completed on 2026-12-16. The HP is the only active Kidsbook and uses
+`kidsbook` for its hostname, Ansible inventory name and ScreenGuard display
+name. The MacBook is retired; its offline ScreenGuard record was kept for
+history. See [the replacement runbook](REPLACEMENT.md) for the current setup.
 
-## Remaining work
+Serverannah's playbook authorizes the HP's backup key for `kidsbook-hp/`.
+The retired MacBook's key was revoked and its original `kidsbook/` inbox was
+deleted after the first HP backup was verified.
+
+## Pre-cutover checklist (snapshot from 2026-12-03)
+
+The checklist below records what was open during the trial.
 
 - [ ] Test the Space Mission GUI in a graphical session. The source copy was
   checksum-verified and separate fresh Oscar and Romy test profiles are in

@@ -66,6 +66,25 @@
       tags:
         - workstation_mailto
 
+    - name: Gather OS facts for a targeted aerc run
+      ansible.builtin.setup:
+        gather_subset:
+          - "!all"
+          - distribution
+      when:
+        - workstation_aerc_enabled | bool
+        - ansible_facts.os_family is not defined
+      tags:
+        - workstation_aerc
+
+    - name: Configure aerc for the desktop user
+      ansible.builtin.import_tasks: aerc.yml
+      when:
+        - workstation_aerc_enabled | bool
+        - ansible_facts.os_family == "Archlinux"
+      tags:
+        - workstation_aerc
+
     - name: Configure the Omarchy calendar clock
       ansible.builtin.import_tasks: omarchy_calendar.yml
       when: workstation_omarchy_calendar_enabled | default(false) | bool

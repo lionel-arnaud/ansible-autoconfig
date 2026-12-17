@@ -1,0 +1,28 @@
+[ui]
+dirlist-tree = true
+threading-enabled = true
+styleset-name = catppuccin
+{% if workstation_aerc_click_links | bool %}
+mouse-enabled = true
+{% endif %}
+
+[viewer]
+alternatives = text/html,text/plain
+
+[compose]
+editor = {{ workstation_aerc_editor }}
+edit-headers = true
+
+[multipart-converters]
+text/html = pandoc --sandbox -f commonmark -t html
+
+[filters]
+text/plain = colorize
+{% if workstation_aerc_click_links | bool %}
+text/html = ! env W3M_DIR={{ (workstation_aerc_config ~ '/w3m') | quote }} /usr/lib/aerc/filters/html
+{% else %}
+text/html = ! html
+{% endif %}
+text/calendar = calendar
+message/delivery-status = colorize
+message/rfc822 = colorize

@@ -1,0 +1,38 @@
+---
+# Kuma's monitor API is unofficial. Keep it out of unattended deployments.
+- name: Add missing Uptime Kuma monitors from the reverse proxy inventory
+  vars:
+    kuma_seed_sites: >-
+      {{ server_reverse_proxy_sites | selectattr('seed_monitor', 'defined')
+         | selectattr('seed_monitor') | list }}
+  ansible.builtin.command:
+    argv:
+      - flock
+      - --timeout
+      - "60"
+      - /run/lock/autoconfig-kuma-monitors.lock
+      - docker
+      - run
+      - --rm
+      - -i
+      - --network
+      - "{{ uptime_kuma_network_name }}"
+      - --mount
+      - type=bind,src=/etc/ansible/secrets/uptime-kuma-credentials,dst=/etc/ansible/secrets/uptime-kuma-credentials,readonly
+      - python:3.12-slim
+      - sh
+      - -ec
+      - |
+        pip install --quiet --disable-pip-version-check uptime-kuma-api2==2.11.2 PyYAML==6.0.3
+        exec python - "$@"
+      - kuma-seeder
+      - --url
+      - "http://{{ uptime_kuma_container_name }}:{{ uptime_kuma_port }}"
+      - --sites-json
+      - "{{ kuma_seed_sites | to_json }}"
+      - --use-default-notifications
+    stdin: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/scripts/helpers/seed-uptime-kuma.py') }}"
+    expand_argument_vars: false
+  register: kuma_seed_result
+  changed_when: kuma_seed_result.stdout_lines | select('match', '^  created  ') | list | length > 0
+  when: kuma_seed_sites | length > 0

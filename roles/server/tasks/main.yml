@@ -248,6 +248,17 @@
     - server
     - odoo
 
+- name: Deploy the isolated Odoo test instance
+  ansible.builtin.import_tasks: odoo-test.yml
+  when:
+    - server_odoo_enabled | bool
+    - odoo_manage_runtime | bool
+    - odoo_test_enabled | bool
+  tags:
+    - server
+    - odoo
+    - odoo_test
+
 - name: Deploy the game timer
   ansible.builtin.import_tasks: game_timer.yml
   when: server_game_timer_enabled | default(false)
@@ -300,6 +311,15 @@
   tags:
     - server
     - uptime_kuma
+
+- name: Seed selected Uptime Kuma monitors on demand
+  ansible.builtin.import_tasks: uptime_kuma_monitors.yml
+  when:
+    - server_uptime_kuma_enabled | default(false) | bool
+    - "'uptime_kuma_monitors' in ansible_run_tags"
+  tags:
+    - never
+    - uptime_kuma_monitors
 
 - name: Check whether Nextcloud storage is available
   ansible.builtin.import_tasks: nextcloud_preflight.yml

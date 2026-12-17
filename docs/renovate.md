@@ -82,9 +82,11 @@ token without considering that trade-off. See the
 [Renovate GitHub permission documentation](https://docs.renovatebot.com/modules/platform/github/#permissions).
 
 The custom managers cover numeric Docker image tags in role defaults,
-PostgreSQL and MariaDB image overrides in extensionless `host_vars` files, and
-the lazydocker release pin. Host overrides get separate branches from role
-defaults; review which value actually applies to each host before merging.
+PostgreSQL, MariaDB, Odoo and WordPress image overrides in extensionless
+`host_vars` files, and the lazydocker release pin. Host overrides get separate
+branches from role defaults. On Serverannah, Renovate can automerge digest
+updates for production Odoo `19.0` and AuMenuIlYA WordPress `php8.2-apache`
+without changing either tag.
 Renovate's other built-in managers may cover additional
 repository dependencies. Moving tags such as `latest`, `stable`, and `alpine`
 are not version proposals: whether they update depends on the relevant pull

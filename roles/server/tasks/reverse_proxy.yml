@@ -157,8 +157,9 @@
     restart: "{{ server_reverse_proxy_config.changed }}"
     restart_policy: unless-stopped
     published_ports: "{{ server_reverse_proxy_published_ports }}"
-    networks:
-      - name: "{{ server_reverse_proxy_network_name }}"
+    networks: >-
+      {{ [{'name': server_reverse_proxy_network_name}]
+         + ([{'name': odoo_test_network_name}] if odoo_test_enabled and odoo_test_publish else []) }}
     volumes:
       - "{{ server_reverse_proxy_config_dir }}/Caddyfile:/etc/caddy/Caddyfile:ro"
       - "{{ server_reverse_proxy_data_dir }}:/data"

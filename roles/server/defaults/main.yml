@@ -47,7 +47,7 @@ server_tailscale_screenguard_port: 8444
 # it separate from the browser dashboard so both have a stable root path.
 server_tailscale_screenguard_api_port: 8443
 server_screenguard_enabled: false
-screenguard_version: v0.10.25
+screenguard_version: v0.10.27
 screenguard_release_base_url: "https://github.com/adambie/screenguard/releases/download/{{ screenguard_version }}"
 screenguard_arch: x86_64
 screenguard_root_dir: /opt/screenguard
@@ -191,6 +191,9 @@ odoo_manage_runtime: true
 odoo_container_name: odoo
 odoo_image: odoo:19.0
 odoo_accounting_modules: []
+odoo_application_modules: []
+odoo_install_modules: "{{ (odoo_accounting_modules + odoo_application_modules) | unique }}"
+odoo_addon_sources: []
 odoo_db_container_name: odoo-db
 odoo_network_name: odoo-private
 odoo_db_image: postgres:17-alpine
@@ -207,6 +210,12 @@ odoo_db_name: postgres
 odoo_db_user: odoo
 odoo_database_name: dinnizer
 odoo_initialize_database: true
+odoo_test_enabled: false
+odoo_test_publish: false
+odoo_test_hostname: compta-test.dinnizer.com
+odoo_test_network_name: odoo-test-private
+odoo_test_root_dir: /opt/odoo-test
+odoo_test_addon_sources: []
 docuseal_secret_dir: /etc/ansible/secrets
 docuseal_db_password_file: "{{ docuseal_secret_dir }}/docuseal-db-password"
 docuseal_hostname: sign.dinnizer.com
@@ -365,7 +374,7 @@ dinnizer_cloudinary_url: ""
 server_excaliself_enabled: false
 excaliself_hostname: draw.dinnizer.com
 excaliself_container_name: excaliself
-excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.15.3
+excaliself_image: ghcr.io/maciekzygmunt/excaliself:0.18.0
 excaliself_db_container_name: excaliself-db
 excaliself_db_image: postgres:19-alpine
 excaliself_db_volume: excaliself-postgres
@@ -878,6 +887,9 @@ pihole_kids_profile_allow_regex:
   # only hostnames with Steam's `steamcloud` prefix rather than the providers'
   # broad domains.
   - '(^|\.)flathub\.org$'
+  # The Cave Story Flatpak downloads game data from www.cavestory.org,
+  # which redirects to www.cavestory.one. Both www names alias the apex.
+  - '^(www\.)?cavestory\.(org|one)$'
   - '(^|\.)steampowered\.com$'
   - '(^|\.)steamstatic\.com$'
   - '(^|\.)steamcontent\.com$'

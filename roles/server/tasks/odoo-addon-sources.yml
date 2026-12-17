@@ -1,0 +1,40 @@
+---
+- name: Create Odoo add-on and archive directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "0755"
+  loop:
+    - {path: "{{ odoo_stage_addons_dir }}", owner: "100", group: "101"}
+    - {path: "{{ odoo_stage_addon_cache }}", owner: root, group: root}
+
+- name: Download pinned Odoo add-on archives
+  ansible.builtin.get_url:
+    url: "https://codeload.github.com/{{ item.repository }}/tar.gz/{{ item.revision }}"
+    checksum: "sha256:{{ item.sha256 }}"
+    dest: "{{ odoo_stage_addon_cache }}/{{ odoo_stage_addon_archive }}.tar.gz"
+    owner: root
+    group: root
+    mode: "0600"
+  vars:
+    odoo_stage_addon_archive: "{{ item.repository.split('/') | last }}-{{ item.revision }}"
+  loop: "{{ odoo_stage_addon_sources }}"
+  loop_control:
+    label: "{{ item.repository }}@{{ item.revision }}"
+
+- name: Extract only the selected Odoo modules
+  ansible.builtin.unarchive:
+    src: "{{ odoo_stage_addon_cache }}/{{ odoo_stage_addon_archive }}.tar.gz"
+    dest: "{{ odoo_stage_addons_dir }}"
+    remote_src: true
+    include: "{{ item.modules | map('regex_replace', '^', odoo_stage_addon_archive + '/') | list }}"
+    extra_opts: [--strip-components=1, --same-permissions]
+    owner: root
+    group: root
+  vars:
+    odoo_stage_addon_archive: "{{ item.repository.split('/') | last }}-{{ item.revision }}"
+  loop: "{{ odoo_stage_addon_sources }}"
+  loop_control:
+    label: "{{ item.repository }}@{{ item.revision }}"

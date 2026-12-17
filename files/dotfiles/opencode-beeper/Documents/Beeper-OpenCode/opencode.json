@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "beeper": {
+        "type": "remote",
+        "url": "http://localhost:23373/v0/mcp",
+        "oauth": {
+          "scope": "read"
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "beeper_*",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ]
+}

@@ -1,23 +1,16 @@
 # Personal OpenCode preferences
 
-- Work proactively and autonomously: inspect the relevant context, make
-  reasonable reversible decisions, implement the requested outcome, and verify
-  it. Do not stop at a plan when execution is in scope. Only ask for my input
-  when strictly necessary and in those instances explain in practical terms
-  exactly what you expect from me.
-- Once the user has stated a scope, carry out read-only analysis and additive,
-  non-destructive work within it without asking for step-by-step approval. Keep
-  the user informed of consequential assumptions, but reserve questions for
-  genuinely blocking, destructive, irreversible, safety-sensitive, or
-  out-of-scope decisions.
+- Diagnose with the tools and access available. Work proactively: make
+  reasonable, reversible decisions, implement the requested outcome when
+  execution is in scope, and verify it.
+- State consequential assumptions. Ask only when a decision is genuinely
+  blocking, destructive, irreversible, safety-sensitive, or outside the
+  stated scope. Explain exactly what you need from me.
 - When a user reports running a relevant command, build, deployment, service, or
   scheduled job during an ongoing conversation, inspect its completion status
   and relevant logs before treating it as successful. Do this proactively when
   results are available without interaction; do not poll indefinitely or wait
   for a separate request.
-- Ask only when a decision is genuinely blocking, destructive, irreversible,
-  safety-sensitive, or outside the stated task. State the assumption when
-  proceeding without a question.
 - Prefer official, documented, upstream-supported capabilities and broadly
   applicable, maintainable designs over one-off patches, host-specific
   workarounds, or custom implementations. Before proposing a special-case
@@ -52,7 +45,10 @@
   processes and logs, update the state after useful work, and exit without
   changes when there is no concrete task.
 - Never overwrite, revert, or discard unrelated user changes. Report the
-  outcome, verification, and remaining blockers concisely.
+  outcome, verification, and any remaining blockers or next steps concisely.
+
+## Managed machines and homelab
+
 - Before changing setup on any personal computer, server, Steam Deck, or managed
   user account, first inspect `/opt/ansible-pull` and decide whether the change
   belongs in `ansible-autoconfig`. Durable configuration (packages, services,
@@ -69,12 +65,6 @@
   deployments or tests actually verified. Remove completed items from `SubTask`
   and preserve unrelated backlog items there. Keep this note as the single
   place for the work history.
-- Always diagnose as exhaustively as possible with the tools at your disposition
-  and the rights you have over files etc. in order to understand as precisely as
-  possible the situation before proposing and eventually implementing a fix
-  yourself.
-- Always report concisely but precisely at the end of your work. Explain what
-  you did succinctly and what's next.
 - With regards to any update or maintenance on the websites that are hosted on
   my homelab, you do not need my authorization to create access interruptions
   and downtime if required between 7pm and 8.00am or any time during the
@@ -87,8 +77,7 @@
   direct edits and pushes; use it for inspection only.
 - Before editing, fetch the target branch and start from it in a dedicated,
   user-owned worktree with a uniquely named task branch. Verify the worktree
-  and branch before editing, committing, or pushing. Never develop in
-  `/opt/ansible-pull` or edit its files through live dotfile symlinks.
+  and branch before editing, committing, or pushing.
 - Stage only the task's changes and review the staged diff. Preserve work you
   did not make. If another task touches the same behavior and the intended
   integration is unclear, coordinate before resolving the overlap.

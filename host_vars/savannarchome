@@ -6,6 +6,13 @@ syncthing_extra_folders:
     label: Biomemory — Obsidian
     path: /home/lion/Documents/Obsidian/Biomemory
     peers: []
+  - id: couple-obsidian
+    label: Couple — Obsidian
+    path: /home/lion/Documents/Obsidian/Couple
+    peers:
+      - deviceID: LEEB4DO-V7Z2LSY-MOV4GAQ-LG4Y54Q-D5WON2B-TE5ITQI-CIAJ3KB-SV5OJAX
+        name: serverannah
+        addresses: [dynamic]
 # Production Omarchy/Arch workstation. Runs the playbook locally (no SSH hop).
 ansible_connection: local
 ansible_user: lion
@@ -21,6 +28,9 @@ workstation_cli_enabled: true
 base_clamav_freshclam_enabled: true
 workstation_dotfiles_enabled: true
 workstation_mailto_desktop_id: org.mozilla.Thunderbird.desktop
+workstation_aerc_enabled: true
+workstation_aerc_editor: nvim
+workstation_aerc_click_links: true
 workstation_espanso_enabled: true
 workstation_keyd_enabled: true
 workstation_isabe_windows_status_enabled: true
@@ -29,7 +39,7 @@ workstation_isabe_windows_status_enabled: true
 workstation_astronomical_nightlight_enabled: true
 workstation_astronomical_nightlight_latitude: 48.8566
 workstation_astronomical_nightlight_longitude: 2.3522
-workstation_astronomical_nightlight_temperature: 4000
+workstation_astronomical_nightlight_temperature: 3500
 autoconfig_fleet_controller_enabled: true
 autoconfig_fleet_controller_targets:
   - name: serverannah
@@ -41,9 +51,9 @@ autoconfig_fleet_controller_targets:
     user: lion
     known_host: "raspi,192.168.1.99 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAFcjgjopTvRIQydKF0LbaAGHqpvDAO38CJjNNf5E4+W"
   - name: kidsbook
-    hostname: 192.168.1.41
-    user: daddy
-    known_host: "kidsbook,192.168.1.41 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8Ta0lhNxazlok+M2zsEAPV5h14JdbI/8tZDQpqmRxc"
+    hostname: "{{ hostvars['kidsbook'].ansible_host }}"
+    user: "{{ hostvars['kidsbook'].ansible_user }}"
+    known_host: "kidsbook,{{ hostvars['kidsbook'].ansible_host }} {{ hostvars['kidsbook'].kidsbook_ssh_host_key }}"
   - name: pixel-debian
     hostname: pixel-debian.tail05362d.ts.net
     user: droid
@@ -93,6 +103,7 @@ dotfiles_stow_packages:
   - claude
   - ssh
   - opencode
+  - opencode-beeper
   - tuios
   - nvim
   - git

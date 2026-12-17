@@ -6,24 +6,22 @@ hand.
 
 ## Before Replacing
 
-Status on 2026-12-07: the HP is named `kidsbook` and is reachable at
-`192.168.1.31`; its Wi-Fi MAC is `e8:9e:b4:05:f2:a1`. The parent reports
-reserving its DHCP address on the router; the reservation itself was not
-independently inspected. Pi-hole's restricted profile covers `192.168.1.31`
-and the MAC, but testing showed that the container could not identify the
-client by MAC alone. Verify the reservation is for `192.168.1.31`, especially
-after a renewal; if it differs, update the inventory and Pi-hole client list.
-Avoid running the old machine under the same hostname while both are online.
+The HP is the active `kidsbook` at `192.168.1.31`; its Wi-Fi MAC is
+`e8:9e:b4:05:f2:a1`. The MacBook was retired after the December 2026 cutover.
+Pi-hole's restricted profile covers the IP and the MAC; the container could
+not identify the client by MAC alone. Verify that DHCP still assigns the
+reserved IP, especially after a renewal. Avoid running two machines under the
+same hostname while both are online.
 
 1. Ensure the backup job has completed successfully and restore a sample file.
 2. Record the new machine's Wi-Fi MAC address and update its DHCP reservation to
-   `192.168.1.41` if the existing SSH alias is to remain unchanged.
+   `192.168.1.31` to keep the current address. If it changes, update
+   `host_vars/kidsbook`, the vaulted laptop SSH alias and the Pi-hole MAC entry.
 3. Keep the hostname `kidsbook`. The Ansible inventory and the self-managing
    pull use that name.
 4. Copy any data outside the managed setup: home directories, browser profiles,
    Steam libraries and saves, school files, and desktop preferences.
-5. Confirm the current time limits with `timekpra --status` for `oscar` and
-   `romy`.
+5. In ScreenGuard, check the existing profiles and limits for Oscar and Romy.
 
 ## Install The Replacement
 
@@ -34,7 +32,8 @@ Avoid running the old machine under the same hostname while both are online.
 3. Set the hostname to `kidsbook`, join the home Wi-Fi, enable OpenSSH, and add
    the homelab public key to `/home/daddy/.ssh/authorized_keys`.
 4. Confirm the host key fingerprint from the local console before replacing the
-   `kidsbook` entry in the controller's `known_hosts` file.
+   `kidsbook_ssh_host_key` in `host_vars/kidsbook`. The fleet controllers use
+   this key when Ansible regenerates their SSH configuration.
 5. Run the repository bootstrap as root. It creates `/opt/ansible-pull` and
    installs the daily `autoconfig-pull` timer.
 
@@ -62,7 +61,7 @@ sudo ansible-playbook -i hosts --limit kidsbook local.yml
 sudo ansible-playbook -i hosts --limit kidsbook local.yml --tags kids_verify
 ```
 
-4. Confirm `timekpr.service`, `autoconfig-pull.timer`, and
+4. Confirm `screenguard-agent.service`, `autoconfig-pull.timer`, and
    `kidsbook-backup.timer` are all active and enabled.
 5. Confirm the ntfy test reaches the existing serverannah channel.
 
@@ -70,10 +69,18 @@ sudo ansible-playbook -i hosts --limit kidsbook local.yml --tags kids_verify
 sudo /usr/local/sbin/autoconfig-notify "Kidsbook test" default "Notification path is working"
 ```
 
-6. A replacement generates a new restricted backup key. Add its public key to
-   `backup_inbox_clients` on serverannah before enabling the backup timer.
-7. Sign in as each child, check their permitted hours and budget, and test one
-   learning app and one game.
+6. A replacement generates a new restricted backup key. Read its public key
+   with `sudo cat /etc/kidsbook-backup/backup_key.pub` on the replacement.
+   In Serverannah's `backup_inbox_clients`, replace the retired machine's
+   authorization with the new key and a new inbox name. The destination on
+   Kidsbook remains `.`: Serverannah selects the inbox based on the key.
+   The backup uses `rsync --delete`, so use a separate inbox to retain the
+   previous machine's files. Verify a successful backup and sample restore.
+7. In ScreenGuard, confirm the new agent is online and both existing child
+   profiles are assigned to it. Give the active agent the display name
+   `kidsbook` and label any retained offline predecessor as retired. Sign in as
+   each child, check permitted hours and budget, and test a learning app and a
+   game.
 8. Restore the backed-up user data, then verify SSH with `ssh kidsbook`.
 
 ## Deliberate Decisions
