@@ -16,6 +16,11 @@ kids_keyboard_variant: mac
 # Use the existing ScreenGuard server for time limits. DNS is configured
 # separately from ScreenGuard on each household's network.
 kids_screenguard_enabled: true
+# The agent stays on its current server URL until Tailscale is enrolled and
+# the private path to the server is verified.
+kids_tailscale_enabled: true
+tailscale_apt_distribution: ubuntu
+tailscale_apt_release: noble
 
 kids_apt_learning:
   - gcompris-qt
@@ -27,13 +32,17 @@ kids_apt_learning:
   - thonny
   - tuxmath
   - tuxpaint
+  - tuxtype
 kids_apt_games:
   - gnome-chess
   - numptyphysics
 kids_steam_enabled: false
 kids_gamemode_enabled: false
 kids_gamemode_packages: [gamemode, gamemode-daemon]
-kids_flatpak_enabled: false
+# Match the Scratch 3 editor on Kidsbook without installing its Flatpak games.
+kids_flatpak_enabled: true
+kids_flatpak_apps:
+  - edu.mit.Scratch
 
 # Like Kidsbook, use the Mint repositories and keep adult workstation extras off.
 base_starship_prompt_enabled: false

@@ -55,6 +55,12 @@
   when: kids_screenguard_enabled | default(false)
   tags: [kids, kids_screenguard]
 
+- name: Install Tailscale for private access to the family server
+  ansible.builtin.import_role:
+    name: tailscale_client
+  when: kids_tailscale_enabled | default(false) | bool
+  tags: [kids, kids_tailscale]
+
 - name: Enforce the Pi-hole DNS path
   ansible.builtin.import_tasks: network.yml
   when: kids_dns_enforcement_enabled | default(false)

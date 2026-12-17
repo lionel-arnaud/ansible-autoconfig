@@ -2,7 +2,7 @@
 - name: Install the Tailscale archive signing key
   ansible.builtin.get_url:
     url: >-
-      https://pkgs.tailscale.com/stable/{{ ansible_distribution | lower }}/{{ ansible_distribution_release }}.noarmor.gpg
+      https://pkgs.tailscale.com/stable/{{ tailscale_apt_distribution }}/{{ tailscale_apt_release }}.noarmor.gpg
     dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
     owner: root
     group: root
@@ -12,8 +12,8 @@
   ansible.builtin.apt_repository:
     repo: >-
       deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg]
-      https://pkgs.tailscale.com/stable/{{ ansible_distribution | lower }}
-      {{ ansible_distribution_release }} main
+      https://pkgs.tailscale.com/stable/{{ tailscale_apt_distribution }}
+      {{ tailscale_apt_release }} main
     filename: tailscale
     state: present
 
