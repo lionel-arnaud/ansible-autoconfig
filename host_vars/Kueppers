@@ -13,6 +13,10 @@ kids_managed_users: >-
 kids_keyboard_layout: fr
 kids_keyboard_variant: mac
 
+# Use the existing ScreenGuard server for time limits. DNS is configured
+# separately from ScreenGuard on each household's network.
+kids_screenguard_enabled: true
+
 kids_apt_learning:
   - gcompris-qt
   - hunspell-fr
