@@ -46,6 +46,7 @@ workstation_ufw_port_rules:
 workstation_ssh_authorized_keys: []
 workstation_ssh_aliases: []
 
+workstation_cli_extra_packages: []
 # Arch/Omarchy and Debian (trixie+) CLI/TUI tooling. Debian names differ where
 # noted: github-cli -> gh, fd -> fd-find (binary is fdfind on Debian).
 workstation_cli_packages_by_family:

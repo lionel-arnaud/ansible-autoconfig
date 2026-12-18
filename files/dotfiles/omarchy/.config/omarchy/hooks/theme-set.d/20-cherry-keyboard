@@ -1,0 +1,25 @@
+#!/bin/bash
+
+keyboard_usb_id=046a:00de
+keyboard_name='G80-3000N FL RGB'
+color_file="$HOME/.local/state/omarchy/current/theme/keyboard.rgb"
+
+# Skip device detection entirely when the laptop is away from the keyboard.
+command -v openrgb >/dev/null || exit 0
+lsusb -d "$keyboard_usb_id" >/dev/null 2>&1 || exit 0
+
+# Rapid theme switches can overlap. Read the current color after locking.
+exec 9>"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/omarchy-cherry-keyboard.lock" || exit 1
+flock -w 10 9 || exit 1
+[[ -r $color_file ]] || exit 0
+color=$(<"$color_file")
+color=${color#\#}
+[[ $color =~ ^[[:xdigit:]]{6}$ ]] || exit 0
+
+if ! output=$(timeout 8s openrgb --noautoconnect --device "$keyboard_name" \
+    --mode Static --color "$color" 2>&1); then
+  # A disconnect after the initial USB check is also normal.
+  lsusb -d "$keyboard_usb_id" >/dev/null 2>&1 || exit 0
+  printf 'CHERRY theme color (%s): OpenRGB failed.\n%s\n' "$color" "$output" >&2
+  exit 1
+fi

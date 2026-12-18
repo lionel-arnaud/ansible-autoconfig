@@ -25,6 +25,10 @@ workstation_enabled: true
 workstation_private_efi_mount_enabled: true
 workstation_disk_swap_size_gib: 16
 workstation_cli_enabled: true
+# The Omarchy theme hook uses lsusb to skip OpenRGB when the CHERRY is absent.
+workstation_cli_extra_packages:
+  - openrgb
+  - usbutils
 base_clamav_freshclam_enabled: true
 workstation_dotfiles_enabled: true
 workstation_mailto_desktop_id: org.mozilla.Thunderbird.desktop
