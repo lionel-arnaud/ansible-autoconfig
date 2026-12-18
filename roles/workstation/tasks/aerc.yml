@@ -12,6 +12,7 @@
       - pandoc-cli
       - python-html2text
       - w3m
+      - wl-clipboard
       - xdg-utils
     state: present
 
@@ -116,7 +117,7 @@
         - section: view
           key: Ra
           command: >-
-            :unmark -a<Enter>:pipe -m {{ (workstation_aerc_config ~ '/draft-with-opencode') | quote }}<Enter>
+            :unmark -a<Enter>:pipe -bm {{ (workstation_aerc_config ~ '/draft-with-opencode') | quote }}<Enter>
             # Draft with OpenCode
         - section: "compose::review"
           key: m
