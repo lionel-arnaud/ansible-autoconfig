@@ -128,6 +128,11 @@ workstation_rclone_gdrive_options:
   - full
   - --vfs-cache-max-age
   - 72h
+  # Warm directory listings in the background so Folio can search without
+  # listing each folder over the network. Drive's default 1m poll stays on.
+  - --vfs-refresh
+  - --dir-cache-time
+  - 24h
 
 # Chromium New Tab Page seeding.
 #
