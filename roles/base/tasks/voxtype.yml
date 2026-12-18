@@ -7,14 +7,14 @@
     group: "{{ dotfiles_user }}"
     mode: '0755'
 
-# The bundled config selects the multilingual base checkpoint, not base.en.
+# The bundled config selects the multilingual small checkpoint, not small.en.
 # Install the weights first so a failed download leaves the existing config usable.
-- name: Install the multilingual Whisper base checkpoint
+- name: Install the multilingual Whisper small checkpoint
   ansible.builtin.get_url:
     url: >-
-      https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin?download=true
-    checksum: sha256:60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe
-    dest: "{{ base_voxtype_model_dir }}/ggml-base.bin"
+      https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin?download=true
+    checksum: sha256:1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b
+    dest: "{{ base_voxtype_model_dir }}/ggml-small.bin"
     tmp_dest: "{{ base_voxtype_model_dir }}"
     owner: "{{ dotfiles_user }}"
     group: "{{ dotfiles_user }}"
@@ -82,13 +82,13 @@
       - config
       - set
       - whisper.model
-      - base
+      - small
   become: true
   become_user: "{{ dotfiles_user }}"
   changed_when: true
   when:
     - base_voxtype_config_model is not skipped
-    - base_voxtype_config_model.stdout | trim != 'base'
+    - base_voxtype_config_model.stdout | trim != 'small'
   notify: Restart running Voxtype
 
 - name: Merge shared Voxtype corrections into the local configuration
