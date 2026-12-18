@@ -53,8 +53,15 @@ trial continue to work.
   selected message's preview. `Page Down` / `Page Up` still page through the
   message list. The preview shortcuts require a message with an active pager.
 - Switch accounts with `Ctrl+n` / `Ctrl+p`, then press `C` to compose.
+  The Dinnizer tab has an orange accent. In a draft, use
+  `:switch-account Dinnizer` or `:switch-account Gmail` to change the sending
+  account and SMTP transport; editing `From:` alone leaves the transport as is.
   `:reply -q -A Dinnizer` or `:reply -q -A Gmail` replies using the named
   identity. Check the `From:` line on the review screen before sending.
+- On the review screen, `:attach -m` opens `fzf` in your home directory.
+  Mark files with `Tab` and confirm with Enter. aerc warns before sending
+  with an empty subject or when the body mentions an attachment in French or
+  English but none is attached.
 - Write Markdown in Neovim, save with `:wq`, and press `m` on the review
   screen to add formatted HTML alongside the plain-text version. This runs
   `:multipart text/html`; `:multipart -d text/html` removes the HTML part.
@@ -74,5 +81,5 @@ trial continue to work.
   subject search, or `:search -a invoice` to include message bodies.
   IMAP does not import Thunderbird's local folders, rules or address books.
 
-Restart aerc after changing its configuration, or run `:reload -B` to
-reload bindings alone.
+Run `:reload -C` to reload `aerc.conf` and its stylesets, or `:reload -B` to
+reload bindings alone. Restart aerc after changing account configuration.

@@ -9,12 +9,19 @@ styleset-name = catppuccin
 mouse-enabled = true
 {% endif %}
 
+[ui:account=Dinnizer]
+styleset-name = catppuccin,dinnizer
+
 [viewer]
 alternatives = text/html,text/plain
 
 [compose]
 editor = {{ workstation_aerc_editor }}
 edit-headers = true
+empty-subject-warning = true
+# Ignore quoted lines so a mention in the original message does not trigger a warning.
+no-attachment-warning = ^(?:[^>\r\n][^\r\n]*)?\b(ci[-‑ ]jointe?s?|pi[eè]ces?[[:blank:]]+jointes?|attach(?:ed|ing|ments?)|enclos(?:ed|ures?))\b
+file-picker-cmd = fd --type f --absolute-path . "$HOME" | fzf --multi --keep-right
 
 [multipart-converters]
 text/html = pandoc --sandbox -f commonmark -t html
