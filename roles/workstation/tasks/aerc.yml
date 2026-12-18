@@ -92,11 +92,14 @@
       register: workstation_aerc_default_bindings
       when: not (ansible_check_mode and workstation_aerc_directories.changed)
 
-    - name: Install the aerc OpenCode draft helper
+    - name: Install aerc command helpers
       ansible.builtin.copy:
-        src: aerc/draft-with-opencode
-        dest: "{{ workstation_aerc_config }}/draft-with-opencode"
+        src: "aerc/{{ item }}"
+        dest: "{{ workstation_aerc_config }}/{{ item }}"
         mode: "0700"
+      loop:
+        - draft-with-opencode
+        - preview-html
       when: not (ansible_check_mode and workstation_aerc_directories.changed)
 
     - name: Configure aerc inbox, viewer and review shortcuts
@@ -119,6 +122,11 @@
           command: >-
             :unmark -a<Enter>:pipe -bm {{ (workstation_aerc_config ~ '/draft-with-opencode') | quote }}<Enter>
             # Draft with OpenCode
+        - section: view
+          key: L
+          command: >-
+            :open -d {{ (workstation_aerc_config ~ '/preview-html') | quote }}<Enter>
+            # Preview HTML in Ladybird
         - section: "compose::review"
           key: m
           command: ":multipart text/html<Enter> # Render Markdown as HTML"

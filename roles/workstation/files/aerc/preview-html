@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+if [ "${TUIOS_ENV:-}" != 1 ]; then
+    printf '%s\n' 'Open aerc inside TUIOS running in Kitty to preview HTML mail.' >&2
+    exit 1
+fi
+
+# aerc can give an unnamed HTML part a .ehtml suffix, which Ladybird downloads.
+page=$(mktemp --suffix=.html)
+trap 'rm -f -- "$page"' EXIT
+cp -- "$1" "$page"
+
+# Wait for the popup to close before deleting its input file.
+tuios popup --wait --width 90% --height 90% -- \
+    unshare --map-root-user --net ladybird \
+    --temporary-profile --disable-scripting --headless=terminal "$page"
