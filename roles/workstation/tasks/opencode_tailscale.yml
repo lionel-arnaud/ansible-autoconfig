@@ -1,0 +1,53 @@
+---
+- name: Read the workstation's Tailscale status
+  ansible.builtin.command: tailscale status --json --peers=false
+  register: workstation_opencode_tailscale_status
+  changed_when: false
+  check_mode: false
+
+- name: Require an enrolled Tailscale node with HTTPS enabled
+  vars:
+    tailscale_status: "{{ workstation_opencode_tailscale_status.stdout | from_json }}"
+  ansible.builtin.assert:
+    that:
+      - tailscale_status.BackendState == 'Running'
+      - tailscale_status.Self.DNSName.rstrip('.') in (tailscale_status.CertDomains | default([], true))
+    fail_msg: Enroll this workstation in Tailscale and enable HTTPS certificates for the tailnet.
+
+- name: Read the existing Tailscale Serve configuration
+  ansible.builtin.command: tailscale serve status --json
+  register: workstation_opencode_serve_status
+  changed_when: false
+  check_mode: false
+
+- name: Configure the dedicated OpenCode HTTPS endpoint
+  vars:
+    tailscale_status: "{{ workstation_opencode_tailscale_status.stdout | from_json }}"
+    serve_config: "{{ workstation_opencode_serve_status.stdout | from_json }}"
+    serve_endpoint: "{{ tailscale_status.Self.DNSName.rstrip('.') }}:443"
+    serve_https_listener: "{{ serve_config.get('TCP', {}).get('443', {}) }}"
+    serve_handlers: "{{ serve_config.get('Web', {}).get(serve_endpoint, {}).get('Handlers', {}) }}"
+    opencode_upstream: "http://127.0.0.1:{{ workstation_opencode_tailscale_upstream_port }}"
+    opencode_handlers: "{{ {'/': {'Proxy': opencode_upstream}} }}"
+  block:
+    - name: Protect any existing Tailscale listener from being replaced
+      ansible.builtin.assert:
+        that:
+          - not serve_https_listener or serve_https_listener.HTTPS | default(false)
+          - not serve_handlers or serve_handlers == opencode_handlers
+        fail_msg: The workstation's Tailscale port 443 already has a different service.
+
+    # Serve persists this route in tailscaled, without changing OpenCode itself.
+    # The same command turns off Funnel if it was enabled on this OpenCode route.
+    - name: Enable the private OpenCode reverse proxy
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - serve
+          - --bg
+          - --https=443
+          - "{{ opencode_upstream }}"
+      changed_when: true
+      when: >-
+        serve_handlers != opencode_handlers
+        or serve_config.get('AllowFunnel', {}).get(serve_endpoint, false)
