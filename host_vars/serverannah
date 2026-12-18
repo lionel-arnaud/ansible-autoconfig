@@ -283,7 +283,7 @@ odoo_accounting_modules:
   - account_statement_import_camt
   - account_statement_import_file_reconcile_oca
   - account_asset_management
-odoo_db_image: postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+odoo_db_image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
 odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
 odoo_db_container_data_dir: /var/lib/postgresql/data
 odoo_require_existing_database: true
