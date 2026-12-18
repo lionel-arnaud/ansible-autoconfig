@@ -11,14 +11,14 @@ hl.on("hyprland.start", function()
 		hl.exec_cmd(launcher and launcher .. command or o.launch(command), { workspace = id .. " silent" })
 	end
 
-	launch_on_slot(1, "thunderbird")
-	-- Launch the selected desktop entry in an in-place UWSM scope so Chrome
-	-- stays a descendant of Hyprland's workspace-tagged process at login.
-	launch_on_slot(2, '"$(omarchy-cmd-default-browser)"', "uwsm app -t scope -- ")
+	-- In-place UWSM scopes keep these launches in Hyprland's
+	-- workspace-tagged process tree. Start Kitty independently so it
+	-- doesn't hand the window off to another Kitty process.
+	local scope = "uwsm app -t scope -- "
+	launch_on_slot(1, "kitty --single-instance=no tuios attach -c Default", scope)
+	launch_on_slot(2, '"$(omarchy-cmd-default-browser)"', scope)
 	launch_on_slot(3, "beeper")
-	-- `attach` without a name restores and attaches the most recently used
-	-- session. Session names are case-sensitive (the saved one is `Default`).
-	launch_on_slot(4, "alacritty -e tuios attach")
+	launch_on_slot(4, "chatgpt", scope)
 	launch_on_slot(6, "folio")
 	launch_on_slot(5, "obsidian")
 	-- Google Drive is mounted by the rclone-gdrive-mount systemd user service
