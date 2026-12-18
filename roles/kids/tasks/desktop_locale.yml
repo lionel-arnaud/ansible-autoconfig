@@ -1,0 +1,79 @@
+---
+- name: Install desktop translations
+  ansible.builtin.apt:
+    name: "{{ kids_desktop_language_packages }}"
+    state: present
+  when: kids_desktop_language_packages | length > 0
+
+- name: Generate the requested child desktop locale
+  community.general.locale_gen:
+    name: "{{ kids_desktop_locale }}"
+    state: present
+
+# Mint and Ubuntu AccountsService use this helper when applying SetLanguage.
+# Resolve the installed language spelling first so repeat pulls are idempotent.
+- name: Resolve the desktop language from the installed translations
+  ansible.builtin.command:
+    argv: [/usr/share/language-tools/language-validate, "{{ kids_desktop_locale }}"]
+  register: kids_desktop_language
+  changed_when: false
+  failed_when: >-
+    kids_desktop_language.rc != 0 or
+    kids_desktop_language.stdout.split('_')[0] != kids_desktop_locale.split('_')[0]
+
+- name: Find child accounts in AccountsService
+  ansible.builtin.command:
+    argv:
+      - busctl
+      - --json=short
+      - call
+      - org.freedesktop.Accounts
+      - /org/freedesktop/Accounts
+      - org.freedesktop.Accounts
+      - FindUserByName
+      - s
+      - "{{ item.name }}"
+  register: kids_desktop_accounts
+  changed_when: false
+  loop: "{{ kids_managed_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Apply language and formats to child accounts
+  vars:
+    kids_desktop_locale_settings:
+      - {property: Language, value: "{{ kids_desktop_language.stdout }}"}
+      - {property: FormatsLocale, value: "{{ kids_desktop_locale }}"}
+  block:
+    - name: Read current child account language preferences
+      ansible.builtin.command:
+        argv:
+          - busctl
+          - --json=short
+          - get-property
+          - org.freedesktop.Accounts
+          - "{{ (item.0.stdout | from_json).data[0] }}"
+          - org.freedesktop.Accounts.User
+          - "{{ item.1.property }}"
+      register: kids_desktop_account_preferences
+      changed_when: false
+      loop: "{{ kids_desktop_accounts.results | product(kids_desktop_locale_settings) | list }}"
+      loop_control:
+        label: "{{ item.0.item.name }}: {{ item.1.property }}"
+
+    - name: Update child account language preferences
+      ansible.builtin.command:
+        argv:
+          - busctl
+          - call
+          - org.freedesktop.Accounts
+          - "{{ (item.item.0.stdout | from_json).data[0] }}"
+          - org.freedesktop.Accounts.User
+          - "Set{{ item.item.1.property }}"
+          - s
+          - "{{ item.item.1.value }}"
+      changed_when: true
+      when: (item.stdout | from_json).data != item.item.1.value
+      loop: "{{ kids_desktop_account_preferences.results }}"
+      loop_control:
+        label: "{{ item.item.0.item.name }}: {{ item.item.1.property }}"

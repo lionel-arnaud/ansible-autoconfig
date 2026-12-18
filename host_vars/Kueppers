@@ -14,8 +14,12 @@ kids_groups: []
 kids_managed_users: >-
   {{ (lookup('ansible.builtin.file', '/etc/ansible/secrets/kueppers-users.yml')
       | from_yaml).kids_managed_users }}
-kids_keyboard_layout: fr
+kids_keyboard_layout: de
 kids_keyboard_variant: mac
+kids_desktop_locale: de_DE.UTF-8
+kids_desktop_language_packages:
+  - language-pack-de
+  - language-pack-gnome-de
 
 # Use the existing ScreenGuard server for time limits. DNS is configured
 # separately from ScreenGuard on each household's network.
@@ -49,6 +53,7 @@ kids_flatpak_apps:
   - edu.mit.Scratch
 kids_school_sites:
   - {id: webuntis, name: WebUntis, url: 'https://webuntis.com/'}
+  - {id: internet-abc, name: Internet-ABC, url: 'https://www.internet-abc.de/'}
   - {id: moodle, name: Moodle}
 kids_school_site_overrides_file: /etc/ansible/secrets/kueppers-school.yml
 
