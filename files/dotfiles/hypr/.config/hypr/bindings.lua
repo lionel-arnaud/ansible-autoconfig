@@ -70,11 +70,30 @@ for key, workspace in pairs(numpad_workspaces) do
   o.bind("SUPER + SHIFT + " .. key, "Move window to workspace " .. workspace, hl.dsp.window.move({ workspace = tostring(workspace) }))
 end
 
--- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Replacing Super+Ctrl+X keeps dictation from also opening Omarchy's Agents panel.
 if o.dictation_installed and o.dictation_installed() then
   o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
-  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end
+
+if not o.cmd_missing("voxtype") then
+  o.bind_hold("F9", "Start Voxtype (push-to-talk)", "omarchy dictation voxtype start",
+    "Stop Voxtype (push-to-talk)", "omarchy dictation voxtype stop")
+end
+
+if not o.cmd_missing("superwhisper") then
+  local right_alt_keys = { "ALT + Alt_R" }
+  local hold = { ignore_mods = true }
+  -- Keep Omarchy's AltGr behavior: hold alone to dictate, or chord to type.
+  if require("default.hypr.keyboard").altgr() then
+    table.insert(right_alt_keys, "ISO_Level3_Shift")
+    hold.long_press, hold.non_consuming = true, true
+  end
+
+  for _, key in ipairs(right_alt_keys) do
+    hl.unbind(key)
+    o.bind_hold(key, "Start Superwhisper (push-to-talk)", "omarchy dictation superwhisper start",
+      "Stop Superwhisper (push-to-talk)", "omarchy dictation superwhisper stop", hold)
+  end
 end
 
 -- The CHERRY keyboard has no microphone-mute media key. Keep the laptop's
