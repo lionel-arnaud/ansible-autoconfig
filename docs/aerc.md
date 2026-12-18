@@ -58,6 +58,12 @@ trial continue to work.
   account and SMTP transport; editing `From:` alone leaves the transport as is.
   `:reply -q -A Dinnizer` or `:reply -q -A Gmail` replies using the named
   identity. Check the `From:` line on the review screen before sending.
+- In the Neovim composer, type at least two characters of a name or email
+  address after `To:`, `Cc:` or `Bcc:` to search the local contacts. Use the
+  arrow keys to select a suggestion and Enter to insert its address. Separate
+  multiple recipients with a comma. The lookup uses `aerc/contacts.tsv` in
+  `$XDG_DATA_HOME` (normally `~/.local/share`), with each row containing an
+  email address, a tab, and a name. The contact list is local user data.
 - On the review screen, `:attach -m` opens `fzf` in your home directory.
   Mark files with `Tab` and confirm with Enter. aerc warns before sending
   with an empty subject or when the body mentions an attachment in French or
