@@ -108,6 +108,8 @@
         section: "{{ item.section }}"
         option: "{{ item.key }}"
         value: "{{ item.command }}"
+        state: "{{ item.state | default('present') }}"
+        exclusive: "{{ item.exclusive | default(true) }}"
         create: false
         backup: true
       loop:
@@ -117,6 +119,11 @@
         - section: messages
           key: "<C-u>"
           command: ':send-keys \<PgUp\><Enter>'
+        - section: messages
+          key: "<A-l>"
+          command: >-
+            :unmark -a<Enter>:pipe -bm {{ (workstation_aerc_config ~ '/preview-html') | quote }}<Enter>
+            # Preview HTML in Ladybird
         - section: view
           key: Ra
           command: >-
@@ -124,6 +131,13 @@
             # Draft with OpenCode
         - section: view
           key: L
+          state: absent
+          exclusive: false
+          command: >-
+            :open -d {{ (workstation_aerc_config ~ '/preview-html') | quote }}<Enter>
+            # Preview HTML in Ladybird
+        - section: view
+          key: "<A-l>"
           command: >-
             :open -d {{ (workstation_aerc_config ~ '/preview-html') | quote }}<Enter>
             # Preview HTML in Ladybird

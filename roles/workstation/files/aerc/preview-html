@@ -1,17 +1,56 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env python3
+"""Preview the HTML body of a message or the MIME part selected in aerc."""
 
-if [ "${TUIOS_ENV:-}" != 1 ]; then
-    printf '%s\n' 'Open aerc inside TUIOS running in Kitty to preview HTML mail.' >&2
-    exit 1
-fi
+import os
+import subprocess
+import sys
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-# aerc can give an unnamed HTML part a .ehtml suffix, which Ladybird downloads.
-page=$(mktemp --suffix=.html)
-trap 'rm -f -- "$page"' EXIT
-cp -- "$1" "$page"
 
-# Wait for the popup to close before deleting its input file.
-tuios popup --wait --width 90% --height 90% -- \
-    unshare --map-root-user --net ladybird \
-    --temporary-profile --disable-scripting --headless=terminal "$page"
+def read_html_body():
+    raw_message = sys.stdin.buffer.read()
+    if raw_message.startswith(b"From "):
+        sys.exit("Select a single message to preview.")
+
+    message = BytesParser(policy=policy.default).parsebytes(raw_message)
+    part = message.get_body(preferencelist=("html",))
+    if part is None:
+        sys.exit("This message has no HTML body to preview.")
+
+    payload = part.get_payload(decode=True)
+    try:
+        return payload.decode(part.get_content_charset() or "utf-8", errors="replace")
+    except LookupError:
+        return payload.decode("utf-8", errors="replace")
+
+
+def main():
+    if os.environ.get("TUIOS_ENV") != "1":
+        sys.exit("Open aerc inside TUIOS running in Kitty to preview HTML mail.")
+
+    with TemporaryDirectory(prefix="aerc-preview-") as directory:
+        # Ladybird treats aerc's .ehtml suffix as a download.
+        page = Path(directory) / "message.html"
+        if len(sys.argv) > 1:
+            page.write_bytes(Path(sys.argv[1]).read_bytes())
+        else:
+            # A BOM takes precedence over any original charset in the HTML.
+            page.write_text(read_html_body(), encoding="utf-8-sig")
+
+        # Wait for the popup to close before removing its input file.
+        return subprocess.run(
+            [
+                "tuios", "popup", "--wait", "--width", "90%", "--height", "90%", "--",
+                "unshare", "--map-root-user", "--net", "ladybird",
+                "--temporary-profile", "--disable-scripting", "--headless=terminal", str(page),
+            ],
+            stdin=subprocess.DEVNULL,
+            check=False,
+        ).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())
