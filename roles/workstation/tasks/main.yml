@@ -42,6 +42,12 @@
       tags:
         - workstation_firewall
 
+    - name: Publish the local OpenCode service privately through Tailscale
+      ansible.builtin.import_tasks: opencode_tailscale.yml
+      when: workstation_opencode_tailscale_upstream_port | default(0) | int > 0
+      tags:
+        - workstation_opencode_tailscale
+
     - name: Authorize designated LAN SSH clients
       ansible.builtin.import_tasks: ssh_access.yml
       when: workstation_ssh_authorized_keys | default([]) | length > 0
