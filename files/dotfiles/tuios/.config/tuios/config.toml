@@ -35,6 +35,8 @@ next_workspace = ["alt+tab"]
 prev_workspace = ["alt+shift+tab"]
 # Jump to the newest unseen agent completion without the leader.
 prefix_next_finished = ["alt+o"]
+# Open the agents view for questions and completed work.
+prefix_inbox = ["alt+i"]
 # Leave Ctrl+P to programs in panes (notably OpenCode). TUIOS's command
 # palette remains available through the leader: Ctrl+B, then P.
 command_palette = []
