@@ -1,0 +1,38 @@
+---
+- name: Install OpenSSH for maintenance
+  ansible.builtin.apt:
+    name: openssh-server
+    state: present
+
+- name: Authorize the maintenance keys for the existing adult administrator
+  ansible.posix.authorized_key:
+    user: "{{ kids_admin_user }}"
+    key: "{{ kids_maintenance_ssh_keys | join('\n') }}"
+    state: present
+
+- name: Require keys for SSH and limit logins to the administrator on private networks
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-kids-maintenance.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+    content: |
+      AllowUsers {{ kids_admin_user }}@10.0.0.0/8 {{ kids_admin_user }}@172.16.0.0/12 {{ kids_admin_user }}@192.168.0.0/16
+      AllowUsers {{ kids_admin_user }}@100.64.0.0/10 {{ kids_admin_user }}@fd7a:115c:a1e0::/48
+      AuthenticationMethods publickey
+      PermitRootLogin no
+  register: kids_maintenance_sshd_config
+
+- name: Enable the OpenSSH maintenance service
+  ansible.builtin.systemd_service:
+    name: ssh.service
+    enabled: true
+    state: "{{ 'reloaded' if kids_maintenance_sshd_config.changed else 'started' }}"
+
+- name: Configure on-demand sharing of the local desktop
+  ansible.builtin.include_tasks:
+    file: maintenance_desktop.yml
+    apply:
+      tags: [kids, kids_maintenance]
+  when: kids_maintenance_desktop_enabled

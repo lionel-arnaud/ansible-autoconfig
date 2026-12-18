@@ -47,6 +47,10 @@ kids_managed_users:
 # membership so parental tooling and games work.
 kids_admin_user: daddy
 kids_admin_extra_groups: [parent, gamers]
+# Additional adult accounts start locked. Set their passwords locally once.
+kids_additional_admin_users: []
+kids_maintenance_ssh_keys: []
+kids_maintenance_desktop_enabled: false
 
 # --- Legacy parental control cleanup (timekpr-next) ---------------------------
 # ScreenGuard is the sole time-limit authority.  Keep these values only so the
@@ -128,6 +132,8 @@ kids_apt_learning:
   - stellarium
 kids_apt_media:
   - vlc
+kids_school_sites: []
+kids_school_site_overrides_file: ""
 kids_apt_games:
   - supertux
   - supertuxkart

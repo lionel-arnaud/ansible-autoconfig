@@ -1,0 +1,13 @@
+[Unit]
+Description=Private socket for desktop maintenance over SSH
+
+[Socket]
+ListenStream=/run/kids-remote-desktop/vnc.sock
+SocketUser={{ kids_admin_user }}
+SocketMode=0600
+Accept=yes
+MaxConnections=1
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
