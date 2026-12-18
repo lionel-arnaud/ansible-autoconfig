@@ -32,6 +32,6 @@
 
 - name: Install workstation CLI/TUI packages
   ansible.builtin.package:
-    name: "{{ workstation_cli_packages_by_family[ansible_facts.os_family] }}"
+    name: "{{ workstation_cli_packages_by_family[ansible_facts.os_family] + workstation_cli_extra_packages }}"
     state: present
-  when: workstation_cli_packages_by_family[ansible_facts.os_family] | length > 0
+  when: (workstation_cli_packages_by_family[ansible_facts.os_family] + workstation_cli_extra_packages) | length > 0
