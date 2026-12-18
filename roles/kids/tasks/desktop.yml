@@ -1,5 +1,5 @@
 ---
-- name: Configure the system French keyboard layout
+- name: Configure the system keyboard layout
   ansible.builtin.template:
     src: keyboard.j2
     dest: /etc/default/keyboard
@@ -18,7 +18,7 @@
   loop_control:
     label: "{{ item.0.name }}: {{ item.1 }}"
 
-- name: Install French AZERTY session helper for child accounts
+- name: Install keyboard layout session helper for child accounts
   ansible.builtin.template:
     src: force-french-keyboard.sh.j2
     dest: "/home/{{ item.name }}/{{ kids_keyboard_helper_path }}"
@@ -29,7 +29,7 @@
   loop_control:
     label: "{{ item.name }}"
 
-- name: Start French AZERTY session helper for child accounts
+- name: Start keyboard layout session helper for child accounts
   ansible.builtin.template:
     src: force-french-keyboard.desktop.j2
     dest: "/home/{{ item.name }}/.config/autostart/force-french-keyboard.desktop"
@@ -39,3 +39,7 @@
   loop: "{{ kids_managed_users }}"
   loop_control:
     label: "{{ item.name }}"
+
+- name: Configure child session language and regional formats
+  ansible.builtin.import_tasks: desktop_locale.yml
+  when: kids_desktop_locale | length > 0
