@@ -260,6 +260,10 @@ odoo_muk_addon_source:
     - muk_web_theme
 odoo_addon_sources:
   - "{{ odoo_muk_addon_source }}"
+  - repository: OCA/timesheet
+    revision: 24ded29877facc95bb5f8964c396eb83971d2310
+    sha256: 40bbe70de0c71496f3140b78fa8d489dd708af372bf2724cd6184f03b4a552e3
+    modules: [hr_timesheet_time_control]
 odoo_test_addon_sources:
   - "{{ odoo_muk_addon_source }}"
   - repository: OCA/server-tools
@@ -269,6 +273,7 @@ odoo_test_addon_sources:
 odoo_application_modules:
   - project
   - hr_timesheet
+  - hr_timesheet_time_control
   - sale_management
   - sale_timesheet
   - muk_web_theme
