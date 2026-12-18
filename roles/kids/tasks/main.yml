@@ -36,6 +36,22 @@
   ansible.builtin.import_tasks: platform.yml
   tags: [kids, kids_platform]
 
+- name: Ensure additional adult accounts can administer the computer
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: [sudo]
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+  loop: "{{ kids_additional_admin_users }}"
+  tags: [kids, kids_users]
+
+- name: Configure remote maintenance
+  ansible.builtin.import_tasks: maintenance.yml
+  when: kids_maintenance_ssh_keys | length > 0
+  tags: [kids, kids_maintenance]
+
 - name: Configure child desktop sessions
   ansible.builtin.import_tasks: desktop.yml
   tags: [kids, kids_desktop]
@@ -74,6 +90,11 @@
 - name: Install learning and gaming applications
   ansible.builtin.import_tasks: apps.yml
   tags: [kids, kids_apps]
+
+- name: Add school websites to the application menu
+  ansible.builtin.import_tasks: school.yml
+  when: kids_school_sites | length > 0
+  tags: [kids, kids_apps, kids_school]
 
 # Run explicitly during a migration or after a significant platform change:
 # ansible-playbook local.yml --limit kidsbook --tags kids_verify

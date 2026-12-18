@@ -1097,6 +1097,33 @@ notes are filtered out. A failed build leaves the previous public site in place,
 so a failed unpublish must be retried. The builder is pinned to Quartz 5.5.0 and
 has no network access at publication time.
 
+### Kueppers laptop: maintenance and school websites
+
+- The laptop runs OpenSSH with the existing administrator's maintenance key.
+  SSH logins are limited to that administrator from private networks. Enroll the
+  laptop in Tailscale from its local admin session with `sudo tailscale up
+  --accept-dns=false`. Use its Tailscale address away from home; no router port
+  forwarding is needed. This is OpenSSH over Tailscale, so leave Tailscale SSH
+  disabled on the laptop.
+- To share the actual Linux Mint X11 desktop (including the login screen), run
+  `ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5909:/run/kids-remote-desktop/vnc.sock bilou@<laptop-tailscale-address>`,
+  then connect a VNC viewer to `127.0.0.1` on port `5909` (TigerVNC:
+  `vncviewer 127.0.0.1::5909`). The desktop service starts on demand from the
+  private socket; it has no network listener.
+- Set a password for the additional adult account from the existing local
+  admin session with `sudo passwd lenou` after the first pull. Later pulls leave
+  that password alone.
+- The application menu has a WebUntis school finder by default. To link directly
+  to the school's portals, set the relevant HTTPS URLs on the laptop in
+  `/etc/ansible/secrets/kueppers-school.yml` (root-owned, mode `0600`). The Moodle
+  launcher only appears when its school URL is set. Use the actual hostnames to
+  verify the portals against the laptop's DNS filter before handover.
+
+  ```yaml
+  webuntis: https://school.example/webuntis/
+  moodle: https://moodle.school.example/
+  ```
+
 ### Sharing a single Obsidian note
 
 The self-hosted Share Note service at `share.dinnizer.com` is separate from the

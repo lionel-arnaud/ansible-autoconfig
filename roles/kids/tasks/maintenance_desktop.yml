@@ -1,0 +1,24 @@
+---
+- name: Install the X11 desktop sharing server
+  ansible.builtin.apt:
+    name: x11vnc
+    state: present
+
+- name: Install the private socket and on-demand desktop sharing service
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - kids-remote-desktop.socket
+    - kids-remote-desktop@.service
+  register: kids_maintenance_desktop_units
+
+- name: Enable the private desktop sharing socket
+  ansible.builtin.systemd_service:
+    name: kids-remote-desktop.socket
+    daemon_reload: "{{ kids_maintenance_desktop_units.changed }}"
+    enabled: true
+    state: "{{ 'restarted' if kids_maintenance_desktop_units.changed else 'started' }}"

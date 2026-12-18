@@ -1,0 +1,60 @@
+---
+- name: Check for optional school URLs on the laptop
+  ansible.builtin.stat:
+    path: "{{ kids_school_site_overrides_file }}"
+  register: kids_school_site_config
+  when: kids_school_site_overrides_file | length > 0
+
+- name: Read optional school URLs from the laptop
+  ansible.builtin.slurp:
+    src: "{{ kids_school_site_overrides_file }}"
+  register: kids_school_site_contents
+  no_log: true
+  when: kids_school_site_config.stat.exists | default(false)
+
+- name: Load the local school URLs
+  ansible.builtin.set_fact:
+    kids_school_site_overrides: "{{ kids_school_site_contents.content | b64decode | from_yaml | default({}, true) }}"
+  no_log: true
+  when: kids_school_site_config.stat.exists | default(false)
+
+- name: Check school launcher URLs
+  ansible.builtin.assert:
+    that: kids_school_url is match('^https://[A-Za-z0-9][A-Za-z0-9./_~:?&=%+#@!(),;*-]*$')
+  vars:
+    kids_school_url: "{{ (kids_school_site_overrides | default({})).get(item.id, item.url | default('')) }}"
+  when: kids_school_url | length > 0
+  loop: "{{ kids_school_sites }}"
+
+- name: Ensure the system-wide application menu directory exists
+  ansible.builtin.file:
+    path: /usr/local/share/applications
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install school launchers with configured URLs
+  ansible.builtin.copy:
+    dest: "/usr/local/share/applications/kids-school-{{ item.id }}.desktop"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name={{ item.name }}
+      Exec=xdg-open "{{ kids_school_url | replace('%', '%%') }}"
+      Icon=applications-education
+      Categories=Education;
+  vars:
+    kids_school_url: "{{ (kids_school_site_overrides | default({})).get(item.id, item.url | default('')) }}"
+  when: kids_school_url | length > 0
+  loop: "{{ kids_school_sites }}"
+
+- name: Remove school launchers without a configured URL
+  ansible.builtin.file:
+    path: "/usr/local/share/applications/kids-school-{{ item.id }}.desktop"
+    state: absent
+  when: (kids_school_site_overrides | default({})).get(item.id, item.url | default('')) | length == 0
+  loop: "{{ kids_school_sites }}"

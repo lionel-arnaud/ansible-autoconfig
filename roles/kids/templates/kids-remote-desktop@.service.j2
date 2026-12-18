@@ -1,0 +1,10 @@
+[Unit]
+Description=Share the local X11 desktop with the maintenance administrator
+After=display-manager.service
+
+[Service]
+# Use the LightDM X11 cookie to share either the greeter or the active session.
+ExecStart=/usr/bin/x11vnc -norc -inetd -q -nopw -auth /run/lightdm/root/:0 -display :0 -noremote -novncconnect -input KM
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal

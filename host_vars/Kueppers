@@ -6,6 +6,10 @@ kids_enabled: true
 kids_desktop: cinnamon
 kids_admin_user: bilou
 kids_admin_extra_groups: []
+kids_additional_admin_users: [lenou]
+kids_maintenance_ssh_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN0nKWeN6L7/tWAez8aRUyZMtkov5qZ7OBX4FqN5tjaj
+kids_maintenance_desktop_enabled: true
 kids_groups: []
 kids_managed_users: >-
   {{ (lookup('ansible.builtin.file', '/etc/ansible/secrets/kueppers-users.yml')
@@ -43,6 +47,10 @@ kids_gamemode_packages: [gamemode, gamemode-daemon]
 kids_flatpak_enabled: true
 kids_flatpak_apps:
   - edu.mit.Scratch
+kids_school_sites:
+  - {id: webuntis, name: WebUntis, url: 'https://webuntis.com/'}
+  - {id: moodle, name: Moodle}
+kids_school_site_overrides_file: /etc/ansible/secrets/kueppers-school.yml
 
 # Like Kidsbook, use the Mint repositories and keep adult workstation extras off.
 base_starship_prompt_enabled: false
