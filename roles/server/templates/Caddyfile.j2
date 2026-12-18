@@ -3,8 +3,7 @@
     # configuration source: the Caddyfile managed by Ansible.
     admin off
     # Always emit the access log so the fail2ban caddy-basic-auth jail has a
-    # file to tail. Per-site basic_auth blocks override the output format to
-    # JSON, but the file itself is created here regardless of traffic shape.
+    # file to tail. Sites that enable access logging write JSON to this file.
     log {
         output file {{ server_reverse_proxy_access_log }}
     }
@@ -49,15 +48,17 @@ http://{{ site.hostname }} {
     # Tell browsers to stick to HTTPS for this host (HSTS).
     header Strict-Transport-Security "max-age={{ server_reverse_proxy_hsts_max_age }}"
 {% endif %}
-{% if site.basic_auth | default(false) %}
-{% set auth_provider = site.auth_provider | default(server_reverse_proxy_auth_provider) %}
-{% set auth_only_paths = site.basic_auth_only_paths | default([]) %}
-{% set has_auth_exceptions = site.basic_auth_except_paths | default([]) or site.basic_auth_bearer_api | default(false) or auth_only_paths %}
+{% if (site.basic_auth | default(false)) or (site.access_log | default(false)) %}
     log {
         output file {{ server_reverse_proxy_access_log }}
         format json
     }
 
+{% endif %}
+{% if site.basic_auth | default(false) %}
+{% set auth_provider = site.auth_provider | default(server_reverse_proxy_auth_provider) %}
+{% set auth_only_paths = site.basic_auth_only_paths | default([]) %}
+{% set has_auth_exceptions = site.basic_auth_except_paths | default([]) or site.basic_auth_bearer_api | default(false) or auth_only_paths %}
     # Protect admin-style dashboards exposed through public DNS.
 {% if has_auth_exceptions %}
     # Public collection paths (Umami) or independently authenticated machine

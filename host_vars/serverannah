@@ -518,11 +518,8 @@ server_reverse_proxy_sites:
     basic_auth_password_file: "{{ server_reverse_proxy_secret_dir }}/caddy-shared-password"
   - hostname: "{{ screenguard_public_hostname }}"
     upstream: "http://{{ screenguard_server_bind }}:{{ screenguard_webui_port }}"
-    basic_auth: true
-    auth_provider: basic
-    basic_auth_user: screenguard
-    # The Android app uses ScreenGuard's own login and bearer tokens.
-    basic_auth_except_paths: [/api/v1/*]
+    # The web UI and Android app use ScreenGuard's own authentication.
+    access_log: true
     blocked_paths: [/api/v1/auth/setup, /ws]
     routes:
       - path: /api/v1/*
