@@ -33,6 +33,8 @@ move_and_follow_9 = ["alt+shift+9", "alt+shift+ç"]
 [keybindings.global]
 next_workspace = ["alt+tab"]
 prev_workspace = ["alt+shift+tab"]
+# Jump to the newest unseen agent completion without the leader.
+prefix_next_finished = ["alt+o"]
 # Leave Ctrl+P to programs in panes (notably OpenCode). TUIOS's command
 # palette remains available through the leader: Ctrl+B, then P.
 command_palette = []
