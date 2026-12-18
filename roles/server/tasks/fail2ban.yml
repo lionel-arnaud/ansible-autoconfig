@@ -68,7 +68,7 @@
       ignoreregex =
   register: fail2ban_caddy_probe_filter
 
-- name: Install ScreenGuard API login fail2ban filter
+- name: Install ScreenGuard login fail2ban filter
   ansible.builtin.copy:
     dest: /etc/fail2ban/filter.d/screenguard-login.conf
     owner: root
@@ -80,10 +80,13 @@
       failregex = {{ fail2ban_screenguard_login_regex }}
       ignoreregex =
   vars:
+    # The web UI re-renders the login form with 200 on failure and
+    # redirects on success. Direct API clients receive a 401 on failure.
     fail2ban_screenguard_login_regex: >-
       (?x)^.*"remote_ip":"<HOST>".*"method":"POST",
       "host":"(?i:{{ fail2ban_screenguard_login_host | regex_escape }})\.?(?::[0-9]+)?",
-      "uri":"/api/v1/auth/login(?:\?[^"]*)?".*"status":401[,}].*$
+      "uri":(?:"/api/v1/auth/login(?:\?[^"]*)?".*"status":401|
+      "/login(?:\?[^"]*)?".*"status":200)[,}].*$
   when: fail2ban_screenguard_login_host | length > 0
   register: fail2ban_screenguard_login_filter
 
