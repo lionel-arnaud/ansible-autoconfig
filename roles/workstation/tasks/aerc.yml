@@ -91,7 +91,14 @@
       register: workstation_aerc_default_bindings
       when: not (ansible_check_mode and workstation_aerc_directories.changed)
 
-    - name: Configure aerc inbox and review shortcuts
+    - name: Install the aerc OpenCode draft helper
+      ansible.builtin.copy:
+        src: aerc/draft-with-opencode
+        dest: "{{ workstation_aerc_config }}/draft-with-opencode"
+        mode: "0700"
+      when: not (ansible_check_mode and workstation_aerc_directories.changed)
+
+    - name: Configure aerc inbox, viewer and review shortcuts
       community.general.ini_file:
         path: "{{ workstation_aerc_config }}/binds.conf"
         section: "{{ item.section }}"
@@ -106,6 +113,11 @@
         - section: messages
           key: "<C-u>"
           command: ':send-keys \<PgUp\><Enter>'
+        - section: view
+          key: Ra
+          command: >-
+            :unmark -a<Enter>:pipe -m {{ (workstation_aerc_config ~ '/draft-with-opencode') | quote }}<Enter>
+            # Draft with OpenCode
         - section: "compose::review"
           key: m
           command: ":multipart text/html<Enter> # Render Markdown as HTML"

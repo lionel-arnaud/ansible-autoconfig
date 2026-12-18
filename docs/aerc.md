@@ -58,6 +58,11 @@ trial continue to work.
   account and SMTP transport; editing `From:` alone leaves the transport as is.
   `:reply -q -A Dinnizer` or `:reply -q -A Gmail` replies using the named
   identity. Check the `From:` line on the review screen before sending.
+- Open an email and press `Ra` (uppercase `R`, then lowercase `a`) to draft
+  a reply with OpenCode V2 in a separate aerc tab. This clears any message
+  marks so the open email is used. It passes the subject and readable body
+  to your configured model, without attachments. Copy the draft, return to
+  the email, and press `Rr` to paste it into a reply you can edit and send.
 - In the Neovim composer, type at least two characters of a name or email
   address after `To:`, `Cc:` or `Bcc:` to search the local contacts. Use the
   arrow keys to select a suggestion and Enter to insert its address. Separate
