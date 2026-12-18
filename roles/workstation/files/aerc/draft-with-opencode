@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draft a reply to the single RFC 822 message piped from aerc."""
+"""Copy a reply draft for the single RFC 822 message piped from aerc."""
 
 import json
 import shutil
@@ -17,6 +17,9 @@ def main():
     opencode = shutil.which("opencode")
     if not opencode:
         sys.exit("Draft with OpenCode requires OpenCode V2 on aerc's PATH.")
+    wl_copy = shutil.which("wl-copy")
+    if not wl_copy:
+        sys.exit("Draft with OpenCode requires wl-copy on aerc's PATH.")
 
     raw_message = sys.stdin.buffer.read()
     if raw_message.startswith(b"From "):
@@ -63,7 +66,6 @@ def main():
         (workspace / "opencode.json").write_text(json.dumps(config), encoding="utf-8")
         attachment = workspace / "email.txt"
         attachment.write_text(f"Subject: {message.get('Subject', '')}\n\n{body}", encoding="utf-8")
-        print("Drafting with OpenCode…", flush=True)
         result = subprocess.run(
             [
                 opencode, "run", "--standalone", "--archived", "--agent", "aerc-draft",
@@ -71,9 +73,20 @@ def main():
             ],
             cwd=workspace,
             stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
             check=False,
         )
-    return result.returncode
+    if result.returncode:
+        return result.returncode
+    draft = result.stdout.decode("utf-8").strip()
+    if not draft:
+        sys.exit("OpenCode did not produce a reply draft.")
+
+    return subprocess.run(
+        [wl_copy, "--sensitive", "--type", "text/plain;charset=utf-8"],
+        input=draft.encode("utf-8"),
+        check=False,
+    ).returncode
 
 
 if __name__ == "__main__":
