@@ -3,7 +3,7 @@ odoo-addon-account-usability==19.0.1.1.0.5
 odoo-addon-account-financial-report==19.0.0.0.27.5
 odoo-addon-l10n-fr-mis-reports==19.0.1.0.0.2
 odoo-addon-account-reconcile-oca==19.0.1.2.3
-odoo-addon-account-statement-import-sheet-file==19.0.2.0.5
+odoo-addon-account-statement-import-sheet-file==19.0.2.0.6
 odoo-addon-account-statement-import-camt==19.0.1.0.0.10
 odoo-addon-account-statement-import-file-reconcile-oca==19.0.1.1.0
 odoo-addon-account-asset-management==19.0.1.0.5.5
