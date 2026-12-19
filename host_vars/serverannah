@@ -261,14 +261,21 @@ odoo_muk_addon_source:
     - muk_web_group
     - muk_web_refresh
     - muk_web_theme
+odoo_sequence_addon_source:
+  repository: OCA/server-ux
+  revision: b174d70a1c219eaf2a93920c22ea39d754b5274f
+  sha256: babed54b73ae58960cf96dcda683a115a8384cc95ee5a8877a743b3e9f923472
+  modules: [sequence_reset_period]
 odoo_addon_sources:
   - "{{ odoo_muk_addon_source }}"
+  - "{{ odoo_sequence_addon_source }}"
   - repository: OCA/timesheet
     revision: 24ded29877facc95bb5f8964c396eb83971d2310
     sha256: 40bbe70de0c71496f3140b78fa8d489dd708af372bf2724cd6184f03b4a552e3
     modules: [hr_timesheet_time_control]
 odoo_test_addon_sources:
   - "{{ odoo_muk_addon_source }}"
+  - "{{ odoo_sequence_addon_source }}"
   - repository: OCA/server-tools
     revision: e60aec82dd9518da89925f90d56e6d6a87921685
     sha256: 56ddd8b84ea4606cb74011157bda37d4bfb0a6e947648f9957cffc56db6b618c
@@ -280,6 +287,10 @@ odoo_application_modules:
   - sale_management
   - sale_timesheet
   - muk_web_theme
+  - sequence_reset_period
+odoo_monthly_sale_sequence: true
+# Reserve the first monthly reference for this existing, unsigned quotation.
+odoo_monthly_sale_first_quotation: S00001
 odoo_image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
 odoo_accounting_modules:
   - dinnizer_fec

@@ -319,6 +319,65 @@
     or (odoo_install_modules | difference(odoo_verified_modules.stdout_lines) | length > 0)
   when: odoo_install_modules | length > 0
 
+- name: Configure the monthly Odoo quotation sequence
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - -i
+      - "{{ odoo_container_name }}"
+      - odoo
+      - shell
+      - --config
+      - /etc/odoo/odoo.conf
+      - --database
+      - "{{ odoo_database_name }}"
+      - --no-http
+      - --max-cron-threads=0
+    stdin: |
+      from odoo import fields
+
+      sequence = env.ref("sale.seq_sale_order")
+      values = {
+          "prefix": "DEV-%(range_year)s-%(range_month)s-",
+          "padding": 3,
+          "use_date_range": True,
+          "range_reset": "monthly",
+      }
+      if any(sequence[key] != value for key, value in values.items()):
+          if sequence.range_reset != "monthly" and sequence.date_range_ids:
+              raise RuntimeError("The Sales Order sequence already has non-monthly ranges")
+          legacy_name = {{ odoo_monthly_sale_first_quotation | to_json }}
+          if legacy_name and sequence.range_reset != "monthly":
+              orders = env["sale.order"]
+              order = orders.search([("name", "=", legacy_name)]).ensure_one()
+              if order.state not in ("draft", "sent") or order.signed_on or order.locked:
+                  raise RuntimeError("The first quotation is no longer unsigned and editable")
+              if env["mail.notification"].search_count([
+                  ("mail_message_id.model", "=", "sale.order"),
+                  ("mail_message_id.res_id", "=", order.id),
+                  ("notification_type", "=", "email"),
+                  ("notification_status", "in", ["ready", "process", "pending", "sent", "bounce"]),
+              ]):
+                  raise RuntimeError("The first quotation has already been sent or is queued")
+              order_date = fields.Datetime.context_timestamp(order, order.date_order).date()
+              name = f"DEV-{order_date:%Y-%m}-001"
+              if orders.search_count([("name", "=", name)]):
+                  raise RuntimeError(f"The first quotation reference {name} already exists")
+              sequence.write(values)
+              if sequence.next_by_id(sequence_date=order_date) != name:
+                  raise RuntimeError(f"The monthly sequence did not start at {name}")
+              order.write({"name": name})
+          else:
+              sequence.write(values)
+          env.cr.commit()
+          print("ODOO_SALE_SEQUENCE_CONFIGURED")
+  register: odoo_monthly_sale_result
+  changed_when: "'ODOO_SALE_SEQUENCE_CONFIGURED' in odoo_monthly_sale_result.stdout"
+  when:
+    - odoo_monthly_sale_sequence | bool
+    - not ansible_check_mode
+
 - name: Configure and test the production Odoo outgoing mail server
   ansible.builtin.command:
     argv:
