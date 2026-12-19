@@ -81,19 +81,11 @@ if not o.cmd_missing("voxtype") then
 end
 
 if not o.cmd_missing("superwhisper") then
-  local right_alt_keys = { "ALT + Alt_R" }
-  local hold = { ignore_mods = true }
-  -- Keep Omarchy's AltGr behavior: hold alone to dictate, or chord to type.
-  if require("default.hypr.keyboard").altgr() then
-    table.insert(right_alt_keys, "ISO_Level3_Shift")
-    hold.long_press, hold.non_consuming = true, true
-  end
-
-  for _, key in ipairs(right_alt_keys) do
-    hl.unbind(key)
-    o.bind_hold(key, "Start Superwhisper (push-to-talk)", "omarchy dictation superwhisper start",
-      "Stop Superwhisper (push-to-talk)", "omarchy dictation superwhisper stop", hold)
-  end
+  -- Remove Omarchy's dictation binding for both Right Alt keysyms.
+  hl.unbind("ALT + Alt_R")
+  hl.unbind("ISO_Level3_Shift")
+  o.bind_hold("F3", "Start Superwhisper (push-to-talk)", "omarchy dictation superwhisper start",
+    "Stop Superwhisper (push-to-talk)", "omarchy dictation superwhisper stop")
 end
 
 -- The CHERRY keyboard has no microphone-mute media key. Keep the laptop's
