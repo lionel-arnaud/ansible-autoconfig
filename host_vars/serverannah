@@ -295,6 +295,9 @@ odoo_db_image: postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e
 odoo_db_data_dir: "{{ odoo_root_dir }}/postgres-17"
 odoo_db_container_data_dir: /var/lib/postgresql/data
 odoo_require_existing_database: true
+# Authenticated sender for Zoho STARTTLS; password lives in odoo_smtp_password_file.
+odoo_smtp_host: smtp.zoho.eu
+odoo_smtp_sender: lionel@dinnizer.com
 server_game_timer_enabled: true
 server_parental_broadcast_enabled: true
 server_toki_suli_enabled: true
