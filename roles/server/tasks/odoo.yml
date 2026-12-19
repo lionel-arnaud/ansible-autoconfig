@@ -61,6 +61,13 @@
   register: odoo_secrets
   no_log: true
 
+- name: Read the production Odoo SMTP password
+  ansible.builtin.slurp:
+    src: "{{ odoo_smtp_password_file }}"
+  register: odoo_smtp_password
+  when: odoo_smtp_host | length > 0
+  no_log: true
+
 - name: Configure Odoo
   ansible.builtin.copy:
     dest: "{{ odoo_config_file }}"
@@ -76,6 +83,15 @@
       list_db = False
       proxy_mode = True
       http_port = 8069
+      {% if odoo_smtp_host %}
+      smtp_server = {{ odoo_smtp_host }}
+      smtp_port = {{ odoo_smtp_port }}
+      smtp_ssl = True
+      smtp_user = {{ odoo_smtp_sender }}
+      smtp_password = {{ odoo_smtp_password.content | b64decode | trim }}
+      email_from = {{ odoo_smtp_sender }}
+      from_filter = {{ odoo_smtp_sender }}
+      {% endif %}
     owner: "100"
     group: "101"
     mode: "0640"

@@ -205,6 +205,10 @@ odoo_require_existing_database: false
 odoo_secret_dir: /etc/ansible/secrets
 odoo_db_password_file: "{{ odoo_secret_dir }}/odoo-db-password"
 odoo_master_password_file: "{{ odoo_secret_dir }}/odoo-master-password"
+odoo_smtp_host: ""
+odoo_smtp_port: 587
+odoo_smtp_sender: ""
+odoo_smtp_password_file: "{{ odoo_secret_dir }}/odoo-smtp-password"
 odoo_config_file: "{{ odoo_root_dir }}/odoo.conf"
 odoo_db_name: postgres
 odoo_db_user: odoo
