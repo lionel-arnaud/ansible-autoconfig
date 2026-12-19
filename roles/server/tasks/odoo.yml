@@ -84,13 +84,7 @@
       proxy_mode = True
       http_port = 8069
       {% if odoo_smtp_host %}
-      smtp_server = {{ odoo_smtp_host }}
-      smtp_port = {{ odoo_smtp_port }}
-      smtp_ssl = True
-      smtp_user = {{ odoo_smtp_sender }}
-      smtp_password = {{ odoo_smtp_password.content | b64decode | trim }}
       email_from = {{ odoo_smtp_sender }}
-      from_filter = {{ odoo_smtp_sender }}
       {% endif %}
     owner: "100"
     group: "101"
@@ -324,3 +318,49 @@
     odoo_verified_modules.rc != 0
     or (odoo_install_modules | difference(odoo_verified_modules.stdout_lines) | length > 0)
   when: odoo_install_modules | length > 0
+
+- name: Configure and test the production Odoo outgoing mail server
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - -i
+      - "{{ odoo_container_name }}"
+      - odoo
+      - shell
+      - --config
+      - /etc/odoo/odoo.conf
+      - --database
+      - "{{ odoo_database_name }}"
+      - --no-http
+      - --max-cron-threads=0
+    stdin: |
+      servers = env["ir.mail_server"].with_context(active_test=False)
+      values = {
+          "name": "Dinnizer SMTP (Ansible)",
+          "active": True,
+          "from_filter": {{ odoo_smtp_sender | to_json }},
+          "smtp_host": {{ odoo_smtp_host | to_json }},
+          "smtp_port": {{ odoo_smtp_port | int }},
+          "smtp_encryption": "starttls_strict",
+          "smtp_authentication": "login",
+          "smtp_user": {{ odoo_smtp_sender | to_json }},
+          "smtp_pass": {{ odoo_smtp_password.content | b64decode | trim | to_json }},
+      }
+      server = servers.search([("name", "=", values["name"])])
+      if len(server) > 1:
+          raise RuntimeError("Multiple Odoo outgoing mail servers have the managed name")
+      if not server or any(server[key] != value for key, value in values.items()):
+          if server:
+              server.write(values)
+          else:
+              server = servers.create(values)
+          server.test_smtp_connection()
+          env.cr.commit()
+          print("ODOO_SMTP_CONFIGURED")
+  register: odoo_smtp_result
+  changed_when: "'ODOO_SMTP_CONFIGURED' in odoo_smtp_result.stdout"
+  when:
+    - odoo_smtp_host | length > 0
+    - not ansible_check_mode
+  no_log: true
