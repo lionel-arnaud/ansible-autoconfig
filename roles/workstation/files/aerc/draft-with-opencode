@@ -83,7 +83,7 @@ def main():
         sys.exit("OpenCode did not produce a reply draft.")
 
     return subprocess.run(
-        [wl_copy, "--sensitive", "--type", "text/plain;charset=utf-8"],
+        [wl_copy, "--type", "text/plain;charset=utf-8"],
         input=draft.encode("utf-8"),
         check=False,
     ).returncode
