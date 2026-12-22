@@ -20,9 +20,6 @@
       }
     }
   },
-  "compaction": {
-    "buffer": "75%"
-  },
   "policies": [
     { "action": "tool.use", "resource": "shell:pkexec *", "effect": "deny" }
   ],
