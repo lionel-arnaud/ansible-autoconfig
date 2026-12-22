@@ -58,12 +58,14 @@ trial continue to work.
   account and SMTP transport; editing `From:` alone leaves the transport as is.
   `:reply -q -A Dinnizer` or `:reply -q -A Gmail` replies using the named
   identity. Check the `From:` line on the review screen before sending.
-- Open an email and press `Ra` (uppercase `R`, then lowercase `a`) to draft
-  a reply with OpenCode V2 in the background. This clears any message marks
-  so the open email is used. It passes the subject and readable body to your
-  configured model, without attachments. When aerc reports `completed with
-  status 0`, the draft is on the Wayland clipboard. Press `Rr` to open the
-  reply, then paste with `Shift+Insert` in Ghostty. Review and send manually.
+- Press `Ra` (uppercase `R`, then lowercase `a`) on an open email or on the
+  selected email in the message list, including in SplitView. OpenCode V2
+  drafts a reply in the background. The shortcut clears any message marks and
+  passes only that email's subject and readable body to your configured model.
+  When aerc reports `completed with status 0`, the draft is on the clipboard
+  and appears in Omarchy's clipboard history (`Super+Ctrl+V`). Press `Rr` to
+  open the reply and paste with `Shift+Insert` or from the history.
+  Review and send manually.
 - In the Neovim composer, type at least two characters of a name or email
   address after `To:`, `Cc:` or `Bcc:` to search the local contacts. Use the
   arrow keys to select a suggestion and Enter to insert its address. Separate
