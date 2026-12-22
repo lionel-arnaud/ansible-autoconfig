@@ -9,7 +9,7 @@
   },
   "agents": {
     "compaction": {
-      "model": "openai/gpt-5.6-luna-fast"
+      "model": "openai/gpt-6-luna"
     }
   },
   "mcp": {
