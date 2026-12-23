@@ -518,7 +518,7 @@ nextcloud_wait_retries: 30
 nextcloud_wait_delay: 5
 nextcloud_eurooffice_enabled: false
 nextcloud_eurooffice_container_name: eurooffice
-nextcloud_eurooffice_image: ghcr.io/euro-office/documentserver:v9.3.8
+nextcloud_eurooffice_image: ghcr.io/euro-office/documentserver:v9.3.10
 nextcloud_eurooffice_secret_file: "{{ nextcloud_secret_dir }}/nextcloud-eurooffice-jwt"
 nextcloud_managed_users: []
 nextcloud_external_mounts: []
