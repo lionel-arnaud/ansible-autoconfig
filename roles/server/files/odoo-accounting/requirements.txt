@@ -6,7 +6,7 @@ odoo-addon-account-reconcile-oca==19.0.1.2.3
 odoo-addon-account-statement-import-sheet-file==19.0.2.0.5
 odoo-addon-account-statement-import-camt==19.0.1.0.0.10
 odoo-addon-account-statement-import-file-reconcile-oca==19.0.1.1.0
-odoo-addon-account-asset-management==19.0.1.0.5.5
+odoo-addon-account-asset-management==19.0.1.0.5.7
 odoo-addon-date-range==19.0.1.0.4
 odoo-addon-report-xlsx==19.0.1.0.4.2
 odoo-addon-mis-builder==19.0.1.2.2.3
