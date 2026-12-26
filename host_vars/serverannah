@@ -639,7 +639,7 @@ nextcloud_eurooffice_hostname: office.dinnizer.com
 aumenuilya_backup_root: /mnt/SSD_1TO/BackUp/Mimi/AuMenuIlYA
 aumenuilya_old_url: http://www.aumenuilya.fr
 aumenuilya_public_url: https://www.aumenuilya.fr
-aumenuilya_wordpress_image: wordpress:php8.2-apache@sha256:3069b8003d8390604df8d077c47483a9426458f62bd7d4b99563d89276a06549
+aumenuilya_wordpress_image: wordpress:php8.2-apache@sha256:ba9655c8b17ef2ea9e17ba2bd54a7545739e6c5f2b33fb7d79ce4776daaec931
 frigate_camera_path: /dev/video0
 frigate_devices:
   - /dev/video0:/dev/video0
