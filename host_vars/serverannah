@@ -74,6 +74,13 @@ server_workstation_ssh_aliases:
     user: "{{ hostvars['kidsbook'].ansible_user }}"
     identity_file: ""
     known_host_key: "kidsbook,{{ hostvars['kidsbook'].ansible_host }} {{ hostvars['kidsbook'].kidsbook_ssh_host_key }}"
+  - alias: kueppers
+    hostname: "{{ hostvars['Kueppers'].kueppers_ssh_tailnet_ip }}"
+    user: "{{ hostvars['Kueppers'].kids_admin_user }}"
+    identity_file: /home/lion/.ssh/kueppers-maintenance
+    known_host_key: >-
+      kueppers,{{ hostvars['Kueppers'].kueppers_ssh_tailnet_ip }} {{ hostvars['Kueppers'].kueppers_ssh_host_key }}
+    strict_host_key_checking: true
 fail2ban_caddy_basic_auth_enabled: true
 fail2ban_screenguard_login_host: "{{ screenguard_public_hostname }}"
 server_backup_enabled: true

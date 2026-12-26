@@ -42,6 +42,9 @@
       Host {{ item.alias }}
         HostName {{ item.hostname }}
         User {{ item.user }}
+      {% if item.strict_host_key_checking | default(false) %}
+        StrictHostKeyChecking yes
+      {% endif %}
       {% if item.identity_file | default('') | length > 0 %}
         IdentityFile {{ item.identity_file }}
         IdentitiesOnly yes
