@@ -1105,6 +1105,10 @@ has no network access at publication time.
   --accept-dns=false`. Use its Tailscale address away from home; no router port
   forwarding is needed. This is OpenSSH over Tailscale, so leave Tailscale SSH
   disabled on the laptop.
+- ScreenGuard uses Serverannah's private Tailscale endpoint. A managed hosts
+  entry resolves just that hostname without replacing the household's DNS
+  resolvers. The playbook moves the existing local pairing from the old LAN
+  address to the private endpoint without resetting the pairing or cached rules.
 - To share the actual Linux Mint X11 desktop (including the login screen), run
   `ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5909:/run/kids-remote-desktop/vnc.sock bilou@<laptop-tailscale-address>`,
   then connect a VNC viewer to `127.0.0.1` on port `5909` (TigerVNC:
