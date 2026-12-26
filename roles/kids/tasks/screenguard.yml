@@ -1,4 +1,11 @@
 ---
+- name: Resolve the private ScreenGuard endpoint without changing DNS resolvers
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^\S+\s+{{ kids_screenguard_tailnet_host | regex_escape }}(?:\s|$)'
+    line: "{{ kids_screenguard_tailnet_ip }} {{ kids_screenguard_tailnet_host }}"
+  when: kids_screenguard_tailnet_host is defined
+
 - name: Install ScreenGuard agent prerequisites
   ansible.builtin.apt:
     name: [nftables]
@@ -39,6 +46,19 @@
       app_tracking = true
       min_uid = 1000
   notify: Restart ScreenGuard agent
+
+- name: Move the existing pairing to the same server's private endpoint
+  # A paired v0.10.36 agent takes its address from SQLite, not agent.toml.
+  ansible.builtin.script:
+    cmd: >-
+      migrate-screenguard-endpoint.py /var/lib/screenguard/agent.db
+      {{ kids_screenguard_previous_ws_url | quote }}
+      {{ (kids_screenguard_server_url | regex_replace('^https://', 'wss://') ~ '/ws') | quote }}
+    executable: /usr/bin/python3
+  register: kids_screenguard_migration
+  changed_when: kids_screenguard_migration.stdout | trim == 'changed'
+  notify: Restart ScreenGuard agent
+  when: kids_screenguard_previous_ws_url is defined
 
 - name: Install ScreenGuard agent systemd unit
   ansible.builtin.copy:

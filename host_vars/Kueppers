@@ -24,8 +24,13 @@ kids_desktop_language_packages:
 # Use the existing ScreenGuard server for time limits. DNS is configured
 # separately from ScreenGuard on each household's network.
 kids_screenguard_enabled: true
-# The agent stays on its current server URL until Tailscale is enrolled and
-# the private path to the server is verified.
+# Keep the household's DNS settings; only resolve this private service locally.
+kids_screenguard_tailnet_host: serverannah.tail05362d.ts.net
+kids_screenguard_tailnet_ip: 100.106.6.125
+kids_screenguard_server_url: "https://{{ kids_screenguard_tailnet_host }}:8443"
+kids_screenguard_webui_url: "https://{{ kids_screenguard_tailnet_host }}:8444"
+# Same server and pairing, reached over TLS instead of the home LAN.
+kids_screenguard_previous_ws_url: ws://192.168.1.100:8088/ws
 kids_tailscale_enabled: true
 tailscale_apt_distribution: ubuntu
 tailscale_apt_release: noble
