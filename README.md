@@ -1105,6 +1105,12 @@ has no network access at publication time.
   --accept-dns=false`. Use its Tailscale address away from home; no router port
   forwarding is needed. This is OpenSSH over Tailscale, so leave Tailscale SSH
   disabled on the laptop.
+- From Serverannah as `lion`, use `ssh kueppers` after both hosts have pulled.
+  The dedicated key is accepted only from Serverannah's Tailscale IP. The
+  private key stays in `~/.ssh/kueppers-maintenance` on Serverannah. Run
+  `ansible-playbook serverannah-kueppers-key.yml` locally as `lion` to bootstrap
+  it; if the key is lost, authorize the new public key in `host_vars/Kueppers`
+  and remove the old `serverannah-kueppers-maintenance` entry from the laptop.
 - ScreenGuard uses Serverannah's private Tailscale endpoint. A managed hosts
   entry resolves just that hostname without replacing the household's DNS
   resolvers. The playbook moves the existing local pairing from the old LAN

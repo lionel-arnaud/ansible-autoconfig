@@ -1,0 +1,33 @@
+---
+# Run locally on Serverannah as lion. The private key never leaves this account.
+- name: Bootstrap Serverannah's dedicated Kueppers SSH identity
+  hosts: serverannah
+  connection: local
+  become: false
+  tasks:
+    - name: Require the Serverannah maintenance account
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.hostname == 'serverannah'
+          - ansible_facts.user_id == server_workstation_ssh_user | default('lion')
+
+    - name: Ensure the maintenance account SSH directory exists
+      ansible.builtin.file:
+        path: "{{ ansible_facts.user_dir }}/.ssh"
+        state: directory
+        mode: '0700'
+
+    - name: Generate the dedicated outbound key without replacing an existing key
+      ansible.builtin.command:
+        argv:
+          - ssh-keygen
+          - -q
+          - -t
+          - ed25519
+          - -N
+          - ''
+          - -C
+          - serverannah-kueppers-maintenance
+          - -f
+          - "{{ ansible_facts.user_dir }}/.ssh/kueppers-maintenance"
+        creates: "{{ ansible_facts.user_dir }}/.ssh/kueppers-maintenance"

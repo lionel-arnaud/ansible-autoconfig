@@ -7,8 +7,14 @@ kids_desktop: cinnamon
 kids_admin_user: bilou
 kids_admin_extra_groups: []
 kids_additional_admin_users: [lenou]
+kueppers_ssh_tailnet_ip: 100.98.151.9
+# Verified against the fingerprint shown at the laptop console.
+kueppers_ssh_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOWrnC+1ahDZW6x/3hVBNd/CxESq0WxLC9FloyXZIITz
 kids_maintenance_ssh_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN0nKWeN6L7/tWAez8aRUyZMtkov5qZ7OBX4FqN5tjaj
+  - >-
+    from="{{ kids_screenguard_tailnet_ip }}"
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAw1Vcv35hqOWStC6vyea6MxhJXZtX4hJhb24DRJhdZ serverannah-kueppers-maintenance
 kids_maintenance_desktop_enabled: true
 kids_groups: []
 kids_managed_users: >-
