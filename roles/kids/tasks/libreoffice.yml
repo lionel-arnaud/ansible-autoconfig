@@ -1,0 +1,15 @@
+---
+- name: Set LibreOffice's system-wide default interface to Tabbed
+  ansible.builtin.copy:
+    src: autoconfig-tabbed.xcd
+    dest: /etc/libreoffice/registry/autoconfig-tabbed.xcd
+    owner: root
+    group: root
+    mode: '0644'
+  when: kids_libreoffice_tabbed_enabled | bool
+
+- name: Remove the managed LibreOffice interface override when disabled
+  ansible.builtin.file:
+    path: /etc/libreoffice/registry/autoconfig-tabbed.xcd
+    state: absent
+  when: not (kids_libreoffice_tabbed_enabled | bool)

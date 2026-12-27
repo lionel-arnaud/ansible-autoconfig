@@ -52,6 +52,7 @@ kids_apt_learning:
   - tuxmath
   - tuxpaint
   - tuxtype
+kids_libreoffice_tabbed_enabled: true
 kids_apt_games:
   - gnome-chess
   - numptyphysics
