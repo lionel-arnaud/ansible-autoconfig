@@ -127,6 +127,7 @@ kids_backup_oncalendar: "*-*-* 21:00:00 Europe/Paris"
 # --- Applications (captured deliberate set, NOT the whole OS) ------------------
 # Curated out of `apt-mark showmanual` — review/adjust freely; these are the
 # learning + gaming apps actually installed on kidsbook.
+kids_libreoffice_tabbed_enabled: false
 kids_apt_learning:
   - gcompris-qt
   - tuxmath

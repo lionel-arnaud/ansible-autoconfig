@@ -91,6 +91,10 @@
   ansible.builtin.import_tasks: apps.yml
   tags: [kids, kids_apps]
 
+- name: Manage the system-wide LibreOffice interface
+  ansible.builtin.import_tasks: libreoffice.yml
+  tags: [kids, kids_apps, kids_libreoffice]
+
 - name: Add school websites to the application menu
   ansible.builtin.import_tasks: school.yml
   when: kids_school_sites | length > 0

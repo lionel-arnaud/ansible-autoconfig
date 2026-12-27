@@ -1123,6 +1123,12 @@ has no network access at publication time.
 - Set a password for the additional adult account from the existing local
   admin session with `sudo passwd lenou` after the first pull. Later pulls leave
   that password alone.
+- LibreOffice defaults to the Tabbed (ribbon) interface in Writer, Calc,
+  Impress, and Draw for all accounts the next time LibreOffice starts. Saved
+  per-user layout choices still take precedence; to switch one of those profiles,
+  use **View → User Interface → Tabbed → Apply to All**. Set
+  `kids_libreoffice_tabbed_enabled: false` to remove the system-wide default
+  on the next pull.
 - The application menu has a WebUntis school finder by default. To link directly
   to the school's portals, set the relevant HTTPS URLs on the laptop in
   `/etc/ansible/secrets/kueppers-school.yml` (root-owned, mode `0600`). The Moodle

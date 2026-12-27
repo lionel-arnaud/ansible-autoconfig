@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:data xmlns:oor="http://openoffice.org/2001/registry">
+  <dependency file="main"/>
+  <oor:component-data oor:name="ToolbarMode" oor:package="org.openoffice.Office.UI">
+    <!-- Set both the active mode and its UI file. Keep the layout picker usable. -->
+    <prop oor:name="ActiveWriter"><value>notebookbar.ui</value></prop>
+    <prop oor:name="ActiveCalc"><value>notebookbar.ui</value></prop>
+    <prop oor:name="ActiveImpress"><value>notebookbar.ui</value></prop>
+    <prop oor:name="ActiveDraw"><value>notebookbar.ui</value></prop>
+    <node oor:name="Applications">
+      <node oor:name="Writer" oor:op="fuse">
+        <prop oor:name="Active"><value>notebookbar.ui</value></prop>
+      </node>
+      <node oor:name="Calc" oor:op="fuse">
+        <prop oor:name="Active"><value>notebookbar.ui</value></prop>
+      </node>
+      <node oor:name="Impress" oor:op="fuse">
+        <prop oor:name="Active"><value>notebookbar.ui</value></prop>
+      </node>
+      <node oor:name="Draw" oor:op="fuse">
+        <prop oor:name="Active"><value>notebookbar.ui</value></prop>
+      </node>
+    </node>
+  </oor:component-data>
+</oor:data>
