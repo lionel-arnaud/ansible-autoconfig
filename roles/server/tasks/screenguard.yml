@@ -23,14 +23,14 @@
     owner: root
     group: root
     mode: '0755'
-    checksum: sha256:bd3d862bc578b7fa3116e8aeca63ee8ecc1e287b5e70ef5329c4ab92f20eef63
+    checksum: sha256:a7aefd060f5b79968d5ad96105a82a7fe0fdabd42dfed03f24200b85096d1725
   notify: Restart ScreenGuard server
 
 - name: Download pinned ScreenGuard web UI archive
   ansible.builtin.get_url:
     url: "{{ screenguard_release_base_url }}/screenguard-webui.tar.gz"
     dest: "{{ screenguard_root_dir }}/screenguard-webui-{{ screenguard_version }}.tar.gz"
-    checksum: sha256:bb2897231fa0cf8b34d35c689e7e60ad09423776ee234c03fe443759816b0ac8
+    checksum: sha256:a78ea36a66b3355f5e56213e2ae20a29a199b1be694c9cbaa7b4ebbab6b3ff81
     owner: root
     group: root
     mode: '0644'
